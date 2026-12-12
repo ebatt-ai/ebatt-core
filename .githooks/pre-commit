@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Block a commit that adds a secret. Enabled by `npm install` (the `prepare`
+# script sets core.hooksPath). If gitleaks cannot be fetched (no network), the
+# commit goes ahead with a warning and the `guards` CI job still scans it.
+root="$(git rev-parse --show-toplevel)"
+bash "$root/scripts/gitleaks.sh" staged
+rc=$?
+if [ "$rc" -eq 1 ]; then
+  echo "pre-commit: gitleaks found a secret in the staged changes (shown redacted above). Remove it before committing." >&2
+  exit 1
+elif [ "$rc" -ne 0 ]; then
+  echo "pre-commit: gitleaks did not run (exit $rc); committing anyway, CI will scan it." >&2
+fi
+exit 0

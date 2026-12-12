@@ -1,0 +1,46 @@
+name: worker-guard
+
+# Worker-constraint guard. Blocking check on PRs that touch server-side source
+# (app routes/middleware, calc engines, lib). Fails the run if a CloudFlare
+# Workers server surface imports or calls a Node-only / non-Workers API
+# (server-side @react-pdf renderToBuffer, or fs/path/os/child_process), so the
+# Design Studio drawings-500 class of bug (#304 — server-side PDF render that
+# passed every vitest mock yet 500'd on the live Worker) can never ship green.
+
+on:
+  pull_request:
+    paths:
+      - "src/app/**"
+      - "src/lib/**"
+      - "src/components/**"
+      - "src/middleware.ts"
+      - "scripts/worker-constraint-guard.ts"
+      - "scripts/test-path-import-guard.ts"
+      - "scripts/pdf-wrap-guard.ts"
+
+jobs:
+  worker-guard:
+    runs-on: ${{ vars.EBATT_RUNNER || 'ebatt-selfhosted' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Worker-constraint guard
+        run: npm run guard:worker
+
+      # Kept as a step in THIS job, not a new job: `worker-guard` is a required
+      # status check on main, and the required context is the JOB name — adding
+      # a job would create a second context that protection does not know about.
+      - name: Test-path import guard
+        run: npm run guard:test-imports
+
+      # Third STEP for the same reason as the second: EBATT-429's PDF wrap
+      # guard fails the run when a `wrap={false}` element encloses a `.map(`
+      # (clamps an unbounded list to one page, content silently drawn off the
+      # sheet) or when ReportTable loses `wrap={false}` on its header or data
+      # row. Like drawings-500, that class is invisible to every vitest mock.
+      - name: PDF wrap guard
+        run: npm run guard:pdf-wrap

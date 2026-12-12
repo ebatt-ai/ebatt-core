@@ -1,0 +1,37 @@
+name: worker-guard-skip
+
+# Companion reporter for worker-guard.yml. That workflow is path-filtered, so on
+# a PR touching none of its paths it never runs — and a REQUIRED context that
+# never reports leaves the PR "expected, waiting for status" forever. On
+# 2026-08-10 that made every PR on this repo unmergeable, including one carrying
+# a security fix (#568 close-out). worker-guard was missed by that first fix
+# (EBATT-392) because the PR which exposed the bug happened to touch src/app/,
+# so worker-guard ran there and hid; a docs-only PR (#622) revealed it (#623).
+#
+# This job carries the SAME job name, `worker-guard`, so the context always
+# reports. It does no work. When a PR touches both filtered and unfiltered paths
+# BOTH workflows run and two `worker-guard` check runs exist; protection
+# requires all of them to pass, so the real guard's failure still blocks. There
+# is no combination in which this file masks a real failure.
+#
+# The paths-ignore list below MUST mirror worker-guard.yml's paths list exactly.
+# If you edit one, edit the other in the same commit — scripts/ci-workflow-mirror-guard.sh
+# fails the build if they drift.
+
+on:
+  pull_request:
+    paths-ignore:
+      - "src/app/**"
+      - "src/lib/**"
+      - "src/components/**"
+      - "src/middleware.ts"
+      - "scripts/worker-constraint-guard.ts"
+      - "scripts/test-path-import-guard.ts"
+      - "scripts/pdf-wrap-guard.ts"
+
+jobs:
+  worker-guard:
+    runs-on: ${{ vars.EBATT_RUNNER || 'ebatt-selfhosted' }}
+    steps:
+      - name: Not applicable to this PR
+        run: echo "No Worker-surface files changed — worker-guard.yml does not apply."

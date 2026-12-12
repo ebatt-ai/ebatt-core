@@ -1,0 +1,32 @@
+{
+  "source": "manufacturer IEEE 1115 sizing printout, figures only (owner-supplied 2026-12-10; Kt in hours converted to the curve's capacity fraction (t/60)/Kt)",
+  "cellsInSeries": 90,
+  "systemVoltage": 108,
+  "temperatureC": 20,
+  "designMargin": 1,
+  "agingFactor": 1,
+  "endOfDischargeVoltageVpc": 1.056,
+  "anchorMinutes": 300,
+  "ktFractions": {
+    "0.083333": 0.00375375,
+    "300.083333": 0.98841678
+  },
+  "measuredRange": {
+    "minMinutes": 0.083333,
+    "maxMinutes": 300.083333
+  },
+  "loads": [
+    {
+      "currentA": 15,
+      "startTime": 0,
+      "endTime": 300
+    },
+    {
+      "currentA": 250,
+      "startTime": 300,
+      "endTime": 300.083333
+    }
+  ],
+  "expectedUncorrectedAh": 162.74,
+  "tolerancePct": 0.5
+}

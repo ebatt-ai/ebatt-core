@@ -1,0 +1,5 @@
+record_type,manufacturer,model_name,kind,end_voltage_v,duration_minutes,value,temperature_c,life_basis,cells_in_series,module_low_voltage_disconnect_v,charge_voltage_v,bms_discharge_cutoff_a,short_time_peak_w,short_time_peak_w_seconds,short_time_peak_a,short_time_peak_a_seconds,charge_current_limit_a,charge_temp_min_c,charge_temp_max_c,discharge_temp_min_c,discharge_temp_max_c,cycle_life_cycles,cycle_life_rate_c,cycle_life_temp_c,cycle_life_depth_pct,cycle_life_end_soh_pct,calendar_life_years
+module,RA940 Labs,RA940-LFP-230,,,,,,,16,43.2,58.4,100,4800,10,230,10,80,0,45,-10,55,6000,0.5,25,80,80,10
+table,RA940 Labs,RA940-LFP-230,CP,46,120,2400,25,BOL
+table,RA940 Labs,RA940-LFP-230,CC,44,120,120,10,EOL
+table,RA940 Labs,RA940-LFP-230,CP,46,60,N/A,25,BOL

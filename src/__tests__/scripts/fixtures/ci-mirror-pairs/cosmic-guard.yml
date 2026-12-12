@@ -1,0 +1,25 @@
+name: cosmic-guard
+
+# Tier-1 scaffold-marker guard (EBATT-COSMIC-008A-3, FR-ci-1 / FR-ci-2).
+# Blocking check on PRs that touch the calculator/engine trees: fails the run
+# if any production-route component still carries a development scaffold marker,
+# so a scaffold can never again ship to prod as a green 200 (#236/#237).
+
+on:
+  pull_request:
+    paths:
+      - "src/components/tools/**"
+      - "src/lib/calculations/**"
+
+jobs:
+  scaffold-guard:
+    runs-on: ${{ vars.EBATT_RUNNER || 'ebatt-selfhosted' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Scaffold-marker guard
+        run: npm run guard:scaffold

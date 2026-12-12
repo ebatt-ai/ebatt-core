@@ -1,0 +1,8 @@
+{
+  "capturedAt": "",
+  "runner": "github-actions/ubuntu-latest",
+  "scene": "seed-design-studio-e2e FIXTURE project; 8x6x3 m room; 8 batteries; Generate Layout; engineering mode",
+  "fpsMedian": 0,
+  "drawCalls": 0,
+  "triangles": 0
+}

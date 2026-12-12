@@ -1,0 +1,111 @@
+/**
+ * EBATT-649 — HS 8507.20 (stationary lead-acid) and "(indicative)" duty labels.
+ *
+ * Cases 1-6 from the spec. Amendment A1 keeps case 1 non-vacuous by also
+ * asserting an AU rate: `getImportDutyRate` returns 0 for an absent row, so NZ
+ * 0 alone would pass before the 8507.20 row exists.
+ *
+ * Amendment A5: these live here rather than in landed-cost.test.ts (463 lines)
+ * so that file only carries re-pins of its existing VRLA expectations.
+ */
+import { describe, it, expect, vi } from 'vitest';
+
+// Mock server-only (Next.js build guard — no-op in tests)
+vi.mock('server-only', () => ({}));
+
+import {
+  getImportDutyRate,
+  SUPPORTED_COUNTRIES,
+  RATE_SOURCED,
+  INDICATIVE_LABEL,
+  isDutyRateSourced,
+  formatDutyRate,
+} from '@/lib/logistics/hs-codes';
+import { calculateLandedCost } from '@/lib/logistics/landed-cost';
+import type { LandedCostInput } from '@/lib/logistics/types';
+
+const LEAD_ACID = '8507.20';
+const STARTER = '8507.10';
+
+function makeInput(overrides: Partial<LandedCostInput>): LandedCostInput {
+  return {
+    baseFreightUsd: 3000,
+    cifValueUsd: 50000,
+    originCountry: 'CN',
+    destinationCountry: 'AU',
+    chemistry: 'VRLA',
+    containerCount: 1,
+    hazmatClass: '8',
+    ...overrides,
+  };
+}
+
+function dutyDescription(result: ReturnType<typeof calculateLandedCost>): string {
+  const item = result.lineItems.find((li) => li.component === 'Import Duty');
+  return item?.description ?? '';
+}
+
+describe('HS 8507.20 duty table (EBATT-649)', () => {
+  it('should apply 0% duty to HS 8507.20 into NZ (Free)', () => {
+    expect(getImportDutyRate(LEAD_ACID, 'NZ')).toBe(0);
+    // A1: the absent row also returns 0, so this AU value is what fails on main.
+    expect(getImportDutyRate(LEAD_ACID, 'AU')).toBe(5);
+  });
+
+  it('should copy every non-NZ 8507.20 rate from 8507.10 unchanged', () => {
+    let compared = 0;
+    for (const country of SUPPORTED_COUNTRIES) {
+      if (country === 'NZ') continue;
+      expect(getImportDutyRate(LEAD_ACID, country)).toBe(
+        getImportDutyRate(STARTER, country),
+      );
+      compared += 1;
+    }
+    // Non-vacuity: the loop must actually visit the ten non-NZ countries.
+    expect(compared).toBe(10);
+    expect(getImportDutyRate(LEAD_ACID, 'US')).toBe(3.4);
+    expect(getImportDutyRate(LEAD_ACID, 'AU')).toBe(5);
+    expect(getImportDutyRate(LEAD_ACID, 'IN')).toBe(15);
+  });
+});
+
+describe('RATE_SOURCED and formatDutyRate (EBATT-649)', () => {
+  it('should mark only NZ as rate-sourced', () => {
+    expect(RATE_SOURCED.NZ).toBe(true);
+    for (const country of SUPPORTED_COUNTRIES) {
+      if (country === 'NZ') continue;
+      expect(RATE_SOURCED[country]).toBe(false);
+    }
+    expect(Object.keys(RATE_SOURCED).sort()).toEqual([...SUPPORTED_COUNTRIES].sort());
+  });
+
+  it('should treat unknown, unsupported and missing countries as not sourced', () => {
+    expect(isDutyRateSourced('BR')).toBe(false);
+    expect(isDutyRateSourced('ZZ')).toBe(false);
+    expect(isDutyRateSourced(undefined)).toBe(false);
+    expect(isDutyRateSourced('NZ')).toBe(true);
+  });
+
+  it('should format duty rates with the indicative label unless sourced', () => {
+    expect(INDICATIVE_LABEL).toBe(' (indicative)');
+    expect(formatDutyRate(5, 'AU')).toBe('5% (indicative)');
+    expect(formatDutyRate(0, 'NZ')).toBe('0%');
+    expect(formatDutyRate(3.4, undefined)).toBe('3.4% (indicative)');
+  });
+
+  it('should label the AU rate indicative, mark the AU/NZ basis indicative, and leave unsupported descriptions unlabelled', () => {
+    const au = calculateLandedCost(makeInput({ destinationCountry: 'AU' }));
+    expect(dutyDescription(au)).toBe('5% (indicative) on CIF value (HS 8507.20, AU) (basis indicative)');
+    const auDuty = au.lineItems.find((li) => li.component === 'Import Duty');
+    expect(auDuty?.amount).toBe(2500);
+
+    const nzLithium = calculateLandedCost(
+      makeInput({ destinationCountry: 'NZ', chemistry: 'LiFePO4', hazmatClass: '9' }),
+    );
+    expect(dutyDescription(nzLithium)).toBe('0% on CIF value (HS 8507.60, NZ) (basis indicative)');
+
+    const br = calculateLandedCost(makeInput({ destinationCountry: 'BR' }));
+    expect(dutyDescription(br)).toContain('not available');
+    expect(dutyDescription(br)).not.toContain('(indicative)');
+  });
+});

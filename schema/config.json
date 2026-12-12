@@ -1,0 +1,3669 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ebatt.ai/schema/config.json",
+  "title": "eBatt.ai and Shared Platform Configuration",
+  "description": "Centralized configuration schema generated from specification documents",
+  "type": "object",
+  "properties": {
+    "endpoints": {
+      "type": "object",
+      "properties": {
+        "ab15348e": {
+          "type": "object",
+          "properties": {
+            "battery-calculator-3d-view": {
+              "type": "object",
+              "properties": {
+                "pages": {
+                  "type": "object",
+                  "properties": {
+                    "dev": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Endpoint URL from ebatt-specs/3d-prototype-status.md",
+                      "default": "https://ab15348e.battery-calculator-3d-view.pages.dev/"
+                    },
+                    "dev_api": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Endpoint URL from ebatt-specs/ebatt-spec-21-battery-room-ventilation-calculator-2025-04-30-v4.1-MERGED.md",
+                      "default": "https://ab15348e.battery-calculator-3d-view.pages.dev/api"
+                    },
+                    "dev_api_health": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Endpoint URL from ebatt-specs/ebatt-spec-21-battery-room-ventilation-calculator-2025-04-30-v4.1-MERGED.md",
+                      "default": "https://ab15348e.battery-calculator-3d-view.pages.dev/api/health"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "api": {
+          "type": "object",
+          "properties": {
+            "ebatt": {
+              "type": "object",
+              "properties": {
+                "ai_mcp_ieee485": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-01-battery-calculator-interface-spec-2025-04-29-v7.0.md",
+                  "default": "https://api.ebatt.ai/mcp/ieee485"
+                },
+                "ai_mcp_battery-db": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-01-battery-calculator-interface-spec-2025-04-29-v7.0.md",
+                  "default": "https://api.ebatt.ai/mcp/battery-db"
+                },
+                "ai_mcp_compliance": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-01-battery-calculator-interface-spec-2025-04-29-v7.0.md",
+                  "default": "https://api.ebatt.ai/mcp/compliance"
+                },
+                "ai": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-01-battery-calculator-interface-spec-2025-04-29-v7.0.md",
+                  "default": "https://api.ebatt.ai"
+                },
+                "ai_mcp_components_register": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-02-user-interface-component-library-2025-04-26-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/components/register"
+                },
+                "ai_mcp_components_instances": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-02-user-interface-component-library-2025-04-26-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/components/instances"
+                },
+                "ai_mcp_components": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-02-user-interface-component-library-2025-04-26-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/components/"
+                },
+                "ai_components": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-02-user-interface-component-library-2025-04-26-v2.0.md",
+                  "default": "https://api.ebatt.ai/components"
+                },
+                "ai_mcp_calculations_battery-sizing": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-03-dc-systems-infrastructure-integration-models-2025-04-26-v3.0.md",
+                  "default": "https://api.ebatt.ai/mcp/calculations/battery-sizing"
+                },
+                "ai_mcp_spatial_validate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-03-dc-systems-infrastructure-integration-models-2025-04-26-v3.0.md",
+                  "default": "https://api.ebatt.ai/mcp/spatial/validate"
+                },
+                "ai_mcp_calculations_ventilation": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-03-dc-systems-infrastructure-integration-models-2025-04-26-v3.0.md",
+                  "default": "https://api.ebatt.ai/mcp/calculations/ventilation"
+                },
+                "ai_mcp_integration_dc-systems": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-04-integration-architecture-specification-2025-04-26-v3.0.md",
+                  "default": "https://api.ebatt.ai/mcp/integration/dc-systems"
+                },
+                "ai_mcp_integration_test": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-04-integration-architecture-specification-2025-04-26-v3.0.md",
+                  "default": "https://api.ebatt.ai/mcp/integration/test"
+                },
+                "ai_mcp_integration_status": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-04-integration-architecture-specification-2025-04-26-v3.0.md",
+                  "default": "https://api.ebatt.ai/mcp/integration/status"
+                },
+                "ai_mcp_integration_approvals": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-04-integration-architecture-specification-2025-04-26-v3.0.md",
+                  "default": "https://api.ebatt.ai/mcp/integration/approvals"
+                },
+                "ai_mcp_integration_approve": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-04-integration-architecture-specification-2025-04-26-v3.0.md",
+                  "default": "https://api.ebatt.ai/mcp/integration/approve"
+                },
+                "ai_api_v3_integration_dc-systems": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-04-integration-architecture-specification-2025-04-26-v3.0.md",
+                  "default": "https://api.ebatt.ai/api/v3/integration/dc-systems"
+                },
+                "ai_api_v3_integration": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-04-integration-architecture-specification-2025-04-26-v3.0.md",
+                  "default": "https://api.ebatt.ai/api/v3/integration/"
+                },
+                "ai_api_v3_integration_approvals": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-04-integration-architecture-specification-2025-04-26-v3.0.md",
+                  "default": "https://api.ebatt.ai/api/v3/integration/approvals"
+                },
+                "ai_mcp_context": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-05-mcp-client-implementation-guide-2025-04-30-v5.0.md",
+                  "default": "https://api.ebatt.ai/mcp/context"
+                },
+                "ai_mcp_battery_select": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-06A-battery-selection-algorithm-part-1-2025-04-29-v3.1.md",
+                  "default": "https://api.ebatt.ai/mcp/battery/select"
+                },
+                "ai_mcp_spatial_optimize": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-06B-battery-selection-algorithm-part-2-2025-04-30-v2.1.md",
+                  "default": "https://api.ebatt.ai/mcp/spatial/optimize"
+                },
+                "ai_mcp_spatial_visualize": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-06B-battery-selection-algorithm-part-2-2025-04-30-v2.1.md",
+                  "default": "https://api.ebatt.ai/mcp/spatial/visualize"
+                },
+                "ai_mcp_search": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-06C-battery-algorithm-search-criteria-implementation-and-mcp-integration-2025-04-29-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/search"
+                },
+                "ai_mcp_taxonomy_normalize": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-06D-battery-algorithm-search-criteria-taxonomy-and-terminology-2025-04-29-v5.3.md",
+                  "default": "https://api.ebatt.ai/mcp/taxonomy/normalize"
+                },
+                "ai_mcp_taxonomy_classify": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-06D-battery-algorithm-search-criteria-taxonomy-and-terminology-2025-04-29-v5.3.md",
+                  "default": "https://api.ebatt.ai/mcp/taxonomy/classify"
+                },
+                "ai_mcp_taxonomy_update": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-06D-battery-algorithm-search-criteria-taxonomy-and-terminology-2025-04-29-v5.3.md",
+                  "default": "https://api.ebatt.ai/mcp/taxonomy/update"
+                },
+                "ai_mcp_ieee485_calculate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-07-ieee485-calculator-implementation-13-04-2025-04-29-v5.0.md",
+                  "default": "https://api.ebatt.ai/mcp/ieee485/calculate"
+                },
+                "ai_mcp_ieee485_temperature": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-07-ieee485-calculator-implementation-13-04-2025-04-29-v5.0.md",
+                  "default": "https://api.ebatt.ai/mcp/ieee485/temperature"
+                },
+                "ai_mcp_ieee485_report": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-07-ieee485-calculator-implementation-13-04-2025-04-29-v5.0.md",
+                  "default": "https://api.ebatt.ai/mcp/ieee485/report"
+                },
+                "ai_mcp": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-07-ieee485-calculator-implementation-13-04-2025-04-29-v5.0.md",
+                  "default": "https://api.ebatt.ai/mcp"
+                },
+                "ai_api_ieee485_calculate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-07-ieee485-calculator-implementation-13-04-2025-04-29-v5.0.md",
+                  "default": "https://api.ebatt.ai/api/ieee485/calculate"
+                },
+                "ai_mcp_freight_quote": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-08-sea-freight-specification-2025-04-30-v4.0.md",
+                  "default": "https://api.ebatt.ai/mcp/freight/quote"
+                },
+                "ai_mcp_freight_container": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-08-sea-freight-specification-2025-04-30-v4.0.md",
+                  "default": "https://api.ebatt.ai/mcp/freight/container"
+                },
+                "ai_mcp_freight_track": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-08-sea-freight-specification-2025-04-30-v4.0.md",
+                  "default": "https://api.ebatt.ai/mcp/freight/track"
+                },
+                "ai_mcp_freight": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-08-sea-freight-specification-2025-04-30-v4.0.md",
+                  "default": "https://api.ebatt.ai/mcp/freight"
+                },
+                "ai_mcp_import": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-09-data-import-export-specification-2025-04-29-v5.0.md",
+                  "default": "https://api.ebatt.ai/mcp/import"
+                },
+                "ai_mcp_export": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-09-data-import-export-specification-2025-04-29-v5.0.md",
+                  "default": "https://api.ebatt.ai/mcp/export"
+                },
+                "ai_mcp_validate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-09-data-import-export-specification-2025-04-29-v5.0.md",
+                  "default": "https://api.ebatt.ai/mcp/validate"
+                },
+                "ai_mcp_3d_generate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-10-3D-visualization+reporting-system-2025-04-30-v4.0.md",
+                  "default": "https://api.ebatt.ai/mcp/3d/generate"
+                },
+                "ai_mcp_drawing_generate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-10-3D-visualization+reporting-system-2025-04-30-v4.0.md",
+                  "default": "https://api.ebatt.ai/mcp/drawing/generate"
+                },
+                "ai_mcp_report_generate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-10-3D-visualization+reporting-system-2025-04-30-v4.0.md",
+                  "default": "https://api.ebatt.ai/mcp/report/generate"
+                },
+                "ai_mobile_mcp_ieee485": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-11-mobile-experience-adaptation-2025-04-30-v2.1.md",
+                  "default": "https://api.ebatt.ai/mobile/mcp/ieee485"
+                },
+                "ai_mcp_substation_design": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-12-substation-modeling-tools-2025-04-28-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/substation/design"
+                },
+                "ai_mcp_ventilation": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-12-substation-modeling-tools-2025-04-28-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/ventilation"
+                },
+                "ai_mcp_scada_import": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-12-substation-modeling-tools-2025-04-28-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/scada/import"
+                },
+                "ai_mcp_sync": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-13-offline-calculation-mode-2025-04-30-v5.0.md",
+                  "default": "https://api.ebatt.ai/mcp/sync"
+                },
+                "ai_mcp_integration_connect": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-14-external-system-integration-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/integration/connect"
+                },
+                "ai_mcp_vendor_rfq": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-14-external-system-integration-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/vendor/rfq"
+                },
+                "ai_mcp_dc_monitor": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-14-external-system-integration-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/dc/monitor"
+                },
+                "ai_mcp_admin_validate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-15-administrative-interface-specification-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/admin/validate"
+                },
+                "ai_mcp_admin_collaboration": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-15-administrative-interface-specification-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/admin/collaboration"
+                },
+                "ai_mcp_admin_audit": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-15-administrative-interface-specification-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/admin/audit"
+                },
+                "ai_mcp_admin": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-15-administrative-interface-specification-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/admin"
+                },
+                "ai_mcp_ventilation_calculate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-16-hydrogen-ventilation-visualization-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/ventilation/calculate"
+                },
+                "ai_mcp_ventilation_validate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-16-hydrogen-ventilation-visualization-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/ventilation/validate"
+                },
+                "ai_mcp_ventilation_visualize": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-16-hydrogen-ventilation-visualization-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/ventilation/visualize"
+                },
+                "ai_mcp_ieee_validate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-19-algorithm-search-criteria-2025-04-28-v5.2.md",
+                  "default": "https://api.ebatt.ai/mcp/ieee/validate"
+                },
+                "ai_mcp_context_create": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-19-algorithm-search-criteria-2025-04-28-v5.2.md",
+                  "default": "https://api.ebatt.ai/mcp/context/create"
+                },
+                "ai_mcp_battery_database": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-20-ieee485-methodology-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/battery/database"
+                },
+                "ai_mcp_session_manage": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-20-ieee485-methodology-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/session/manage"
+                },
+                "ai_mcp_load_converter": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-20-ieee485-methodology-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/load/converter"
+                },
+                "ai_mcp_voltage_selector": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-20-ieee485-methodology-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/voltage/selector"
+                },
+                "ai_mcp_ventilation_compliance": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-21-battery-room-ventilation-calculator-2025-04-30-v4.0.md",
+                  "default": "https://api.ebatt.ai/mcp/ventilation/compliance"
+                },
+                "ai_mcp_ventilation_report": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-21-battery-room-ventilation-calculator-2025-04-30-v4.0.md",
+                  "default": "https://api.ebatt.ai/mcp/ventilation/report"
+                },
+                "ai_ag-ui_events": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-21-battery-room-ventilation-calculator-2025-04-30-v4.0.md",
+                  "default": "https://api.ebatt.ai/ag-ui/events"
+                },
+                "ai_mcp_ventilation_3d-check": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-21-battery-room-ventilation-calculator-2025-04-30-v4.1-MERGED.md",
+                  "default": "https://api.ebatt.ai/mcp/ventilation/3d-check"
+                },
+                "ai_mcp_ventilation_hybrid": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-21-battery-room-ventilation-calculator-2025-04-30-v4.1-MERGED.md",
+                  "default": "https://api.ebatt.ai/mcp/ventilation/hybrid"
+                },
+                "ai_mcp_ventilation_fan-design": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-21-battery-room-ventilation-calculator-2025-04-30-v4.1-MERGED.md",
+                  "default": "https://api.ebatt.ai/mcp/ventilation/fan-design"
+                },
+                "ai_mcp_battery_search": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-22-battery-tables-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/battery/search"
+                },
+                "ai_mcp_battery_ieee485": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-22-battery-tables-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/battery/ieee485"
+                },
+                "ai_mcp_battery_compare": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-22-battery-tables-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/battery/compare"
+                },
+                "ai_mcp_workflow_initiate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-23-mcp-battery-system-design-workflow-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/workflow/initiate"
+                },
+                "ai_mcp_workflow_load-profile": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-23-mcp-battery-system-design-workflow-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/workflow/load-profile"
+                },
+                "ai_mcp_spatial_layout": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-23-mcp-battery-system-design-workflow-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/spatial/layout"
+                },
+                "ai_mcp_workflow_approve": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-23-mcp-battery-system-design-workflow-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/workflow/approve"
+                },
+                "ai_mcp_procurement_initiate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-24-mcp-procurement-services-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/procurement/initiate"
+                },
+                "ai_mcp_procurement_evaluate-triggers": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-24-mcp-procurement-services-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/procurement/evaluate-triggers"
+                },
+                "ai_mcp_procurement_normalize-quote": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-24-mcp-procurement-services-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/procurement/normalize-quote"
+                },
+                "ai_mcp_procurement_spatial-model": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-24-mcp-procurement-services-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/procurement/spatial-model"
+                },
+                "ai_mcp_procurement_assign-expert": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-24-mcp-procurement-services-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/procurement/assign-expert"
+                },
+                "ai_mcp_triggers_evaluate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-25-mcp-triggers-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/triggers/evaluate"
+                },
+                "ai_mcp_triggers_configure": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-25-mcp-triggers-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/triggers/configure"
+                },
+                "ai_mcp_triggers_history": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-25-mcp-triggers-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/triggers/history"
+                },
+                "ai_mcp_triggers_patterns": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-25-mcp-triggers-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/triggers/patterns"
+                },
+                "ai_mcp_triggers_profiles": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-25-mcp-triggers-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/triggers/profiles"
+                },
+                "ai_mcp_risk_assess": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-26-risk-management-workflow-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/risk/assess"
+                },
+                "ai_mcp_ieee485_validate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-26-risk-management-workflow-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/ieee485/validate"
+                },
+                "ai_mcp_risk_mitigate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-26-risk-management-workflow-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/risk/mitigate"
+                },
+                "ai_mcp_procurement_validate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-27-procurement-support-services-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/procurement/validate"
+                },
+                "ai_mcp_procurement_normalize": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-27-procurement-support-services-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/procurement/normalize"
+                },
+                "ai_mcp_procurement_triggers": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-27-procurement-support-services-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/procurement/triggers"
+                },
+                "ai_mcp_document_create": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-29-mcp-document-processes-2025-04-30-v4.0.md",
+                  "default": "https://api.ebatt.ai/mcp/document/create"
+                },
+                "ai_mcp_document_pdf": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-29-mcp-document-processes-2025-04-30-v4.0.md",
+                  "default": "https://api.ebatt.ai/mcp/document/pdf"
+                },
+                "ai_mcp_document_validate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-29-mcp-document-processes-2025-04-30-v4.0.md",
+                  "default": "https://api.ebatt.ai/mcp/document/validate"
+                },
+                "ai_mcp_document_export": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-29-mcp-document-processes-2025-04-30-v4.0.md",
+                  "default": "https://api.ebatt.ai/mcp/document/export"
+                },
+                "ai_mcp_test": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-30-api-integration-2025-04-30-v3.0.md",
+                  "default": "https://api.ebatt.ai/mcp/test"
+                },
+                "ai_mcp_security_auth": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-31-security-implementation-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/security/auth"
+                },
+                "ai_mcp_security_authz": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-31-security-implementation-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/security/authz"
+                },
+                "ai_mcp_security_threats": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-31-security-implementation-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/security/threats"
+                },
+                "ai_mcp_security": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-31-security-implementation-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/security"
+                },
+                "ai_mcp_performance_metrics": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-32-performance-optimization-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/performance/metrics"
+                },
+                "ai_mcp_performance_query": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-32-performance-optimization-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/performance/query"
+                },
+                "ai_mcp_performance_optimize": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-32-performance-optimization-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/performance/optimize"
+                },
+                "ai_mcp_performance_predict": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-32-performance-optimization-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/performance/predict"
+                },
+                "ai_mcp_performance": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-32-performance-optimization-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/performance"
+                },
+                "ai_mcp_validation_battery": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-33-data-validation-framework-2025-04-27-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/validation/battery"
+                },
+                "ai_mcp_validation_import": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-33-data-validation-framework-2025-04-27-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/validation/import"
+                },
+                "ai_mcp_validation_rules": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-33-data-validation-framework-2025-04-27-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/validation/rules"
+                },
+                "ai_mcp_auth_authenticate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-34-user-authentication-system-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/auth/authenticate"
+                },
+                "ai_mcp_auth_authorize-calc": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-34-user-authentication-system-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/auth/authorize-calc"
+                },
+                "ai_mcp_auth_verify-mfa": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-34-user-authentication-system-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/auth/verify-mfa"
+                },
+                "ai_mcp_auth_refresh": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-34-user-authentication-system-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/mcp/auth/refresh"
+                },
+                "ai_auth_session_authenticate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-34-user-authentication-system-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/auth/session/authenticate"
+                },
+                "ai_auth_authorize-ieee485": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-34-user-authentication-system-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/auth/authorize-ieee485"
+                },
+                "ai_auth_session_verify-mfa": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-34-user-authentication-system-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/auth/session/verify-mfa"
+                },
+                "ai_auth_session_refresh-token": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-34-user-authentication-system-2025-04-30-v2.0.md",
+                  "default": "https://api.ebatt.ai/auth/session/refresh-token"
+                },
+                "ai_mcp_3d": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-35-executive-summary-of-technical-specs-2025-04-28-v6.0.md",
+                  "default": "https://api.ebatt.ai/mcp/3d"
+                },
+                "ai_mcp_mobile_calculate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-mobile-experience-spec.md",
+                  "default": "https://api.ebatt.ai/mcp/mobile/calculate"
+                }
+              },
+              "additionalProperties": false
+            },
+            "ebatt_mcp_terms_read": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from ebatt-specs/ebatt-spec-06E-battery-algorithm-search-criteria-taxonomy-and-terminology-comprehensive-list-of-search-terms-2025-04-28-v5.3.md",
+              "default": "https://api.ebatt/mcp/terms/read"
+            },
+            "ebatt_mcp_terms_write": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from ebatt-specs/ebatt-spec-06E-battery-algorithm-search-criteria-taxonomy-and-terminology-comprehensive-list-of-search-terms-2025-04-28-v5.3.md",
+              "default": "https://api.ebatt/mcp/terms/write"
+            },
+            "ebatt_mcp_terms_normalize": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from ebatt-specs/ebatt-spec-06E-battery-algorithm-search-criteria-taxonomy-and-terminology-comprehensive-list-of-search-terms-2025-04-28-v5.3.md",
+              "default": "https://api.ebatt/mcp/terms/normalize"
+            },
+            "shared": {
+              "type": "object",
+              "properties": {
+                "platform_mcp_auth_cross-platform": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/CROSSPLATFORM-001-v1.0.md",
+                  "default": "https://api.shared.platform/mcp/auth/cross-platform"
+                },
+                "platform_mcp_state_sync": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/CROSSPLATFORM-001-v1.0.md",
+                  "default": "https://api.shared.platform/mcp/state/sync"
+                },
+                "platform_mcp_compliance_validate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/CROSSPLATFORM-001-v1.0.md",
+                  "default": "https://api.shared.platform/mcp/compliance/validate"
+                },
+                "platform_mcp_events_propagate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/CROSSPLATFORM-001-v1.0.md",
+                  "default": "https://api.shared.platform/mcp/events/propagate"
+                }
+              },
+              "additionalProperties": false
+            },
+            "shared-platform": {
+              "type": "object",
+              "properties": {
+                "com_mcp_test-endpoint": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-001-v1.0.md",
+                  "default": "https://api.shared-platform.com/mcp/test-endpoint"
+                },
+                "com_mcp_metrics": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-001-v1.0.md",
+                  "default": "https://api.shared-platform.com/mcp/metrics"
+                },
+                "com_mcp_deploy": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-001-v1.0.md",
+                  "default": "https://api.shared-platform.com/mcp/deploy"
+                },
+                "com_api_v1_ebatt_batteries": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-001-v1.0.md",
+                  "default": "https://api.shared-platform.com/api/v1/ebatt/batteries"
+                },
+                "com_api_v1_health": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-001-v1.0.md",
+                  "default": "https://api.shared-platform.com/api/v1/health"
+                },
+                "com_api_v1_invalid": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-001-v1.0.md",
+                  "default": "https://api.shared-platform.com/api/v1/invalid"
+                },
+                "com": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-001-v1.0.md",
+                  "default": "https://api.shared-platform.com"
+                },
+                "ai_mcp_classify-error": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-002-error-handling-v5.0.md",
+                  "default": "https://api.shared-platform.ai/mcp/classify-error"
+                },
+                "ai_mcp_suggest-recovery": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-002-error-handling-v5.0.md",
+                  "default": "https://api.shared-platform.ai/mcp/suggest-recovery"
+                },
+                "ai_mcp_execute-recovery": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-002-error-handling-v5.0.md",
+                  "default": "https://api.shared-platform.ai/mcp/execute-recovery"
+                },
+                "ai_mcp_query-patterns": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-002-error-handling-v5.0.md",
+                  "default": "https://api.shared-platform.ai/mcp/query-patterns"
+                },
+                "ai_mcp_escalate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-002-error-handling-v5.0.md",
+                  "default": "https://api.shared-platform.ai/mcp/escalate"
+                },
+                "ai_mcp": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-002-error-handling-v5.0.md",
+                  "default": "https://api.shared-platform.ai/mcp"
+                }
+              },
+              "additionalProperties": false
+            },
+            "learning": {
+              "type": "object",
+              "properties": {
+                "unified_mcp_progress": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-003-v2.0.md",
+                  "default": "https://api.learning.unified/mcp/progress"
+                },
+                "unified_mcp_completion": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-003-v2.0.md",
+                  "default": "https://api.learning.unified/mcp/completion"
+                },
+                "unified_mcp_competency": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-003-v2.0.md",
+                  "default": "https://api.learning.unified/mcp/competency"
+                },
+                "unified_mcp_adaptive": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-003-v2.0.md",
+                  "default": "https://api.learning.unified/mcp/adaptive"
+                }
+              },
+              "additionalProperties": false
+            },
+            "platform": {
+              "type": "object",
+              "properties": {
+                "com_mcp_users": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+                  "default": "https://api.platform.com/mcp/users"
+                },
+                "com_mcp_roles": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+                  "default": "https://api.platform.com/mcp/roles"
+                },
+                "com_mcp_permissions": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+                  "default": "https://api.platform.com/mcp/permissions"
+                },
+                "com_mcp_sessions": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+                  "default": "https://api.platform.com/mcp/sessions"
+                },
+                "com_mcp_approvals": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+                  "default": "https://api.platform.com/mcp/approvals"
+                },
+                "com_mcp_risk": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+                  "default": "https://api.platform.com/mcp/risk"
+                }
+              },
+              "additionalProperties": false
+            },
+            "ag-ui": {
+              "type": "object",
+              "properties": {
+                "com_mcp_emit-event": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-ag-ui-architecture-spec-v4.1.md",
+                  "default": "https://api.ag-ui.com/mcp/emit-event"
+                },
+                "com_mcp_subscribe": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-ag-ui-architecture-spec-v4.1.md",
+                  "default": "https://api.ag-ui.com/mcp/subscribe"
+                },
+                "com_mcp_validate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-ag-ui-architecture-spec-v4.1.md",
+                  "default": "https://api.ag-ui.com/mcp/validate"
+                },
+                "com_ag-ui_events": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-ag-ui-architecture-spec-v4.1.md",
+                  "default": "https://api.ag-ui.com/ag-ui/events"
+                }
+              },
+              "additionalProperties": false
+            },
+            "gateway_mcp_routes_create": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-api-gateway-spec.md",
+              "default": "https://api.gateway/mcp/routes/create"
+            },
+            "gateway_mcp_rate-limits_update": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-api-gateway-spec.md",
+              "default": "https://api.gateway/mcp/rate-limits/update"
+            },
+            "gateway_mcp_metrics": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-api-gateway-spec.md",
+              "default": "https://api.gateway/mcp/metrics"
+            },
+            "gateway_mcp_circuit-breaker_status": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-api-gateway-spec.md",
+              "default": "https://api.gateway/mcp/circuit-breaker/status"
+            },
+            "shared_mcp_chat_create_channel": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-chat-&-video-conferencing-specification.md",
+              "default": "https://api.shared/mcp/chat/create_channel"
+            },
+            "shared_mcp_chat_send_message": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-chat-&-video-conferencing-specification.md",
+              "default": "https://api.shared/mcp/chat/send_message"
+            },
+            "shared_mcp_video_create_room": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-chat-&-video-conferencing-specification.md",
+              "default": "https://api.shared/mcp/video/create_room"
+            },
+            "shared_mcp_video_join_room": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-chat-&-video-conferencing-specification.md",
+              "default": "https://api.shared/mcp/video/join_room"
+            },
+            "privacy_mcp_consent-verify": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-data-privacy-compliance-framework.md",
+              "default": "https://api.privacy/mcp/consent-verify"
+            },
+            "privacy_mcp_pii-detect": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-data-privacy-compliance-framework.md",
+              "default": "https://api.privacy/mcp/pii-detect"
+            },
+            "privacy_mcp_anonymize": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-data-privacy-compliance-framework.md",
+              "default": "https://api.privacy/mcp/anonymize"
+            },
+            "privacy_mcp_dsr-submit": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-data-privacy-compliance-framework.md",
+              "default": "https://api.privacy/mcp/dsr-submit"
+            },
+            "openai": {
+              "type": "object",
+              "properties": {
+                "com_v1_chat_completions": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-data-privacy-compliance-framework.md",
+                  "default": "https://api.openai.com/v1/chat/completions"
+                }
+              },
+              "additionalProperties": false
+            },
+            "lms_mcp_enroll": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-learning-management-system-LMS.md",
+              "default": "https://api.lms/mcp/enroll"
+            },
+            "lms_mcp_progress": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-learning-management-system-LMS.md",
+              "default": "https://api.lms/mcp/progress"
+            },
+            "lms_mcp_assessment": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-learning-management-system-LMS.md",
+              "default": "https://api.lms/mcp/assessment"
+            },
+            "lms_mcp_recommendations": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-learning-management-system-LMS.md",
+              "default": "https://api.lms/mcp/recommendations"
+            },
+            "lms_mcp_certificate": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-learning-management-system-LMS.md",
+              "default": "https://api.lms/mcp/certificate"
+            },
+            "lms": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-learning-management-system-LMS.md",
+              "default": "https://api.lms/"
+            },
+            "sharedplatform": {
+              "type": "object",
+              "properties": {
+                "com_mcp_ebatt_tools_calculate": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-mcp-spec.md",
+                  "default": "https://api.sharedplatform.com/mcp/ebatt/tools/calculate"
+                },
+                "com_mcp_ebatt_tools_quote": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-mcp-spec.md",
+                  "default": "https://api.sharedplatform.com/mcp/ebatt/tools/quote"
+                },
+                "com_mcp_coachgrow_tools_assess": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-mcp-spec.md",
+                  "default": "https://api.sharedplatform.com/mcp/coachgrow/tools/assess"
+                },
+                "com_mcp_coachgrow_tools_action-plan": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-mcp-spec.md",
+                  "default": "https://api.sharedplatform.com/mcp/coachgrow/tools/action-plan"
+                },
+                "com_mcp_onesong_tools_scripture": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-mcp-spec.md",
+                  "default": "https://api.sharedplatform.com/mcp/onesong/tools/scripture"
+                },
+                "com_mcp_onesong_tools_journal": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-mcp-spec.md",
+                  "default": "https://api.sharedplatform.com/mcp/onesong/tools/journal"
+                }
+              },
+              "additionalProperties": false
+            },
+            "coachgrow": {
+              "type": "object",
+              "properties": {
+                "ai_mcp_mobile_session": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-mobile-experience-spec.md",
+                  "default": "https://api.coachgrow.ai/mcp/mobile/session"
+                }
+              },
+              "additionalProperties": false
+            },
+            "onesong": {
+              "type": "object",
+              "properties": {
+                "faith_mcp_mobile_timer": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-mobile-experience-spec.md",
+                  "default": "https://api.onesong.faith/mcp/mobile/timer"
+                }
+              },
+              "additionalProperties": false
+            },
+            "platform_mcp_users_profile": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-user-management-authentication-spec.md",
+              "default": "https://api.platform/mcp/users/profile"
+            },
+            "platform_mcp_users_roles": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-user-management-authentication-spec.md",
+              "default": "https://api.platform/mcp/users/roles"
+            },
+            "platform_mcp_users_dsr": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-user-management-authentication-spec.md",
+              "default": "https://api.platform/mcp/users/dsr"
+            }
+          },
+          "additionalProperties": false
+        },
+        "auth": {
+          "type": "object",
+          "properties": {
+            "ebatt": {
+              "type": "object",
+              "properties": {
+                "ai": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-01-battery-calculator-interface-spec-2025-04-29-v7.0.md",
+                  "default": "https://auth.ebatt.ai"
+                },
+                "ai_oauth_authorize": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-03-dc-systems-infrastructure-integration-models-2025-04-26-v3.0.md",
+                  "default": "https://auth.ebatt.ai/oauth/authorize"
+                },
+                "ai_oauth_token": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-03-dc-systems-infrastructure-integration-models-2025-04-26-v3.0.md",
+                  "default": "https://auth.ebatt.ai/oauth/token"
+                },
+                "ai_oauth2_introspect": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-34-user-authentication-system-2025-04-30-v2.0.md",
+                  "default": "https://auth.ebatt.ai/oauth2/introspect"
+                }
+              },
+              "additionalProperties": false
+            },
+            "internal_validate": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/UNIFIED-001-v1.0.md",
+              "default": "https://auth.internal/validate"
+            },
+            "unified": {
+              "type": "object",
+              "properties": {
+                "ai": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-003-v2.0.md",
+                  "default": "https://auth.unified.ai"
+                }
+              },
+              "additionalProperties": false
+            },
+            "shared-platform": {
+              "type": "object",
+              "properties": {
+                "ai": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-api-gateway-spec.md",
+                  "default": "https://auth.shared-platform.ai"
+                },
+                "ai_": {
+                  "type": "object",
+                  "properties": {
+                    "well-known_jwks": {
+                      "type": "object",
+                      "properties": {
+                        "json": {
+                          "type": "string",
+                          "format": "uri",
+                          "description": "Endpoint URL from shared-specs/unified-api-gateway-spec.md",
+                          "default": "https://auth.shared-platform.ai/.well-known/jwks.json"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "shared": {
+              "type": "object",
+              "properties": {
+                "platform": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-chat-&-video-conferencing-specification.md",
+                  "default": "https://auth.shared.platform"
+                }
+              },
+              "additionalProperties": false
+            },
+            "sharedplatform": {
+              "type": "object",
+              "properties": {
+                "com": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-mcp-spec.md",
+                  "default": "https://auth.sharedplatform.com"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "mcp_contexts": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-02-user-interface-component-library-2025-04-26-v2.0.md",
+          "default": "https://mcp/contexts"
+        },
+        "workers": {
+          "type": "object",
+          "properties": {
+            "ebatt": {
+              "type": "object",
+              "properties": {
+                "ai_components_register": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-02-user-interface-component-library-2025-04-26-v2.0.md",
+                  "default": "https://workers.ebatt.ai/components/register"
+                },
+                "ai_instances": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-02-user-interface-component-library-2025-04-26-v2.0.md",
+                  "default": "https://workers.ebatt.ai/instances"
+                },
+                "ai_components": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-02-user-interface-component-library-2025-04-26-v2.0.md",
+                  "default": "https://workers.ebatt.ai/components"
+                }
+              },
+              "additionalProperties": false
+            },
+            "shared": {
+              "type": "object",
+              "properties": {
+                "platform_mcp": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-chat-&-video-conferencing-specification.md",
+                  "default": "https://workers.shared.platform/mcp/"
+                },
+                "platform": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-chat-&-video-conferencing-specification.md",
+                  "default": "https://workers.shared.platform"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "dojo": {
+          "type": "object",
+          "properties": {
+            "ag-ui": {
+              "type": "object",
+              "properties": {
+                "com_mastra_feature_tool_based_generative_ui": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-02-user-interface-component-library-2025-04-26-v2.0.md",
+                  "default": "https://dojo.ag-ui.com/mastra/feature/tool_based_generative_ui"
+                },
+                "com_crewai_feature_agentic_generative_ui": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-02-user-interface-component-library-2025-04-26-v2.0.md",
+                  "default": "https://dojo.ag-ui.com/crewai/feature/agentic_generative_ui"
+                },
+                "com": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-07-ieee485-calculator-implementation-13-04-2025-04-29-v5.0.md",
+                  "default": "https://dojo.ag-ui.com/"
+                },
+                "com_ag2_feature_shared_state": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-31-security-implementation-2025-04-30-v2.0.md",
+                  "default": "https://dojo.ag-ui.com/ag2/feature/shared_state"
+                },
+                "com_langgraph_feature_human_in_loop": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-31-security-implementation-2025-04-30-v2.0.md",
+                  "default": "https://dojo.ag-ui.com/langgraph/feature/human_in_loop"
+                },
+                "com_mastra_feature_tool_based_ui": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-32-performance-optimization-2025-04-30-v2.0.md",
+                  "default": "https://dojo.ag-ui.com/mastra/feature/tool_based_ui"
+                },
+                "com_pydantic-ai_feature_agentic_chat": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-001-v1.0.md",
+                  "default": "https://dojo.ag-ui.com/pydantic-ai/feature/agentic_chat"
+                },
+                "com_agno_feature_predictive_state": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/UNIFIED-001-v1.0.md",
+                  "default": "https://dojo.ag-ui.com/agno/feature/predictive_state"
+                },
+                "com_pydantic-ai_feature_agentic_chat_example": {
+                  "type": "object",
+                  "properties": {
+                    "json": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Endpoint URL from shared-specs/unified-api-gateway-spec.md",
+                      "default": "https://dojo.ag-ui.com/pydantic-ai/feature/agentic_chat/example.json"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "com_langgraph_feature_human_in_loop_example": {
+                  "type": "object",
+                  "properties": {
+                    "json": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Endpoint URL from shared-specs/unified-api-gateway-spec.md",
+                      "default": "https://dojo.ag-ui.com/langgraph/feature/human_in_loop/example.json"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "com_agno_feature_predictive_state_example": {
+                  "type": "object",
+                  "properties": {
+                    "json": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Endpoint URL from shared-specs/unified-api-gateway-spec.md",
+                      "default": "https://dojo.ag-ui.com/agno/feature/predictive_state/example.json"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "com_ag2_feature_shared_state_example": {
+                  "type": "object",
+                  "properties": {
+                    "json": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Endpoint URL from shared-specs/unified-api-gateway-spec.md",
+                      "default": "https://dojo.ag-ui.com/ag2/feature/shared_state/example.json"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "com_api_examples_human_in_loop": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-testing-framework-spec.md",
+                  "default": "https://dojo.ag-ui.com/api/examples/human_in_loop"
+                },
+                "com_api_examples_shared_state": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-testing-framework-spec.md",
+                  "default": "https://dojo.ag-ui.com/api/examples/shared_state"
+                },
+                "com_api_examples_predictive_state": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-testing-framework-spec.md",
+                  "default": "https://dojo.ag-ui.com/api/examples/predictive_state"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "integration_create": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-04-integration-architecture-specification-2025-04-26-v3.0.md",
+          "default": "http://integration/create"
+        },
+        "internal_calculate": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-06C-battery-algorithm-search-criteria-implementation-and-mcp-integration-2025-04-29-v2.0.md",
+          "default": "http://internal/calculate"
+        },
+        "ieee485_battery-params": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-16-hydrogen-ventilation-visualization-2025-04-30-v2.0.md",
+          "default": "https://ieee485/battery-params"
+        },
+        "internal_api_ieee485_temperature": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-21-battery-room-ventilation-calculator-2025-04-30-v4.0.md",
+          "default": "https://internal/api/ieee485/temperature"
+        },
+        "test": {
+          "type": "object",
+          "properties": {
+            "3d-service": {
+              "type": "object",
+              "properties": {
+                "com_health": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-21-battery-room-ventilation-calculator-2025-04-30-v4.1-MERGED.md",
+                  "default": "https://test.3d-service.com/health"
+                }
+              },
+              "additionalProperties": false
+            },
+            "com_tool": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-mcp-spec.md",
+              "default": "https://test.com/tool"
+            },
+            "com_mcp": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-mcp-spec.md",
+              "default": "https://test.com/mcp"
+            },
+            "com_mcp_route": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-mcp-spec.md",
+              "default": "https://test.com/mcp/route"
+            },
+            "com_mcp_events": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-mcp-spec.md",
+              "default": "https://test.com/mcp/events"
+            },
+            "com_mcp_tools_execute": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-mcp-spec.md",
+              "default": "https://test.com/mcp/tools/execute"
+            },
+            "com_api_tenants": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-testing-framework-spec.md",
+              "default": "https://test.com/api/tenants/"
+            },
+            "com_ws_tenant-1": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-testing-framework-spec.md",
+              "default": "https://test.com/ws/tenant-1"
+            },
+            "com_ws_tenant-2": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-testing-framework-spec.md",
+              "default": "https://test.com/ws/tenant-2"
+            }
+          },
+          "additionalProperties": false
+        },
+        "workflow_initialize": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-24-mcp-procurement-services-2025-04-30-v2.0.md",
+          "default": "http://workflow/initialize"
+        },
+        "workflow": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-24-mcp-procurement-services-2025-04-30-v2.0.md",
+          "default": "http://workflow/"
+        },
+        "ieee485_calculate": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-24-mcp-procurement-services-2025-04-30-v2.0.md",
+          "default": "http://ieee485/calculate"
+        },
+        "viz_generate-3d": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-24-mcp-procurement-services-2025-04-30-v2.0.md",
+          "default": "http://viz/generate-3d"
+        },
+        "control_procurement_initiate": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-24-mcp-procurement-services-2025-04-30-v2.0.md",
+          "default": "http://control/procurement/initiate"
+        },
+        "workflow_evaluate-triggers": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-24-mcp-procurement-services-2025-04-30-v2.0.md",
+          "default": "http://workflow/evaluate-triggers"
+        },
+        "": {
+          "type": "object",
+          "properties": {
+            "": {
+              "type": "object",
+              "properties": {
+                "": {
+                  "type": "object",
+                  "properties": {
+                    "": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Endpoint URL from ebatt-specs/ebatt-spec-24-mcp-procurement-services-2025-04-30-v2.0.md",
+                      "default": "https://..."
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "internal_evaluate": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-25-mcp-triggers-2025-04-30-v2.0.md",
+          "default": "https://internal/evaluate"
+        },
+        "internal_validate": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-25-mcp-triggers-2025-04-30-v2.0.md",
+          "default": "https://internal/validate"
+        },
+        "github": {
+          "type": "object",
+          "properties": {
+            "com_no-smoke_no-smoke-unified-mcp_projects_ebatt": {
+              "type": "object",
+              "properties": {
+                "ai_calculators_ieee485_ieee485-sizing-calculator-with-pdf-report-by-bolt": {
+                  "type": "object",
+                  "properties": {
+                    "new-v9": {
+                      "type": "object",
+                      "properties": {
+                        "0_project": {
+                          "type": "string",
+                          "format": "uri",
+                          "description": "Endpoint URL from ebatt-specs/ebatt-spec-28-battery-room-ventilation-calculator-2025-04-30-v2.0.md",
+                          "default": "https://github.com/No-Smoke/No-Smoke-Unified-MCP/projects/eBatt.ai/calculators/ieee485/IEEE485-sizing-calculator-with-pdf-report-by-bolt.new-v9.0/project"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "internal_create": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-29-mcp-document-processes-2025-04-30-v4.0.md",
+          "default": "http://internal/create"
+        },
+        "ieee485_calculation": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-29-mcp-document-processes-2025-04-30-v4.0.md",
+          "default": "http://ieee485/calculation/"
+        },
+        "pdf_generate": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-29-mcp-document-processes-2025-04-30-v4.0.md",
+          "default": "http://pdf/generate"
+        },
+        "dummy_execute-rule": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from ebatt-specs/ebatt-spec-33-data-validation-framework-2025-04-27-v2.0.md",
+          "default": "https://dummy/execute-rule"
+        },
+        "standards": {
+          "type": "object",
+          "properties": {
+            "ieee": {
+              "type": "object",
+              "properties": {
+                "org": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from ebatt-specs/ebatt-spec-33-data-validation-framework-2025-04-27-v2.0.md",
+                  "default": "https://standards.ieee.org/"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "internal_emit": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/CROSSPLATFORM-001-v1.0.md",
+          "default": "https://internal/emit"
+        },
+        "www": {
+          "type": "object",
+          "properties": {
+            "jsonrpc": {
+              "type": "object",
+              "properties": {
+                "org_specification": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/MCP-architecture-index.md",
+                  "default": "https://www.jsonrpc.org/specification"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "rate-limiter": {
+          "type": "object",
+          "properties": {
+            "internal": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/UNIFIED-001-v1.0.md",
+              "default": "https://rate-limiter.internal"
+            }
+          },
+          "additionalProperties": false
+        },
+        "platform": {
+          "type": "object",
+          "properties": {
+            "internal_health": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/UNIFIED-001-v1.0.md",
+              "default": "https://platform.internal/health"
+            }
+          },
+          "additionalProperties": false
+        },
+        "ebatt": {
+          "type": "object",
+          "properties": {
+            "api": {
+              "type": "object",
+              "properties": {
+                "shared-platform": {
+                  "type": "object",
+                  "properties": {
+                    "com": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Endpoint URL from shared-specs/UNIFIED-001-v1.0.md",
+                      "default": "https://ebatt.api.shared-platform.com"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "ai_mcp_battery-calc": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-testing-framework-spec.md",
+              "default": "https://ebatt.ai/mcp/battery-calc"
+            }
+          },
+          "additionalProperties": false
+        },
+        "coachgrow": {
+          "type": "object",
+          "properties": {
+            "api": {
+              "type": "object",
+              "properties": {
+                "shared-platform": {
+                  "type": "object",
+                  "properties": {
+                    "com": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Endpoint URL from shared-specs/UNIFIED-001-v1.0.md",
+                      "default": "https://coachgrow.api.shared-platform.com"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "ai_mcp": {
+              "type": "string",
+              "format": "uri",
+              "description": "Endpoint URL from shared-specs/unified-testing-framework-spec.md",
+              "default": "https://coachgrow.ai/mcp"
+            }
+          },
+          "additionalProperties": false
+        },
+        "onesong": {
+          "type": "object",
+          "properties": {
+            "api": {
+              "type": "object",
+              "properties": {
+                "shared-platform": {
+                  "type": "object",
+                  "properties": {
+                    "com": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Endpoint URL from shared-specs/UNIFIED-001-v1.0.md",
+                      "default": "https://onesong.api.shared-platform.com"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "dummy_subscribe": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/UNIFIED-002-error-handling-v5.0.md",
+          "default": "https://dummy/subscribe"
+        },
+        "unified-auth": {
+          "type": "object",
+          "properties": {
+            "platform": {
+              "type": "object",
+              "properties": {
+                "com_": {
+                  "type": "object",
+                  "properties": {
+                    "well-known_jwks": {
+                      "type": "object",
+                      "properties": {
+                        "json": {
+                          "type": "string",
+                          "format": "uri",
+                          "description": "Endpoint URL from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+                          "default": "https://unified-auth.platform.com/.well-known/jwks.json"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "internal_session_validate": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+          "default": "http://internal/session/validate"
+        },
+        "internal_session_revoke": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+          "default": "http://internal/session/revoke"
+        },
+        "internal_risk_assess": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+          "default": "http://internal/risk/assess"
+        },
+        "test_session_create": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+          "default": "http://test/session/create"
+        },
+        "test_session_validate": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+          "default": "http://test/session/validate"
+        },
+        "test_consent_withdraw": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+          "default": "http://test/consent/withdraw"
+        },
+        "test_auth_session_stream": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+          "default": "http://test/auth/session/stream"
+        },
+        "control-plane_ag-ui_route": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/unified-ag-ui-architecture-spec-v4.1.md",
+          "default": "https://control-plane/ag-ui/route"
+        },
+        "internal_metrics": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/unified-ag-ui-infrastructure-patterns.md",
+          "default": "https://internal/metrics"
+        },
+        "internal_state_update": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/unified-ag-ui-infrastructure-patterns.md",
+          "default": "https://internal/state/update"
+        },
+        "internal_broadcast": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/unified-ag-ui-infrastructure-patterns.md",
+          "default": "https://internal/broadcast"
+        },
+        "internal_consent_verify": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/unified-data-privacy-compliance-framework.md",
+          "default": "https://internal/consent/verify"
+        },
+        "internal_dsr_submit": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/unified-data-privacy-compliance-framework.md",
+          "default": "https://internal/dsr/submit"
+        },
+        "delivery_send": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/unified-notification-communication-framework-spec.md",
+          "default": "https://delivery/send"
+        },
+        "email_send": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/unified-notification-communication-framework-spec.md",
+          "default": "https://email/send"
+        },
+        "control_notify": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/unified-notification-communication-framework-spec.md",
+          "default": "https://control/notify"
+        },
+        "control_status": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/unified-notification-communication-framework-spec.md",
+          "default": "https://control/status"
+        },
+        "notification-api_api_notifications": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/unified-notification-communication-framework-spec.md",
+          "default": "https://notification-api/api/notifications"
+        },
+        "notification-api_api_preferences": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/unified-notification-communication-framework-spec.md",
+          "default": "https://notification-api/api/preferences"
+        },
+        "notification-api_api_templates": {
+          "type": "string",
+          "format": "uri",
+          "description": "Endpoint URL from shared-specs/unified-notification-communication-framework-spec.md",
+          "default": "https://notification-api/api/templates"
+        },
+        "test-auth": {
+          "type": "object",
+          "properties": {
+            "example": {
+              "type": "object",
+              "properties": {
+                "com": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-testing-framework-spec.md",
+                  "default": "https://test-auth.example.com"
+                },
+                "com_": {
+                  "type": "object",
+                  "properties": {
+                    "well-known_jwks": {
+                      "type": "object",
+                      "properties": {
+                        "json": {
+                          "type": "string",
+                          "format": "uri",
+                          "description": "Endpoint URL from shared-specs/unified-testing-framework-spec.md",
+                          "default": "https://test-auth.example.com/.well-known/jwks.json"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "test-mcp": {
+          "type": "object",
+          "properties": {
+            "example": {
+              "type": "object",
+              "properties": {
+                "com": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-testing-framework-spec.md",
+                  "default": "https://test-mcp.example.com"
+                },
+                "com_tool_battery-calc": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-testing-framework-spec.md",
+                  "default": "https://test-mcp.example.com/tool/battery-calc"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "test-api": {
+          "type": "object",
+          "properties": {
+            "example": {
+              "type": "object",
+              "properties": {
+                "com": {
+                  "type": "string",
+                  "format": "uri",
+                  "description": "Endpoint URL from shared-specs/unified-testing-framework-spec.md",
+                  "default": "https://test-api.example.com"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "cdn": {
+          "type": "object",
+          "properties": {
+            "example": {
+              "type": "object",
+              "properties": {
+                "com_alpha-logo": {
+                  "type": "object",
+                  "properties": {
+                    "png": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Endpoint URL from shared-specs/unified-testing-framework-spec.md",
+                      "default": "https://cdn.example.com/alpha-logo.png"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "com_beta-logo": {
+                  "type": "object",
+                  "properties": {
+                    "png": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Endpoint URL from shared-specs/unified-testing-framework-spec.md",
+                      "default": "https://cdn.example.com/beta-logo.png"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "storage": {
+      "type": "object",
+      "properties": {
+        "battery_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-01-battery-calculator-interface-spec-2025-04-29-v7.0.md",
+          "default": "BATTERY_DB"
+        },
+        "calculation_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-01-battery-calculator-interface-spec-2025-04-29-v7.0.md",
+          "default": "CALCULATION_CACHE"
+        },
+        "metadata_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-03-dc-systems-infrastructure-integration-models-2025-04-26-v3.0.md",
+          "default": "METADATA_DB"
+        },
+        "dc_systems_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-03-dc-systems-infrastructure-integration-models-2025-04-26-v3.0.md",
+          "default": "DC_SYSTEMS_DB"
+        },
+        "battery_library_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-03-dc-systems-infrastructure-integration-models-2025-04-26-v3.0.md",
+          "default": "BATTERY_LIBRARY_DB"
+        },
+        "standards_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-03-dc-systems-infrastructure-integration-models-2025-04-26-v3.0.md",
+          "default": "STANDARDS_DB"
+        },
+        "calculations_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-03-dc-systems-infrastructure-integration-models-2025-04-26-v3.0.md",
+          "default": "CALCULATIONS_CACHE"
+        },
+        "spatial_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-03-dc-systems-infrastructure-integration-models-2025-04-26-v3.0.md",
+          "default": "SPATIAL_CACHE"
+        },
+        "token_bucket": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-04-integration-architecture-specification-2025-04-26-v3.0.md",
+          "default": "TOKEN_BUCKET"
+        },
+        "approval_queue": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-04-integration-architecture-specification-2025-04-26-v3.0.md",
+          "default": "APPROVAL_QUEUE"
+        },
+        "api_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-04-integration-architecture-specification-2025-04-26-v3.0.md",
+          "default": "API_CACHE"
+        },
+        "calculation_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-05-mcp-client-implementation-guide-2025-04-30-v5.0.md",
+          "default": "CALCULATION_DB"
+        },
+        "selection_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-06A-battery-selection-algorithm-part-1-2025-04-29-v3.1.md",
+          "default": "SELECTION_CACHE"
+        },
+        "optimization_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-06B-battery-selection-algorithm-part-2-2025-04-30-v2.1.md",
+          "default": "OPTIMIZATION_CACHE"
+        },
+        "battery_models_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-06B-battery-selection-algorithm-part-2-2025-04-30-v2.1.md",
+          "default": "BATTERY_MODELS_DB"
+        },
+        "visualization_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-06B-battery-selection-algorithm-part-2-2025-04-30-v2.1.md",
+          "default": "VISUALIZATION_CACHE"
+        },
+        "search_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-06C-battery-algorithm-search-criteria-implementation-and-mcp-integration-2025-04-29-v2.0.md",
+          "default": "SEARCH_CACHE"
+        },
+        "results_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-06C-battery-algorithm-search-criteria-implementation-and-mcp-integration-2025-04-29-v2.0.md",
+          "default": "RESULTS_CACHE"
+        },
+        "terms_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-06D-battery-algorithm-search-criteria-taxonomy-and-terminology-2025-04-29-v5.3.md",
+          "default": "TERMS_DB"
+        },
+        "normalization_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-06D-battery-algorithm-search-criteria-taxonomy-and-terminology-2025-04-29-v5.3.md",
+          "default": "NORMALIZATION_CACHE"
+        },
+        "taxonomy_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-06E-battery-algorithm-search-criteria-taxonomy-and-terminology-comprehensive-list-of-search-terms-2025-04-28-v5.3.md",
+          "default": "TAXONOMY_DB"
+        },
+        "term_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-06E-battery-algorithm-search-criteria-taxonomy-and-terminology-comprehensive-list-of-search-terms-2025-04-28-v5.3.md",
+          "default": "TERM_CACHE"
+        },
+        "synonym_index": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-06E-battery-algorithm-search-criteria-taxonomy-and-terminology-comprehensive-list-of-search-terms-2025-04-28-v5.3.md",
+          "default": "SYNONYM_INDEX"
+        },
+        "temperature_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-07-ieee485-calculator-implementation-13-04-2025-04-29-v5.0.md",
+          "default": "TEMPERATURE_DB"
+        },
+        "reports_bucket": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-07-ieee485-calculator-implementation-13-04-2025-04-29-v5.0.md",
+          "default": "REPORTS_BUCKET"
+        },
+        "port_database": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-08-sea-freight-specification-2025-04-30-v4.0.md",
+          "default": "PORT_DATABASE"
+        },
+        "rate_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-08-sea-freight-specification-2025-04-30-v4.0.md",
+          "default": "RATE_CACHE"
+        },
+        "import_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-09-data-import-export-specification-2025-04-29-v5.0.md",
+          "default": "IMPORT_DB"
+        },
+        "export_queue": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-09-data-import-export-specification-2025-04-29-v5.0.md",
+          "default": "EXPORT_QUEUE"
+        },
+        "models_bucket": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-10-3D-visualization+reporting-system-2025-04-30-v4.0.md",
+          "default": "MODELS_BUCKET"
+        },
+        "drawings_bucket": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-10-3D-visualization+reporting-system-2025-04-30-v4.0.md",
+          "default": "DRAWINGS_BUCKET"
+        },
+        "textures_bucket": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-10-3D-visualization+reporting-system-2025-04-30-v4.0.md",
+          "default": "TEXTURES_BUCKET"
+        },
+        "offline_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-11-mobile-experience-adaptation-2025-04-30-v2.1.md",
+          "default": "OFFLINE_CACHE"
+        },
+        "sync_queue": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-11-mobile-experience-adaptation-2025-04-30-v2.1.md",
+          "default": "SYNC_QUEUE"
+        },
+        "vendor_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-14-external-system-integration-2025-04-30-v2.0.md",
+          "default": "VENDOR_CACHE"
+        },
+        "webhook_queue": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-14-external-system-integration-2025-04-30-v2.0.md",
+          "default": "WEBHOOK_QUEUE"
+        },
+        "retry_queue": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-14-external-system-integration-2025-04-30-v2.0.md",
+          "default": "RETRY_QUEUE"
+        },
+        "rbac_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-15-administrative-interface-specification-2025-04-30-v2.0.md",
+          "default": "RBAC_DB"
+        },
+        "audit_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-15-administrative-interface-specification-2025-04-30-v2.0.md",
+          "default": "AUDIT_DB"
+        },
+        "synonym_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-19-algorithm-search-criteria-2025-04-28-v5.2.md",
+          "default": "SYNONYM_CACHE"
+        },
+        "battery_database": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-20-ieee485-methodology-2025-04-30-v2.0.md",
+          "default": "battery_database"
+        },
+        "compliance_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-21-battery-room-ventilation-calculator-2025-04-30-v4.0.md",
+          "default": "COMPLIANCE_DB"
+        },
+        "battery_index": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-22-battery-tables-2025-04-30-v2.0.md",
+          "default": "BATTERY_INDEX"
+        },
+        "project_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-23-mcp-battery-system-design-workflow-2025-04-30-v2.0.md",
+          "default": "PROJECT_DB"
+        },
+        "vendor_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-24-mcp-procurement-services-2025-04-30-v2.0.md",
+          "default": "VENDOR_DB"
+        },
+        "threshold_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-25-mcp-triggers-2025-04-30-v2.0.md",
+          "default": "THRESHOLD_DB"
+        },
+        "evaluation_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-25-mcp-triggers-2025-04-30-v2.0.md",
+          "default": "EVALUATION_DB"
+        },
+        "trigger_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-25-mcp-triggers-2025-04-30-v2.0.md",
+          "default": "TRIGGER_CACHE"
+        },
+        "procurement_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-27-procurement-support-services-2025-04-30-v2.0.md",
+          "default": "PROCUREMENT_DB"
+        },
+        "quotes_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-27-procurement-support-services-2025-04-30-v2.0.md",
+          "default": "QUOTES_CACHE"
+        },
+        "documents_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-29-mcp-document-processes-2025-04-30-v4.0.md",
+          "default": "DOCUMENTS_DB"
+        },
+        "export_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-29-mcp-document-processes-2025-04-30-v4.0.md",
+          "default": "EXPORT_CACHE"
+        },
+        "routing_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-30-api-integration-2025-04-30-v3.0.md",
+          "default": "ROUTING_DB"
+        },
+        "response_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-30-api-integration-2025-04-30-v3.0.md",
+          "default": "RESPONSE_CACHE"
+        },
+        "session_store": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-31-security-implementation-2025-04-30-v2.0.md",
+          "default": "SESSION_STORE"
+        },
+        "permission_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-31-security-implementation-2025-04-30-v2.0.md",
+          "default": "PERMISSION_DB"
+        },
+        "optimization_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-32-performance-optimization-2025-04-30-v2.0.md",
+          "default": "OPTIMIZATION_DB"
+        },
+        "validation_metadata_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-33-data-validation-framework-2025-04-27-v2.0.md",
+          "default": "VALIDATION_METADATA_DB"
+        },
+        "validation_rules_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-33-data-validation-framework-2025-04-27-v2.0.md",
+          "default": "VALIDATION_RULES_DB"
+        },
+        "validation_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-33-data-validation-framework-2025-04-27-v2.0.md",
+          "default": "VALIDATION_CACHE"
+        },
+        "battery_reference_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-33-data-validation-framework-2025-04-27-v2.0.md",
+          "default": "BATTERY_REFERENCE_DB"
+        },
+        "user_metadata_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-34-user-authentication-system-2025-04-30-v2.0.md",
+          "default": "USER_METADATA_DB"
+        },
+        "platform_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-35-executive-summary-of-technical-specs-2025-04-28-v6.0.md",
+          "default": "PLATFORM_DB"
+        },
+        "platform_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from ebatt-specs/ebatt-spec-35-executive-summary-of-technical-specs-2025-04-28-v6.0.md",
+          "default": "PLATFORM_CACHE"
+        },
+        "routing_table": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/UNIFIED-001-v1.0.md",
+          "default": "ROUTING_TABLE"
+        },
+        "error_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/UNIFIED-002-error-handling-v5.0.md",
+          "default": "ERROR_DB"
+        },
+        "learning_metadata_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/UNIFIED-003-v2.0.md",
+          "default": "LEARNING_METADATA_DB"
+        },
+        "learning_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/UNIFIED-003-v2.0.md",
+          "default": "LEARNING_DB"
+        },
+        "content_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/UNIFIED-003-v2.0.md",
+          "default": "CONTENT_CACHE"
+        },
+        "auth_metadata_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+          "default": "AUTH_METADATA_DB"
+        },
+        "user_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+          "default": "USER_DB"
+        },
+        "consent_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/UNIFIED-007-authentication-system-v3.0.md",
+          "default": "CONSENT_DB"
+        },
+        "event_routing_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-ag-ui-architecture-spec-v4.1.md",
+          "default": "EVENT_ROUTING_DB"
+        },
+        "event_streams_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-ag-ui-architecture-spec-v4.1.md",
+          "default": "EVENT_STREAMS_DB"
+        },
+        "alert_queue": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-ag-ui-infrastructure-patterns.md",
+          "default": "ALERT_QUEUE"
+        },
+        "cache_store": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-api-gateway-spec.md",
+          "default": "CACHE_STORE"
+        },
+        "presence_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-chat-&-video-conferencing-specification.md",
+          "default": "PRESENCE_DB"
+        },
+        "chat_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-chat-&-video-conferencing-specification.md",
+          "default": "CHAT_DB"
+        },
+        "content_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-content-management-spec.md",
+          "default": "CONTENT_DB"
+        },
+        "content_store": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-content-management-spec.md",
+          "default": "CONTENT_STORE"
+        },
+        "user_data_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-data-privacy-compliance-framework.md",
+          "default": "USER_DATA_DB"
+        },
+        "lms_metadata_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-learning-management-system-LMS.md",
+          "default": "LMS_METADATA_DB"
+        },
+        "learner_progress_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-learning-management-system-LMS.md",
+          "default": "LEARNER_PROGRESS_DB"
+        },
+        "ebatt_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-mcp-spec.md",
+          "default": "EBATT_DB"
+        },
+        "coachgrow_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-mcp-spec.md",
+          "default": "COACHGROW_DB"
+        },
+        "onesong_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-mcp-spec.md",
+          "default": "ONESONG_DB"
+        },
+        "mcp_context_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-mcp-spec.md",
+          "default": "MCP_CONTEXT_CACHE"
+        },
+        "mobile_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-mobile-experience-spec.md",
+          "default": "MOBILE_CACHE"
+        },
+        "offline_queue": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-mobile-experience-spec.md",
+          "default": "OFFLINE_QUEUE"
+        },
+        "delivery_queue": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-notification-communication-framework-spec.md",
+          "default": "DELIVERY_QUEUE"
+        },
+        "analytics_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-notification-communication-framework-spec.md",
+          "default": "ANALYTICS_DB"
+        },
+        "tenant_db": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-white-labeling-spec.md",
+          "default": "TENANT_DB"
+        },
+        "theme_cache": {
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9_-]*$",
+          "description": "Storage collection/table name from shared-specs/unified-white-labeling-spec.md",
+          "default": "THEME_CACHE"
+        }
+      },
+      "additionalProperties": false
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "rateLimit": {
+          "type": "object",
+          "properties": {
+            "100": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "description": "Rate limit (requests/period) from shared-specs/UNIFIED-001-v1.0.md",
+              "default": 100
+            },
+            "500": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "description": "Rate limit (requests/period) from ebatt-specs/ebatt-spec-30-api-integration-2025-04-30-v3.0.md",
+              "default": 500
+            },
+            "1000": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "description": "Rate limit (requests/period) from shared-specs/CROSSPLATFORM-001-v1.0.md",
+              "default": 1000
+            },
+            "000": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "description": "Rate limit (requests/period) from shared-specs/UNIFIED-001-v1.0.md",
+              "default": 1000
+            }
+          },
+          "additionalProperties": false
+        },
+        "timeout": {
+          "type": "object",
+          "properties": {
+            "480": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 300000,
+              "description": "Timeout in milliseconds from ebatt-specs/ebatt-spec-37-ieee485-calculator-with-pdf-report-2025-04-29-v1.0.md",
+              "default": 480
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "network": {
+      "type": "object",
+      "properties": {
+        "port": {
+          "type": "object",
+          "properties": {
+            "100": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "description": "Network port from ebatt-specs/ebatt-spec-06A-battery-selection-algorithm-part-1-2025-04-29-v3.1.md",
+              "default": 100
+            },
+            "320": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "description": "Network port from ebatt-specs/ebatt-spec-11-mobile-experience-adaptation-2025-04-30-v2.1.md",
+              "default": 320
+            },
+            "1000": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "description": "Network port from ebatt-specs/ebatt-spec-14-external-system-integration-2025-04-30-v2.0.md",
+              "default": 1000
+            },
+            "1080": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "description": "Network port from ebatt-specs/ebatt-spec-14-external-system-integration-2025-04-30-v2.0.md",
+              "default": 1080
+            },
+            "4010": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 65535,
+              "description": "Network port from ebatt-specs/ebatt-spec-30-api-integration-2025-04-30-v3.0.md",
+              "default": 4010
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "env": {
+      "type": "object",
+      "properties": {
+        "json": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "description": "Environment variable from ebatt-specs/ebatt-spec-01-battery-calculator-interface-spec-2025-04-29-v7.0.md",
+          "default": "JSON"
+        },
+        "theme_constraints": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "description": "Environment variable from shared-specs/unified-white-labeling-spec.md",
+          "default": "THEME_CONSTRAINTS"
+        }
+      },
+      "additionalProperties": false
+    },
+    "secrets": {
+      "type": "object",
+      "properties": {
+        "oauth2resourceserver": {
+          "type": "string",
+          "description": "API key/secret (placeholder) from ebatt-specs/ebatt-spec-02-user-interface-component-library-2025-04-26-v2.0.md",
+          "default": "${OAuth2ResourceServer}"
+        },
+        "authmcpresourceserver": {
+          "type": "string",
+          "description": "API key/secret (placeholder) from ebatt-specs/ebatt-spec-34-user-authentication-system-2025-04-30-v2.0.md",
+          "default": "${AuthMCPResourceServer}"
+        },
+        "mcpapiresourceserver": {
+          "type": "string",
+          "description": "API key/secret (placeholder) from shared-specs/UNIFIED-001-v1.0.md",
+          "default": "${MCPAPIResourceServer}"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "ui": {
+    "type": "object",
+    "description": "UI default values and configuration",
+    "properties": {
+      "calculator": {
+        "type": "object",
+        "properties": {
+          "ieee485": {
+            "type": "object",
+            "properties": {
+              "systemVoltage": {
+                "type": "string",
+                "default": "48",
+                "description": "Default system voltage (V)"
+              },
+              "temperature": {
+                "type": "string",
+                "default": "25",
+                "description": "Default operating temperature (°C)"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "EndpointList": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "uri"
+      },
+      "description": "List of all detected endpoints",
+      "default": [
+        "http://control/procurement/initiate",
+        "http://ieee485/calculate",
+        "http://ieee485/calculation/",
+        "http://integration/create",
+        "http://internal/calculate",
+        "http://internal/create",
+        "http://internal/risk/assess",
+        "http://internal/session/revoke",
+        "http://internal/session/validate",
+        "http://pdf/generate",
+        "http://test/auth/session/stream",
+        "http://test/consent/withdraw",
+        "http://test/session/create",
+        "http://test/session/validate",
+        "http://viz/generate-3d",
+        "http://workflow/",
+        "http://workflow/evaluate-triggers",
+        "http://workflow/initialize",
+        "https://...",
+        "https://ab15348e.battery-calculator-3d-view.pages.dev/",
+        "https://ab15348e.battery-calculator-3d-view.pages.dev/api",
+        "https://ab15348e.battery-calculator-3d-view.pages.dev/api/health",
+        "https://api.ag-ui.com/ag-ui/events",
+        "https://api.ag-ui.com/mcp/emit-event",
+        "https://api.ag-ui.com/mcp/subscribe",
+        "https://api.ag-ui.com/mcp/validate",
+        "https://api.coachgrow.ai/mcp/mobile/session",
+        "https://api.ebatt.ai",
+        "https://api.ebatt.ai/ag-ui/events",
+        "https://api.ebatt.ai/api/ieee485/calculate",
+        "https://api.ebatt.ai/api/v3/integration/",
+        "https://api.ebatt.ai/api/v3/integration/approvals",
+        "https://api.ebatt.ai/api/v3/integration/approvals/",
+        "https://api.ebatt.ai/api/v3/integration/dc-systems",
+        "https://api.ebatt.ai/auth/authorize-ieee485",
+        "https://api.ebatt.ai/auth/session/authenticate",
+        "https://api.ebatt.ai/auth/session/refresh-token",
+        "https://api.ebatt.ai/auth/session/verify-mfa",
+        "https://api.ebatt.ai/components",
+        "https://api.ebatt.ai/mcp",
+        "https://api.ebatt.ai/mcp/3d",
+        "https://api.ebatt.ai/mcp/3d/generate",
+        "https://api.ebatt.ai/mcp/admin",
+        "https://api.ebatt.ai/mcp/admin/audit",
+        "https://api.ebatt.ai/mcp/admin/collaboration",
+        "https://api.ebatt.ai/mcp/admin/validate",
+        "https://api.ebatt.ai/mcp/auth/authenticate",
+        "https://api.ebatt.ai/mcp/auth/authorize-calc",
+        "https://api.ebatt.ai/mcp/auth/refresh",
+        "https://api.ebatt.ai/mcp/auth/verify-mfa",
+        "https://api.ebatt.ai/mcp/battery-db",
+        "https://api.ebatt.ai/mcp/battery/compare",
+        "https://api.ebatt.ai/mcp/battery/database",
+        "https://api.ebatt.ai/mcp/battery/ieee485",
+        "https://api.ebatt.ai/mcp/battery/search",
+        "https://api.ebatt.ai/mcp/battery/select",
+        "https://api.ebatt.ai/mcp/calculations/battery-sizing",
+        "https://api.ebatt.ai/mcp/calculations/ventilation",
+        "https://api.ebatt.ai/mcp/compliance",
+        "https://api.ebatt.ai/mcp/components/",
+        "https://api.ebatt.ai/mcp/components/instances",
+        "https://api.ebatt.ai/mcp/components/instances/",
+        "https://api.ebatt.ai/mcp/components/register",
+        "https://api.ebatt.ai/mcp/context",
+        "https://api.ebatt.ai/mcp/context/create",
+        "https://api.ebatt.ai/mcp/dc/monitor",
+        "https://api.ebatt.ai/mcp/document/create",
+        "https://api.ebatt.ai/mcp/document/export",
+        "https://api.ebatt.ai/mcp/document/pdf",
+        "https://api.ebatt.ai/mcp/document/validate",
+        "https://api.ebatt.ai/mcp/drawing/generate",
+        "https://api.ebatt.ai/mcp/export",
+        "https://api.ebatt.ai/mcp/freight",
+        "https://api.ebatt.ai/mcp/freight/container",
+        "https://api.ebatt.ai/mcp/freight/quote",
+        "https://api.ebatt.ai/mcp/freight/track",
+        "https://api.ebatt.ai/mcp/ieee/validate",
+        "https://api.ebatt.ai/mcp/ieee485",
+        "https://api.ebatt.ai/mcp/ieee485/calculate",
+        "https://api.ebatt.ai/mcp/ieee485/report",
+        "https://api.ebatt.ai/mcp/ieee485/temperature",
+        "https://api.ebatt.ai/mcp/ieee485/validate",
+        "https://api.ebatt.ai/mcp/import",
+        "https://api.ebatt.ai/mcp/integration/approvals",
+        "https://api.ebatt.ai/mcp/integration/approve",
+        "https://api.ebatt.ai/mcp/integration/connect",
+        "https://api.ebatt.ai/mcp/integration/dc-systems",
+        "https://api.ebatt.ai/mcp/integration/status",
+        "https://api.ebatt.ai/mcp/integration/test",
+        "https://api.ebatt.ai/mcp/load/converter",
+        "https://api.ebatt.ai/mcp/mobile/calculate",
+        "https://api.ebatt.ai/mcp/performance",
+        "https://api.ebatt.ai/mcp/performance/metrics",
+        "https://api.ebatt.ai/mcp/performance/optimize",
+        "https://api.ebatt.ai/mcp/performance/predict",
+        "https://api.ebatt.ai/mcp/performance/query",
+        "https://api.ebatt.ai/mcp/procurement/assign-expert",
+        "https://api.ebatt.ai/mcp/procurement/evaluate-triggers",
+        "https://api.ebatt.ai/mcp/procurement/initiate",
+        "https://api.ebatt.ai/mcp/procurement/normalize",
+        "https://api.ebatt.ai/mcp/procurement/normalize-quote",
+        "https://api.ebatt.ai/mcp/procurement/spatial-model",
+        "https://api.ebatt.ai/mcp/procurement/triggers",
+        "https://api.ebatt.ai/mcp/procurement/validate",
+        "https://api.ebatt.ai/mcp/report/generate",
+        "https://api.ebatt.ai/mcp/risk/assess",
+        "https://api.ebatt.ai/mcp/risk/mitigate",
+        "https://api.ebatt.ai/mcp/scada/import",
+        "https://api.ebatt.ai/mcp/search",
+        "https://api.ebatt.ai/mcp/security",
+        "https://api.ebatt.ai/mcp/security/auth",
+        "https://api.ebatt.ai/mcp/security/authz",
+        "https://api.ebatt.ai/mcp/security/threats",
+        "https://api.ebatt.ai/mcp/session/manage",
+        "https://api.ebatt.ai/mcp/spatial/layout",
+        "https://api.ebatt.ai/mcp/spatial/optimize",
+        "https://api.ebatt.ai/mcp/spatial/validate",
+        "https://api.ebatt.ai/mcp/spatial/visualize",
+        "https://api.ebatt.ai/mcp/substation/design",
+        "https://api.ebatt.ai/mcp/sync",
+        "https://api.ebatt.ai/mcp/taxonomy/classify",
+        "https://api.ebatt.ai/mcp/taxonomy/normalize",
+        "https://api.ebatt.ai/mcp/taxonomy/update",
+        "https://api.ebatt.ai/mcp/test",
+        "https://api.ebatt.ai/mcp/triggers/configure",
+        "https://api.ebatt.ai/mcp/triggers/evaluate",
+        "https://api.ebatt.ai/mcp/triggers/history",
+        "https://api.ebatt.ai/mcp/triggers/patterns",
+        "https://api.ebatt.ai/mcp/triggers/profiles",
+        "https://api.ebatt.ai/mcp/validate",
+        "https://api.ebatt.ai/mcp/validation/battery",
+        "https://api.ebatt.ai/mcp/validation/import",
+        "https://api.ebatt.ai/mcp/validation/rules",
+        "https://api.ebatt.ai/mcp/vendor/rfq",
+        "https://api.ebatt.ai/mcp/ventilation",
+        "https://api.ebatt.ai/mcp/ventilation/3d-check",
+        "https://api.ebatt.ai/mcp/ventilation/calculate",
+        "https://api.ebatt.ai/mcp/ventilation/compliance",
+        "https://api.ebatt.ai/mcp/ventilation/fan-design",
+        "https://api.ebatt.ai/mcp/ventilation/hybrid",
+        "https://api.ebatt.ai/mcp/ventilation/report",
+        "https://api.ebatt.ai/mcp/ventilation/validate",
+        "https://api.ebatt.ai/mcp/ventilation/visualize",
+        "https://api.ebatt.ai/mcp/voltage/selector",
+        "https://api.ebatt.ai/mcp/workflow/approve",
+        "https://api.ebatt.ai/mcp/workflow/initiate",
+        "https://api.ebatt.ai/mcp/workflow/load-profile",
+        "https://api.ebatt.ai/mobile/mcp/ieee485",
+        "https://api.ebatt/mcp/terms/normalize",
+        "https://api.ebatt/mcp/terms/read",
+        "https://api.ebatt/mcp/terms/write",
+        "https://api.gateway/mcp/circuit-breaker/status",
+        "https://api.gateway/mcp/metrics",
+        "https://api.gateway/mcp/rate-limits/update",
+        "https://api.gateway/mcp/routes/create",
+        "https://api.learning.unified/mcp/adaptive",
+        "https://api.learning.unified/mcp/competency",
+        "https://api.learning.unified/mcp/completion",
+        "https://api.learning.unified/mcp/progress",
+        "https://api.lms/",
+        "https://api.lms/mcp/assessment",
+        "https://api.lms/mcp/certificate",
+        "https://api.lms/mcp/enroll",
+        "https://api.lms/mcp/progress",
+        "https://api.lms/mcp/recommendations",
+        "https://api.onesong.faith/mcp/mobile/timer",
+        "https://api.openai.com/v1/chat/completions",
+        "https://api.platform.com/mcp/approvals",
+        "https://api.platform.com/mcp/permissions",
+        "https://api.platform.com/mcp/risk",
+        "https://api.platform.com/mcp/roles",
+        "https://api.platform.com/mcp/sessions",
+        "https://api.platform.com/mcp/users",
+        "https://api.platform/mcp/users/dsr",
+        "https://api.platform/mcp/users/profile",
+        "https://api.platform/mcp/users/roles",
+        "https://api.privacy/mcp/anonymize",
+        "https://api.privacy/mcp/consent-verify",
+        "https://api.privacy/mcp/dsr-submit",
+        "https://api.privacy/mcp/pii-detect",
+        "https://api.shared-platform.ai/mcp",
+        "https://api.shared-platform.ai/mcp/classify-error",
+        "https://api.shared-platform.ai/mcp/escalate",
+        "https://api.shared-platform.ai/mcp/execute-recovery",
+        "https://api.shared-platform.ai/mcp/query-patterns",
+        "https://api.shared-platform.ai/mcp/suggest-recovery",
+        "https://api.shared-platform.com",
+        "https://api.shared-platform.com/api/v1/ebatt/batteries",
+        "https://api.shared-platform.com/api/v1/health",
+        "https://api.shared-platform.com/api/v1/invalid",
+        "https://api.shared-platform.com/mcp/deploy",
+        "https://api.shared-platform.com/mcp/metrics",
+        "https://api.shared-platform.com/mcp/test-endpoint",
+        "https://api.shared.platform/mcp/auth/cross-platform",
+        "https://api.shared.platform/mcp/compliance/validate",
+        "https://api.shared.platform/mcp/events/propagate",
+        "https://api.shared.platform/mcp/state/sync",
+        "https://api.shared/mcp/chat/create_channel",
+        "https://api.shared/mcp/chat/send_message",
+        "https://api.shared/mcp/video/create_room",
+        "https://api.shared/mcp/video/join_room",
+        "https://api.sharedplatform.com/mcp/coachgrow/tools/action-plan",
+        "https://api.sharedplatform.com/mcp/coachgrow/tools/assess",
+        "https://api.sharedplatform.com/mcp/ebatt/tools/calculate",
+        "https://api.sharedplatform.com/mcp/ebatt/tools/quote",
+        "https://api.sharedplatform.com/mcp/onesong/tools/journal",
+        "https://api.sharedplatform.com/mcp/onesong/tools/scripture",
+        "https://auth.ebatt.ai",
+        "https://auth.ebatt.ai/oauth/authorize",
+        "https://auth.ebatt.ai/oauth/token",
+        "https://auth.ebatt.ai/oauth2/introspect",
+        "https://auth.internal/validate",
+        "https://auth.shared-platform.ai",
+        "https://auth.shared-platform.ai/.well-known/jwks.json",
+        "https://auth.shared.platform",
+        "https://auth.sharedplatform.com",
+        "https://auth.unified.ai",
+        "https://cdn.example.com/alpha-logo.png",
+        "https://cdn.example.com/beta-logo.png",
+        "https://coachgrow.ai/mcp",
+        "https://coachgrow.api.shared-platform.com",
+        "https://control-plane/ag-ui/route",
+        "https://control/notify",
+        "https://control/status",
+        "https://delivery/send",
+        "https://dojo.ag-ui.com/",
+        "https://dojo.ag-ui.com/ag2/feature/shared_state",
+        "https://dojo.ag-ui.com/ag2/feature/shared_state/example.json",
+        "https://dojo.ag-ui.com/agno/feature/predictive_state",
+        "https://dojo.ag-ui.com/agno/feature/predictive_state/example.json",
+        "https://dojo.ag-ui.com/api/examples/human_in_loop",
+        "https://dojo.ag-ui.com/api/examples/predictive_state",
+        "https://dojo.ag-ui.com/api/examples/shared_state",
+        "https://dojo.ag-ui.com/crewai/feature/agentic_generative_ui",
+        "https://dojo.ag-ui.com/langgraph/feature/human_in_loop",
+        "https://dojo.ag-ui.com/langgraph/feature/human_in_loop/example.json",
+        "https://dojo.ag-ui.com/mastra/feature/tool_based_generative_ui",
+        "https://dojo.ag-ui.com/mastra/feature/tool_based_ui",
+        "https://dojo.ag-ui.com/pydantic-ai/feature/agentic_chat",
+        "https://dojo.ag-ui.com/pydantic-ai/feature/agentic_chat/example.json",
+        "https://dummy/execute-rule",
+        "https://dummy/subscribe",
+        "https://ebatt.ai/mcp/battery-calc",
+        "https://ebatt.api.shared-platform.com",
+        "https://email/send",
+        "https://github.com/No-Smoke/No-Smoke-Unified-MCP/projects/eBatt.ai/calculators/ieee485/IEEE485-sizing-calculator-with-pdf-report-by-bolt.new-v9.0/project",
+        "https://ieee485/battery-params",
+        "https://internal/api/ieee485/temperature",
+        "https://internal/broadcast",
+        "https://internal/calculate",
+        "https://internal/consent/verify",
+        "https://internal/dsr/submit",
+        "https://internal/emit",
+        "https://internal/evaluate",
+        "https://internal/metrics",
+        "https://internal/state/update",
+        "https://internal/validate",
+        "https://mcp/contexts",
+        "https://mcp/contexts/",
+        "https://notification-api/api/notifications",
+        "https://notification-api/api/notifications/",
+        "https://notification-api/api/preferences",
+        "https://notification-api/api/templates",
+        "https://onesong.api.shared-platform.com",
+        "https://platform.internal/health",
+        "https://rate-limiter.internal",
+        "https://standards.ieee.org/",
+        "https://test-api.example.com",
+        "https://test-auth.example.com",
+        "https://test-auth.example.com/.well-known/jwks.json",
+        "https://test-mcp.example.com",
+        "https://test-mcp.example.com/tool/battery-calc",
+        "https://test.3d-service.com/health",
+        "https://test.com/api/tenants/",
+        "https://test.com/mcp",
+        "https://test.com/mcp/events",
+        "https://test.com/mcp/route",
+        "https://test.com/mcp/tools/execute",
+        "https://test.com/tool",
+        "https://test.com/ws/tenant-1",
+        "https://test.com/ws/tenant-2",
+        "https://unified-auth.platform.com/.well-known/jwks.json",
+        "https://workers.ebatt.ai/components",
+        "https://workers.ebatt.ai/components/register",
+        "https://workers.ebatt.ai/instances",
+        "https://workers.ebatt.ai/instances/",
+        "https://workers.shared.platform",
+        "https://workers.shared.platform/mcp/",
+        "https://www.jsonrpc.org/specification"
+      ]
+    },
+    "spatial": {
+      "type": "object",
+      "description": "EBATT-006B Spatial optimization configuration values",
+      "properties": {
+        "battery": {
+          "type": "object",
+          "description": "Default battery physical dimensions",
+          "properties": {
+            "defaultLength": {
+              "type": "number",
+              "description": "Default battery length in meters",
+              "default": 0.6
+            },
+            "defaultWidth": {
+              "type": "number",
+              "description": "Default battery width in meters",
+              "default": 0.4
+            },
+            "defaultHeight": {
+              "type": "number",
+              "description": "Default battery height in meters",
+              "default": 0.2
+            }
+          },
+          "additionalProperties": false
+        },
+        "room": {
+          "type": "object",
+          "description": "Default room dimensions and clearances",
+          "properties": {
+            "defaultLength": {
+              "type": "number",
+              "description": "Default room length in meters",
+              "default": 10
+            },
+            "defaultWidth": {
+              "type": "number",
+              "description": "Default room width in meters",
+              "default": 8
+            },
+            "overheadClearance": {
+              "type": "number",
+              "description": "Standard overhead clearance in meters (7 feet)",
+              "default": 2.1
+            },
+            "minExitWidth": {
+              "type": "number",
+              "description": "Minimum emergency exit width in meters (42 inches)",
+              "default": 1.07
+            },
+            "perimeterClearance": {
+              "type": "number",
+              "description": "Minimum perimeter clearance in meters",
+              "default": 0.5
+            }
+          },
+          "additionalProperties": false
+        },
+        "optimization": {
+          "type": "object",
+          "description": "Multi-objective optimization weights",
+          "properties": {
+            "spaceUtilizationWeight": {
+              "type": "number",
+              "description": "Weight for space utilization in optimization",
+              "default": 0.4
+            },
+            "accessibilityWeight": {
+              "type": "number",
+              "description": "Weight for accessibility in optimization",
+              "default": 0.4
+            },
+            "complianceWeight": {
+              "type": "number",
+              "description": "Weight for compliance in optimization",
+              "default": 0.2
+            }
+          },
+          "additionalProperties": false
+        },
+        "clearances": {
+          "type": "object",
+          "description": "IEEE 484 and NEC Article 480 clearance requirements (meters)",
+          "properties": {
+            "ieee484": {
+              "type": "object",
+              "description": "IEEE 484 clearance requirements",
+              "properties": {
+                "workingSpace": {
+                  "type": "number",
+                  "description": "Minimum working space in front of battery rack (36 inches)",
+                  "default": 0.914
+                },
+                "maintenanceAccess": {
+                  "type": "number",
+                  "description": "Minimum maintenance access on sides/rear (24 inches)",
+                  "default": 0.610
+                },
+                "aisleWidth": {
+                  "type": "number",
+                  "description": "Minimum aisle width between battery rows (36 inches)",
+                  "default": 0.914
+                }
+              },
+              "additionalProperties": false
+            },
+            "nec480": {
+              "type": "object",
+              "description": "NEC Article 480 clearance requirements",
+              "properties": {
+                "ventilationClearance": {
+                  "type": "number",
+                  "description": "Minimum ventilation clearance between tiers (6 inches)",
+                  "default": 0.152
+                },
+                "workingSpaceByVoltage": {
+                  "type": "object",
+                  "description": "Working space per Table 110.26(A)(1) based on system voltage",
+                  "properties": {
+                    "under50V": {
+                      "type": "number",
+                      "description": "Working space for systems under 50V (36 inches)",
+                      "default": 0.914
+                    },
+                    "v50to600": {
+                      "type": "number",
+                      "description": "Working space for 50-600V systems (42 inches)",
+                      "default": 1.067
+                    },
+                    "over600V": {
+                      "type": "number",
+                      "description": "Working space for systems over 600V (48 inches)",
+                      "default": 1.219
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "billing": {
+      "type": "object",
+      "description": "EBATT-BUSINESS-MVP billing and payment configuration",
+      "properties": {
+        "freeTier": {
+          "type": "object",
+          "description": "Free tier limits and benefits",
+          "properties": {
+            "monthlyLimit": {
+              "type": "number",
+              "description": "Free calculations per month",
+              "default": 5
+            },
+            "description": {
+              "type": "string",
+              "description": "Free tier description",
+              "default": "5 free calculations per month"
+            }
+          },
+          "additionalProperties": false
+        },
+        "payPerUse": {
+          "type": "object",
+          "description": "Pay-per-use pricing configuration",
+          "properties": {
+            "creditCostCents": {
+              "type": "number",
+              "description": "Cost per calculation in cents (USD)",
+              "default": 100
+            },
+            "description": {
+              "type": "string",
+              "description": "Pay per calculation without bundles"
+            }
+          },
+          "additionalProperties": false
+        },
+        "bundles": {
+          "type": "object",
+          "description": "Credit bundle configurations",
+          "properties": {
+            "starter": {
+              "type": "object",
+              "properties": {
+                "credits": { "type": "number", "default": 50 },
+                "priceUsdCents": { "type": "number", "default": 2500 },
+                "savings": {
+                  "type": "string",
+                  "default": "25% off pay-per-use"
+                },
+                "popular": { "type": "boolean", "default": false }
+              },
+              "additionalProperties": false
+            },
+            "professional": {
+              "type": "object",
+              "properties": {
+                "credits": { "type": "number", "default": 150 },
+                "priceUsdCents": { "type": "number", "default": 6000 },
+                "savings": {
+                  "type": "string",
+                  "default": "40% off pay-per-use"
+                },
+                "popular": { "type": "boolean", "default": true }
+              },
+              "additionalProperties": false
+            },
+            "enterprise": {
+              "type": "object",
+              "properties": {
+                "credits": { "type": "number", "default": 500 },
+                "priceUsdCents": { "type": "number", "default": 15000 },
+                "savings": {
+                  "type": "string",
+                  "default": "50% off pay-per-use"
+                },
+                "popular": { "type": "boolean", "default": false }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "quoteEngine": {
+      "type": "object",
+      "description": "EBATT-040 Quote Request Engine configuration",
+      "properties": {
+        "defaultExpiryDays": {
+          "type": "number",
+          "default": 14,
+          "description": "Number of days before an RFQ expires after being sent"
+        },
+        "maxManufacturerMatches": {
+          "type": "number",
+          "default": 10,
+          "description": "Maximum number of manufacturers matched per RFQ"
+        },
+        "lazyExpiryEnabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "If true, quotes are marked expired on access (no cron needed)"
+        },
+        "emailTemplates": {
+          "type": "object",
+          "properties": {
+            "rfqNotification": { "type": "string", "default": "rfq-notification" },
+            "responseReceived": { "type": "string", "default": "response-received" },
+            "manufacturerMagicLink": { "type": "string", "default": "mfr-magic-link" },
+            "expiryReminder": { "type": "string", "default": "expiry-reminder" },
+            "manufacturerWelcome": { "type": "string", "default": "mfr-welcome" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "manufacturerAuth": {
+      "type": "object",
+      "description": "Manufacturer portal authentication configuration",
+      "properties": {
+        "sessionTtlDays": {
+          "type": "number",
+          "default": 30,
+          "description": "Manufacturer session TTL in days"
+        },
+        "magicLinkTtlMinutes": {
+          "type": "number",
+          "default": 15,
+          "description": "Magic link expiry in minutes"
+        },
+        "cookieName": {
+          "type": "string",
+          "default": "ebatt_mfr_session",
+          "description": "Cookie name for manufacturer sessions (isolation from user sessions)"
+        },
+        "cookiePath": {
+          "type": "string",
+          "default": "/manufacturer/",
+          "description": "Cookie path for manufacturer sessions (bonus scoping, not security boundary)"
+        }
+      },
+      "additionalProperties": false
+    },
+    "seeding": {
+      "type": "object",
+      "description": "OD-14 publisher seeding window (08 §3.4). Open while today's UTC date <= endsOn and active publishers < maxActivePublishers (live count, no latch). Outside it the vendor starter grant is CREDIT_COSTS.vendor_lead_starter_grant (3).",
+      "properties": {
+        "endsOn": { "type": "string", "format": "date", "default": "2027-03-31", "description": "Last open UTC day" },
+        "maxActivePublishers": { "type": "integer", "default": 50, "description": "Window closes while this many orgs (excluding org_ebatt) have a published standard system" },
+        "inWindowStarterGrant": { "type": "integer", "default": 10, "description": "Promotional lead credits granted once on vendor approval inside the window" }
+      },
+      "additionalProperties": false
+    },
+    "standardSystemMatching": {
+      "type": "object",
+      "description": "OD-33 design → standard-system matching (08 §5, ADR-055 decision 4). A row matches when its battery Ah and charger A lie in [need, need × upperTolerance]. Owner-tunable; mirrored in src/lib/dc-systems/match-types.ts (parity test match-types.test.ts).",
+      "additionalProperties": false,
+      "properties": {
+        "upperTolerance": { "type": "number", "minimum": 1, "default": 1.25, "description": "Upper bound factor on Ah and charger A" },
+        "maxMatches": { "type": "integer", "minimum": 1, "default": 5, "description": "Matches returned per request" }
+      }
+    },
+    "interviewCapture": {
+      "type": "object",
+      "description": "Interview-capture routing content (EBATT-710, PRD §7.3, §9.1). The role-and-sector table is PRD §9.1's draft under open owner ruling R-7, not the owner's final mapping; every cell is contentStatus draft. Mirrored in src/lib/interviews/config.ts (parity test config.test.ts), so the Worker never imports this document.",
+      "additionalProperties": false,
+      "properties": {
+        "sectors": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["telecom_standby", "utility_substation", "data_centre_ups", "industrial_mining", "solar_hybrid", "off_grid_rural", "grid_scale_storage"] },
+          "default": ["telecom_standby", "utility_substation", "data_centre_ups", "industrial_mining", "solar_hybrid", "off_grid_rural", "grid_scale_storage"],
+          "description": "The seven sectors of vocab.ts INTERVIEW_SECTORS, in row order (owner decision S-5)."
+        },
+        "channelRoles": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["oem_publisher", "distributor", "integrator", "installer", "bess_oem", "specifier", "buyer"] },
+          "default": ["oem_publisher", "distributor", "integrator", "installer", "bess_oem", "specifier", "buyer"],
+          "description": "The seven channel roles of vocab.ts INTERVIEW_CHANNEL_ROLES, in table order (PRD §7.2)."
+        },
+        "roleOwnGuide": {
+          "type": "object",
+          "default": {
+            "oem_publisher": "A1",
+            "distributor": "A2",
+            "integrator": "A3",
+            "installer": "A4",
+            "bess_oem": "A5",
+            "specifier": "A6",
+            "buyer": "A7"
+          },
+          "description": "Each role's own guide (PRD §9.1). Listed first when a picked sector maps to it."
+        },
+        "roleSectorGuides": {
+          "type": "object",
+          "default": {
+            "oem_publisher": {
+              "telecom_standby": "A1",
+              "utility_substation": "A1",
+              "data_centre_ups": "A1",
+              "industrial_mining": "A1",
+              "solar_hybrid": "A1",
+              "off_grid_rural": "A1",
+              "grid_scale_storage": "A5"
+            },
+            "distributor": {
+              "telecom_standby": "A2",
+              "utility_substation": "A2",
+              "data_centre_ups": "A2",
+              "industrial_mining": "A2",
+              "solar_hybrid": "A2",
+              "off_grid_rural": "A2",
+              "grid_scale_storage": "A2"
+            },
+            "integrator": {
+              "telecom_standby": "A3",
+              "utility_substation": "A3",
+              "data_centre_ups": "A3",
+              "industrial_mining": "A3",
+              "solar_hybrid": "A4",
+              "off_grid_rural": "A4",
+              "grid_scale_storage": "A3"
+            },
+            "installer": {
+              "telecom_standby": "A4",
+              "utility_substation": "A4",
+              "data_centre_ups": "A4",
+              "industrial_mining": "A4",
+              "solar_hybrid": "A4",
+              "off_grid_rural": "A4",
+              "grid_scale_storage": "A4"
+            },
+            "bess_oem": {
+              "telecom_standby": "A5",
+              "utility_substation": "A5",
+              "data_centre_ups": "A5",
+              "industrial_mining": "A5",
+              "solar_hybrid": "A5",
+              "off_grid_rural": "A5",
+              "grid_scale_storage": "A5"
+            },
+            "specifier": {
+              "telecom_standby": "A6",
+              "utility_substation": "A6",
+              "data_centre_ups": "A6",
+              "industrial_mining": "A6",
+              "solar_hybrid": "A6",
+              "off_grid_rural": "A6",
+              "grid_scale_storage": "A6"
+            },
+            "buyer": {
+              "telecom_standby": "A7",
+              "utility_substation": "A7",
+              "data_centre_ups": "A7",
+              "industrial_mining": "A7",
+              "solar_hybrid": "A7",
+              "off_grid_rural": "A7",
+              "grid_scale_storage": "A7"
+            }
+          },
+          "description": "PRD §9.1's draft role-and-sector table: role -> sector -> guide. R-7 open; a correction is a config change, never a silent edit."
+        },
+        "maxGuidesPerRespondent": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 2,
+          "description": "At most two guides per respondent (PRD §7.5 step 4)."
+        },
+        "contentStatus": {
+          "type": "string",
+          "enum": ["draft", "owner_approved"],
+          "default": "draft",
+          "description": "Amendment A1: the table is a draft under open ruling R-7 until the owner approves it."
+        }
+      }
+    },
+    "lithiumSizing": {
+      "type": "object",
+      "description": "ADR-077 LFP-1 lithium sizing defaults (EBATT-912). Mirrored in src/lib/calculations/shared/lithium-defaults.ts (parity test lithium-defaults-parity.test.ts), so the Worker never imports this document.",
+      "additionalProperties": false,
+      "properties": {
+        "designMargin": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.1, "description": "Lithium design margin (10 %); lead-acid/NiCd stays 15 %." },
+        "leadAcidDesignMargin": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.15, "description": "Lead-acid/NiCd design margin (unchanged)." },
+        "usableFraction": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "default": 0.95, "description": "Usable fraction of rated capacity." },
+        "endOfLifeFraction": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "default": 0.8, "description": "End-of-life capacity fraction (overrides the aging factor)." },
+        "continuousC": { "type": "number", "exclusiveMinimum": 0, "default": 1, "description": "Continuous C-rating for the current check." },
+        "coldCapacityFraction": { "type": ["number", "null"], "default": null, "description": "No cold figure entered; the 20 °C rule resolves it." },
+        "shortTimeTiers": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "cRating": { "type": "number", "exclusiveMinimum": 0 },
+              "durationSeconds": { "type": "number", "exclusiveMinimum": 0 }
+            },
+            "required": ["cRating", "durationSeconds"]
+          },
+          "default": [],
+          "description": "Entered short-time ratings (at most three)."
+        },
+        "recoverySeconds": { "type": ["number", "null"], "default": null, "description": "Null = the selected tier's own duration." },
+        "lowChargeContinuousC": { "type": ["number", "null"], "default": null, "description": "Null = warning only; no low-charge rating entered." },
+        "rackAh": { "type": "number", "exclusiveMinimum": 0, "default": 100, "description": "Nameplate Ah per rack." },
+        "minDischargeTemperature": { "type": "number", "default": -20, "description": "Requests below this temperature are refused (°C)." },
+        "nominalCellVoltage": { "type": "number", "exclusiveMinimum": 0, "default": 3.2, "description": "LFP nominal cell voltage (Ah conversion)." },
+        "minCellVoltageForUsable": { "type": "number", "exclusiveMinimum": 0, "default": 3, "description": "Above this V/cell warns the usable figure may be unreachable." },
+        "lowChargeThreshold": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "default": 0.3, "description": "Low-charge state-of-charge threshold (30 %)." },
+        "lowChargeWarningC": { "type": "number", "exclusiveMinimum": 0, "default": 0.2, "description": "Low-charge warning current level (0.2 C)." },
+        "currentRatingByTemperature": {
+          "type": ["array", "null"],
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "temperatureC": { "type": "number" },
+              "continuousC": { "type": "number", "exclusiveMinimum": 0 }
+            },
+            "required": ["temperatureC", "continuousC"]
+          },
+          "default": null,
+          "description": "ADR-077 amendment rule 1: one continuous C rating per temperature; the row at or below the design temperature applies, no interpolation."
+        },
+        "startingCharge": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "default": 1, "description": "ADR-077 amendment rule 4: state of charge at the start of the duty cycle (1 = full)." },
+        "maxDischargeTemperature": { "type": "number", "default": 55, "description": "ADR-077 amendment rule 3: design temperatures above this are refused (°C)." },
+        "cellChemistry": { "type": "string", "enum": ["LFP"], "default": "LFP", "description": "ADR-077 amendment rule 5: the only sized lithium chemistry; any other declared chemistry is refused." }
+      }
+    },
+    "rapsSizing": {
+      "type": "object",
+      "description": "ADR-078 CYC-1 cycling defaults (EBATT-941). Mirrored in src/lib/calculations/shared/raps-defaults.ts (parity test raps-defaults-parity.test.ts), so the Worker never imports this document.",
+      "additionalProperties": false,
+      "properties": {
+        "designMargin": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0,
+          "description": "ADR-078, OD-L3: no design margin by default; entered only."
+        },
+        "lithiumUsableFraction": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "default": 0.8,
+          "description": "ADR-078, OD-L3: cycling usable fraction for LFP, from ADR-077's recorded 10-90 % cell-maker recommendation; entered overrides."
+        }
+      }
+    }
+  }
+}

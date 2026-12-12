@@ -1,0 +1,38 @@
+name: bundle-guard-skip
+
+# Companion reporter for bundle-guard.yml. That workflow is path-filtered, so on
+# a PR touching none of its paths it never runs — and a REQUIRED context that
+# never reports leaves the PR "expected, waiting for status" forever. On
+# 2026-08-10 that made every PR on this repo unmergeable, including one carrying
+# a security fix (#568 close-out).
+#
+# This job carries the SAME job name, `bundle-guard`, so the context always
+# reports. It does no work — in particular no `next build`, which is the whole
+# reason bundle-guard.yml is path-filtered. When a PR touches both filtered and
+# unfiltered paths BOTH workflows run and two `bundle-guard` check runs exist;
+# protection requires all of them to pass, so the real guard's failure still
+# blocks. There is no combination in which this file masks a real failure.
+#
+# The paths-ignore list below MUST mirror bundle-guard.yml's paths list exactly.
+# If you edit one, edit the other in the same commit — scripts/ci-workflow-mirror-guard.sh
+# fails the build if they drift.
+
+on:
+  pull_request:
+    paths-ignore:
+      - "src/components/3d/**"
+      - "src/lib/3d/**"
+      - "src/app/design-studio/**"
+      - "src/app/room-layout-3d/**"
+      - "package.json"
+      - "package-lock.json"
+      - "scripts/check-bundle-size.ts"
+      - "scripts/bundle-budget.json"
+      - ".github/workflows/bundle-guard.yml"
+
+jobs:
+  bundle-guard:
+    runs-on: ${{ vars.EBATT_RUNNER || 'ebatt-selfhosted' }}
+    steps:
+      - name: Not applicable to this PR
+        run: echo "No 3D/design-studio/bundle-input files changed — bundle-guard.yml does not apply."

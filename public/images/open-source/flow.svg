@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fdw" viewBox="0 0 880 548" width="880" height="548" role="img" aria-labelledby="fdw-t fdw-d">
+<title id="fdw-t">How a change to eBatt goes from a written specification to the live site</title>
+<desc id="fdw-d">A flow chart. A specification, written by an agent or by hand, goes to the planner, then the builder, the reviewer, the security auditor and the tester. The reviewer, the security auditor and the tester can each send work back to the builder; the work cannot go further until the stage that rejected it has passed it. The security stage is added by the orchestrator and no agent can skip it. After the tester comes the deploy gate. A change that touches no protected file, weakens no test and has green checks is approved automatically. Anything else, and always a destructive database migration, waits up to five days for approval. Then the change is merged to the main branch, only when the required checks on GitHub are green; it is deployed; the orchestrator asks Cloudflare which version is live and compares it with the merged commit; and the documentation is updated.</desc>
+<style>
+.fdw{--d-fg:#f0f4ff;--d-muted:#9babc8;--d-rule:#1a3a5c;--d-accent:#81d4fa;--d-bg:#060d1f}
+
+.fdw text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:var(--d-fg)}
+.fdw .m{fill:var(--d-muted)}
+.fdw .a{fill:var(--d-accent)}
+.fdw .halo{paint-order:stroke;stroke:var(--d-bg);stroke-width:5px;stroke-linejoin:round}
+.fdw .box{fill:var(--d-bg);stroke:var(--d-muted);stroke-width:1.25}
+.fdw .gate{fill:var(--d-bg);stroke:var(--d-accent);stroke-width:2}
+.fdw .ln{fill:none;stroke:var(--d-muted);stroke-width:1.5}
+.fdw .back{fill:none;stroke:var(--d-accent);stroke-width:1.5;stroke-dasharray:6 4}
+.fdw .reply{fill:none;stroke:var(--d-muted);stroke-width:1.5;stroke-dasharray:5 4}
+.fdw .life{stroke:var(--d-rule);stroke-width:1.5}
+.fdw .crash{fill:var(--d-bg);stroke:var(--d-accent);stroke-width:1.5;stroke-dasharray:6 4}
+.fdw .hm{fill:var(--d-muted)}
+.fdw .ha{fill:var(--d-accent)}
+</style>
+<rect width="880" height="548" rx="8" fill="#060d1f"/>
+<defs>
+<marker id="fdw-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="hm" d="M0 0L10 5L0 10z"/></marker>
+<marker id="fdw-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="ha" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="box" x="8" y="92" width="124" height="44" rx="6"/>
+<text x="70" y="118.55" font-size="13" text-anchor="middle" font-weight="600">Specification</text>
+<rect class="box" x="156" y="92" width="124" height="44" rx="6"/>
+<text x="218" y="118.55" font-size="13" text-anchor="middle" font-weight="600">Planner</text>
+<rect class="box" x="304" y="92" width="124" height="44" rx="6"/>
+<text x="366" y="118.55" font-size="13" text-anchor="middle" font-weight="600">Builder</text>
+<rect class="box" x="452" y="92" width="124" height="44" rx="6"/>
+<text x="514" y="118.55" font-size="13" text-anchor="middle" font-weight="600">Reviewer</text>
+<rect class="box" x="600" y="92" width="124" height="44" rx="6"/>
+<text x="662" y="118.55" font-size="13" text-anchor="middle" font-weight="600">Security</text>
+<rect class="box" x="748" y="92" width="124" height="44" rx="6"/>
+<text x="810" y="118.55" font-size="13" text-anchor="middle" font-weight="600">Tester</text>
+<path class="ln" d="M132 114.0H155" marker-end="url(#fdw-am)"/>
+<path class="ln" d="M280 114.0H303" marker-end="url(#fdw-am)"/>
+<path class="ln" d="M428 114.0H451" marker-end="url(#fdw-am)"/>
+<path class="ln" d="M576 114.0H599" marker-end="url(#fdw-am)"/>
+<path class="ln" d="M724 114.0H747" marker-end="url(#fdw-am)"/>
+<text x="8" y="154" font-size="12" text-anchor="start" class="m">written by an agent</text>
+<text x="8" y="170" font-size="12" text-anchor="start" class="m">or by hand</text>
+<text x="304" y="154" font-size="12" text-anchor="start" class="m">each attempt works in</text>
+<text x="304" y="170" font-size="12" text-anchor="start" class="m">its own git worktree</text>
+<text x="600" y="154" font-size="12" text-anchor="start" class="m">added by the</text>
+<text x="600" y="170" font-size="12" text-anchor="start" class="m">orchestrator; no agent</text>
+<text x="600" y="186" font-size="12" text-anchor="start" class="m">can skip it</text>
+<path class="back" d="M810.0 92V58H380.0V91" marker-end="url(#fdw-aa)"/>
+<path class="back" d="M662.0 92V58"/>
+<path class="back" d="M514.0 92V58"/>
+<text x="380" y="22" font-size="13" text-anchor="start" class="a" font-weight="600">Rejected work goes back to the builder.</text>
+<text x="380" y="42" font-size="13" text-anchor="start" class="a">The stage that rejected it must pass it before it goes on.</text>
+<path class="ln" d="M810.0 136V208H70.0V261" marker-end="url(#fdw-am)"/>
+<rect class="gate" x="8" y="262" width="124" height="60" rx="6"/>
+<text x="70" y="296.55" font-size="13" text-anchor="middle" font-weight="600">Deploy gate</text>
+<rect class="box" x="196" y="226" width="580" height="56" rx="6"/>
+<text x="486" y="246" font-size="13" text-anchor="middle" font-weight="600">No protected file touched, no test weakened, checks green</text>
+<text x="486" y="263" font-size="12" text-anchor="middle" class="m">approved automatically</text>
+<rect class="box" x="196" y="302" width="580" height="56" rx="6"/>
+<text x="486" y="322" font-size="13" text-anchor="middle" font-weight="600">Anything else, and always a destructive database migration</text>
+<text x="486" y="339" font-size="12" text-anchor="middle" class="m">waits up to five days for approval; the wait survives a restart</text>
+<path class="ln" d="M132 292.0H160V254.0H195" marker-end="url(#fdw-am)"/>
+<path class="ln" d="M160 292.0V330.0H195" marker-end="url(#fdw-am)"/>
+<path class="ln" d="M776 254.0H808V330.0"/>
+<path class="ln" d="M776 330.0H808"/>
+<path class="ln" d="M808 330.0V392H70.0V423" marker-end="url(#fdw-am)"/>
+<rect class="box" x="8" y="424" width="124" height="44" rx="6"/>
+<text x="70" y="450.55" font-size="13" text-anchor="middle" font-weight="600">Merge to main</text>
+<rect class="box" x="196" y="424" width="124" height="44" rx="6"/>
+<text x="258" y="450.55" font-size="13" text-anchor="middle" font-weight="600">Deploy</text>
+<rect class="box" x="384" y="424" width="160" height="44" rx="6"/>
+<text x="464" y="450.55" font-size="13" text-anchor="middle" font-weight="600">Live version check</text>
+<rect class="box" x="608" y="424" width="140" height="44" rx="6"/>
+<text x="678" y="450.55" font-size="13" text-anchor="middle" font-weight="600">Documentation</text>
+<path class="ln" d="M132 446.0H195" marker-end="url(#fdw-am)"/>
+<path class="ln" d="M320 446.0H383" marker-end="url(#fdw-am)"/>
+<path class="ln" d="M544 446.0H607" marker-end="url(#fdw-am)"/>
+<text x="8" y="486" font-size="12" text-anchor="start" class="m">only when the required</text>
+<text x="8" y="502" font-size="12" text-anchor="start" class="m">checks on GitHub are green</text>
+<text x="384" y="486" font-size="12" text-anchor="start" class="m">the orchestrator asks Cloudflare</text>
+<text x="384" y="502" font-size="12" text-anchor="start" class="m">which version is live and compares</text>
+<text x="384" y="518" font-size="12" text-anchor="start" class="m">it with the merged commit</text>
+</svg>

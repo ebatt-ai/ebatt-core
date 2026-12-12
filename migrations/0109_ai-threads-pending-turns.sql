@@ -1,0 +1,25 @@
+-- Migration 0109: ai_threads.pending_turns — a started chat reply counts toward the
+-- free-tier cap (EBATT-792, owner ruling OD-2, 2026-11-24).
+--
+-- WHY. getThreadCapStatus counted stored turns only, and a reply's assistant row is stored in
+-- streamText's onFinish, which does not run when the reader cancels (proven against the real SDK in
+-- src/__tests__/ai/chat-stream-disconnect.test.ts). Stop and Retry then started billed replies with
+-- the count unchanged. The route adds one unit before the stream and gives it back when the reply is
+-- stored or ends in a provider/server error; a client cancel keeps it.
+--
+-- PENDING IS NOT total_turns. appendTurn numbers a row from total_turns + 1; incrementing
+-- total_turns before the stream would skip a turn_index and break the EBATT-221/481 monotonicity
+-- contract. pending_turns is a separate count that getThreadCapStatus adds.
+--
+-- ADDITIVE AND SAFE ON A POPULATED STRICT TABLE: a constant non-null DEFAULT is supported by
+-- SQLite's ALTER TABLE ADD COLUMN. Existing threads keep every stored turn and start at
+-- pending_turns = 0; nothing is backfilled.
+--
+-- APPLIED BY THE OPERATOR at the deploy gate (OD-2; migrations/ is a frozen path). The new code
+-- tolerates a missing column and behaves exactly as today until this is applied; older code ignores
+-- the column, so applying it before the deploy is also safe.
+--
+-- REVERSE (not required): ALTER TABLE ai_threads DROP COLUMN pending_turns; every stored turn is
+-- untouched. No rebuild, no data loss.
+
+ALTER TABLE ai_threads ADD COLUMN pending_turns INTEGER NOT NULL DEFAULT 0;

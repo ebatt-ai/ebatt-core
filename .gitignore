@@ -1,0 +1,129 @@
+# Dependencies
+node_modules
+.pnpm-debug.log*
+
+# Build outputs
+.next/
+out/
+build/
+dist/
+
+# Environment variables
+.env
+.env.local
+.env.production
+.env.*.local
+.dev.vars
+
+# Cloudflare
+.open-next/
+# Generated routes-stripped config for `npm run preview:local` (local dev only) — see No-Smoke/iwo-dbos-stack#46
+/wrangler.dev.jsonc
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Claude Code session hook log (NDJSON dumped at repo root by hooks)
+CLAUDECODE
+
+# Claude Code worktree workspace (ephemeral)
+.claude/worktrees/
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage directory used by tools like istanbul
+coverage/
+
+# nyc test coverage
+.nyc_output
+
+# Dependency directories
+jspm_packages/
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Temporary files
+.tmp/
+temp/.wrangler/
+
+# Generated SQL output from import scripts
+scripts/output/
+
+# D1 export dumps (contain production user PII — never commit)
+ebatt-users-backup.sql
+ebatt-users-*.sql
+
+# Playwright session credentials (contains live tokens)
+docs/playwright-auth.json
+.wrangler/
+
+# Playwright
+e2e-results/
+test-results/
+playwright-report/
+playwright-report-snapshots/
+.playwright-mcp/
+
+# iwo-dbos per-spec working areas on the worker. Canonical handoffs live with
+# the orchestrator; the worker's docs/agent-comms/{SPEC_ID}/ dir is ephemeral runtime state. Already-tracked
+# pre-dbos BUG-FIX-{10..N} handoff JSONs continue to be tracked (gitignore
+# doesn't untrack); new dirs from iwo-dbos runs are suppressed.
+docs/agent-comms/BUG-FIX-*/
+docs/agent-comms/EBATT-SHAKEDOWN-*/
+
+# Per-dispatch runtime state, NOT repo content (#818). Its entire content is
+# one line -- the id of the spec currently being dispatched -- and the docs
+# agent rewrites it at sprint advancement. Any two spec branches therefore
+# differ on it BY CONSTRUCTION, so once one lands every other open spec PR
+# goes DIRTY on this one line. Measured 2026-08-23: PR #814 conflicted on
+# this file and nothing else, which is enough to stop a finished spec's work
+# ever reaching main (orchestrator #179 only merges a `clean` PR).
+#
+# Not fixable with a merge driver: `union` is wrong by construction (a single
+# id unioned to two lines is not a valid value), `ours` is not honoured, and
+# GitHub ignores .gitattributes merge drivers entirely.
+#
+# The iwo-dbos worker now writes it into the tree each dispatch runs in, so
+# `cat docs/agent-comms/.current-spec` still works for the builder/docs/
+# deployer agents -- including inside a per-attempt worktree, which would not
+# materialise an untracked file on its own.
+docs/agent-comms/.current-spec
+
+# Credential artifact: a curl cookie jar with a real ebatt_session token was
+# tracked from d8cd5ac9 until 2026-08-13 (expired 2026-03-14, so not exploitable,
+# but it should never have been in the repo). Keep jars out of git.
+cookies.txt
+*.cookies.txt
+cookie-jar*.txt
+
+# graphify knowledge-graph output (regenerable; never commit)
+graphify-out/
+
+# IEEE Std 485-2020 — licensed single-user copy from IEEE Xplore.
+# Findings derived from it may be committed; the document itself must not be.
+# See docs/references/IEEE485-SOURCES.md for what each clause establishes.
+docs/IEEE485_Standard/

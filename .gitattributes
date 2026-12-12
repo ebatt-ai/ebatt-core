@@ -1,0 +1,9 @@
+# Custom merge driver for CLAUDE.md so concurrent iwo-dbos specs no longer
+# collide on the auto-generated ## Architecture Status block. The driver
+# regenerates the block from docs/architecture-status/ after each merge, so
+# the marker region is byte-identical regardless of which side won.
+#
+# Run `scripts/setup-git-hooks.sh` once per clone to register the driver in
+# .git/config; .gitattributes alone is not enough.
+CLAUDE.md merge=preserve-arch-status
+

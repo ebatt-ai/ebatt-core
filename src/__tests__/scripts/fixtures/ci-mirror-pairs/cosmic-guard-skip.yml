@@ -1,0 +1,30 @@
+name: cosmic-guard-skip
+
+# Companion reporter for cosmic-guard.yml. That workflow is path-filtered, so on
+# a PR touching none of its paths it never runs — and a REQUIRED context that
+# never reports leaves the PR "expected, waiting for status" forever. On
+# 2026-08-10 that made every PR on this repo unmergeable, including one carrying
+# a security fix (#568 close-out).
+#
+# This job carries the SAME job name, `scaffold-guard`, so the context always
+# reports. It does no work. When a PR touches both filtered and unfiltered paths
+# BOTH workflows run and two `scaffold-guard` check runs exist; protection
+# requires all of them to pass, so the real guard's failure still blocks. There
+# is no combination in which this file masks a real failure.
+#
+# The paths-ignore list below MUST mirror cosmic-guard.yml's paths list exactly.
+# If you edit one, edit the other in the same commit — scripts/ci-workflow-mirror-guard.sh
+# fails the build if they drift.
+
+on:
+  pull_request:
+    paths-ignore:
+      - "src/components/tools/**"
+      - "src/lib/calculations/**"
+
+jobs:
+  scaffold-guard:
+    runs-on: ${{ vars.EBATT_RUNNER || 'ebatt-selfhosted' }}
+    steps:
+      - name: Not applicable to this PR
+        run: echo "No calculator/engine files changed — cosmic-guard.yml does not apply."

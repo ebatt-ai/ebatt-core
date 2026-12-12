@@ -1,0 +1,787 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Cosmic palette ──────────────────────────────────────────────────────── */
+:root,
+:root[data-ui="cosmic"] {
+  /* Backdrops */
+  --bg-deep: #060d1f;
+  --bg-mid: #0b1430;
+  --bg-near: #0f1c3f;
+  --bg-panel: #131f42;
+
+  /* Atmospheric rim */
+  --rim: #4fc3f7;
+  --rim-deep: #0288d1;
+  --rim-glow: #81d4fa;
+  --rim-soft: #29b6f6;
+  --rim-hair: #1a3a5c;
+  --rim-hair-low: #152d4a;
+
+  /* Warm accent */
+  --warm: #ffb74d;
+  --warm-deep: #f57c00;
+  --warm-soft: #ffe0b2;
+
+  /* Ink scale */
+  --ink-bright: #f0f4ff;
+  --ink: #c8d4f0;
+  --ink-2: #9babc8;
+  --ink-3: #6b7fa0;
+  --ink-4: #4a5a78;
+
+  /* Glass surfaces */
+  --surface: #0b1430;
+  --surface-deep: #060d1f;
+  --surface-raised: #131f42;
+
+  /* Status */
+  --ok: #4caf50;
+  --warn: #ff9800;
+  --fault: #f44336;
+  --idle: #7c8aab; /* brightened from failing #3F4A66 — audit: 5.26:1 on --surface */
+
+  /* Legacy-name aliases → cosmic values (FR-tok-3) */
+  --background: var(--bg-mid);
+  --background-secondary: var(--bg-deep);
+  --foreground: var(--ink-bright);
+  --foreground-muted: var(--ink-2);
+  --card-bg: var(--surface-raised);
+  --card-bg-hover: var(--bg-near);
+  --border: var(--rim-hair);
+  --border-light: var(--rim-soft);
+  --accent: var(--rim);
+  --accent-hover: var(--rim-deep);
+  --accent-light: var(--rim-glow);
+}
+
+/* ─── Legacy palette (preserved byte-equivalent) ─────────────────────────── */
+:root[data-ui="legacy"] {
+  /* ethospower.ai inspired dark theme */
+  --background: #0f172a; /* slate-900 */
+  --background-secondary: #020617; /* slate-950 */
+  --foreground: #f8fafc; /* slate-50 */
+  --foreground-muted: #cbd5e1; /* slate-300 */
+  --card-bg: #1e293b; /* slate-800 */
+  --card-bg-hover: #334155; /* slate-700 */
+  --border: #475569; /* slate-600 */
+  --border-light: #64748b; /* slate-500 */
+  --accent: #3b82f6; /* blue-500 */
+  --accent-hover: #2563eb; /* blue-600 */
+  --accent-light: #60a5fa; /* blue-400 */
+}
+
+/* ─── Cosmic body font (descendant selector — data-ui lives on <html>) ───── */
+[data-ui="cosmic"] body {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background-secondary);
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    "Noto Sans",
+    sans-serif;
+  line-height: 1.6;
+}
+
+/* Custom component styles */
+@layer components {
+  .card {
+    @apply bg-slate-800 border border-slate-600 rounded-xl;
+  }
+
+  .card-hover {
+    @apply hover:bg-slate-700 transition-colors duration-200;
+  }
+
+  .btn-primary {
+    @apply bg-blue-500 hover:bg-blue-600 text-white font-medium px-6 py-3 rounded-xl transition-colors duration-200;
+  }
+
+  .btn-secondary {
+    @apply bg-slate-700 hover:bg-slate-600 text-slate-100 border border-slate-500 font-medium px-6 py-3 rounded-xl transition-colors duration-200;
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* ─── Cosmic component overrides ─────────────────────────────────────────── */
+/* AccountMenu avatar: cosmic re-tokenisation (FR-acct-4) */
+[data-ui="cosmic"] .account-menu-avatar {
+  background-color: color-mix(in srgb, var(--rim) 15%, transparent);
+  border-color: color-mix(in srgb, var(--rim) 40%, transparent);
+  color: var(--rim);
+}
+
+/* AccountMenu dropdown surface: glass plate (FR-acct-1) */
+[data-ui="cosmic"] .account-menu-dropdown {
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  backdrop-filter: blur(8px);
+  border-color: var(--rim-hair);
+}
+
+/* AccountMenu admin section: cosmic-only (FR-acct-3 / FR-nav-6) */
+/* Under ui=legacy, Battery Data is already in LegacyHeader top nav */
+[data-ui="legacy"] .account-menu-admin-section {
+  display: none;
+}
+
+/* AccountMenu menu items: cosmic chrome (FR-acct-1) */
+[data-ui="cosmic"] .account-menu-email-row {
+  color: var(--ink-3);
+  border-color: var(--rim-hair);
+}
+[data-ui="cosmic"] .account-menu-item {
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .account-menu-item:hover {
+  background: color-mix(in srgb, var(--surface-raised) 60%, transparent);
+  color: var(--ink-bright);
+}
+[data-ui="cosmic"] .account-menu-divider {
+  border-color: var(--rim-hair);
+}
+
+/* ProjectSwitcher: cosmic chrome (FR-chip-1, Pattern 1) */
+[data-ui="cosmic"] .project-switcher-empty {
+  border-color: var(--rim-hair);
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .project-switcher-empty:hover {
+  border-color: color-mix(in srgb, var(--rim) 50%, transparent);
+  color: var(--rim);
+}
+
+[data-ui="cosmic"] .project-switcher-trigger {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+}
+[data-ui="cosmic"] .project-switcher-trigger-chat {
+  border-color: var(--rim);
+  color: var(--ink);
+  --tw-ring-color: color-mix(in srgb, var(--rim-soft) 30%, transparent);
+}
+[data-ui="cosmic"] .project-switcher-trigger-chat:hover {
+  border-color: var(--rim-soft);
+}
+[data-ui="cosmic"] .project-switcher-trigger-topnav {
+  border-color: var(--rim-hair);
+  color: var(--ink);
+}
+[data-ui="cosmic"] .project-switcher-trigger-topnav:hover {
+  border-color: var(--rim-hair-low);
+}
+
+[data-ui="cosmic"] .project-switcher-dropdown {
+  background: color-mix(in srgb, var(--surface) 95%, transparent);
+  backdrop-filter: blur(8px);
+  border-color: var(--rim-hair);
+}
+[data-ui="cosmic"] .project-switcher-item {
+  color: var(--ink);
+}
+[data-ui="cosmic"] .project-switcher-item:hover {
+  background: var(--surface-raised);
+  color: var(--ink-bright);
+}
+[data-ui="cosmic"] .project-switcher-footer {
+  border-color: var(--rim-hair);
+}
+[data-ui="cosmic"] .project-switcher-footer-link {
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .project-switcher-footer-link:hover {
+  color: var(--rim);
+}
+[data-ui="cosmic"] .project-switcher-footer-clear {
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .project-switcher-footer-clear:hover {
+  color: var(--ink);
+}
+
+/* ─── Hybrid wizard chrome (EBATT-COSMIC-006 Sprint 2c-i — wizard shell) ──── */
+
+/* StepWizard — wizard step buttons */
+[data-ui="cosmic"] .hybrid-step-wizard__step[data-state="current"] {
+  background: color-mix(in srgb, var(--rim) 12%, transparent);
+  border-color: var(--rim);
+  color: var(--rim);
+}
+[data-ui="cosmic"] .hybrid-step-wizard__step[data-state="completed"] {
+  background: color-mix(in srgb, var(--ok) 8%, transparent);
+  color: var(--ok);
+}
+[data-ui="cosmic"] .hybrid-step-wizard__step[data-state="pending"] {
+  background: transparent;
+  color: var(--ink-3);
+  border-color: var(--rim-hair);
+}
+[data-ui="cosmic"] .hybrid-step-wizard__badge[data-state="current"] {
+  background: var(--rim);
+  color: var(--bg-deep);
+}
+[data-ui="cosmic"] .hybrid-step-wizard__badge[data-state="completed"] {
+  background: var(--ok);
+  color: var(--bg-deep);
+}
+[data-ui="cosmic"] .hybrid-step-wizard__badge[data-state="pending"] {
+  background: var(--surface-raised);
+  color: var(--ink-3);
+}
+
+/* TopologySelector — topology card grid */
+[data-ui="cosmic"] .hybrid-topology-selector__card[data-selected="true"] {
+  border-color: var(--rim);
+  background: color-mix(in srgb, var(--rim) 10%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--rim) 30%, transparent);
+}
+[data-ui="cosmic"] .hybrid-topology-selector__card[data-selected="true"] .hybrid-topology-selector__title {
+  color: var(--ink-bright);
+}
+[data-ui="cosmic"] .hybrid-topology-selector__card[data-selected="true"] .hybrid-topology-selector__badge {
+  background: color-mix(in srgb, var(--rim) 20%, transparent);
+  color: var(--rim);
+}
+
+/* DIYProfessionalToggle — DIY vs Professional install path */
+[data-ui="cosmic"] .hybrid-diy-toggle__button[data-active="true"] {
+  background: var(--rim);
+  color: var(--bg-deep);
+}
+[data-ui="cosmic"] .hybrid-diy-toggle__button[data-active="false"] {
+  background: var(--surface-raised);
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-diy-toggle__button[data-active="false"]:hover {
+  background: var(--bg-near);
+  color: var(--ink-2);
+}
+
+/* ComponentStepContent — collapsible section summaries */
+[data-ui="cosmic"] .hybrid-component-step__summary {
+  background: color-mix(in srgb, var(--surface-raised) 60%, transparent);
+  border-color: var(--rim-hair);
+  color: var(--ink);
+}
+[data-ui="cosmic"] .hybrid-component-step__summary:hover {
+  background: var(--surface-raised);
+  color: var(--ink-bright);
+}
+[data-ui="cosmic"] .hybrid-component-step__empty {
+  color: var(--ink-3);
+}
+
+/* ReviewRunStep — review-and-run final step.
+   Suffixes used: __action-row (action wrapper), __info-banner[data-status="warn|fault"] (status banners),
+   __validation-pill[data-status="warn"] (topology-not-selected warning). No __section-card —
+   InputSummaryCards is an opaque imported component with no wrapping section card in ReviewRunStep. */
+[data-ui="cosmic"] .hybrid-review-run-step__info-banner[data-status="warn"] {
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+  border-color: color-mix(in srgb, var(--warn) 30%, transparent);
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .hybrid-review-run-step__info-banner[data-status="fault"] {
+  background: color-mix(in srgb, var(--fault) 8%, transparent);
+  border-color: color-mix(in srgb, var(--fault) 30%, transparent);
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .hybrid-review-run-step__validation-pill[data-status="warn"] {
+  color: var(--warn);
+}
+[data-ui="cosmic"] .hybrid-review-run-step__action-row {
+  border-top: 1px solid var(--rim-hair);
+}
+
+/* ─── Hybrid input-panel chrome (EBATT-COSMIC-006 Sprint 2c-ii — input panels) ──── */
+
+/* PVInputPanel */
+[data-ui="cosmic"] .hybrid-pv-input-panel__section[data-section="system"] h4,
+[data-ui="cosmic"] .hybrid-pv-input-panel__section[data-section="derating"] h4,
+[data-ui="cosmic"] .hybrid-pv-input-panel__section[data-section="orientation"] h4,
+[data-ui="cosmic"] .hybrid-pv-input-panel__section[data-section="monthly-solar"] h4 {
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .hybrid-pv-input-panel__lookup-btn[data-state="idle"] {
+  background: var(--rim);
+  color: var(--bg-deep);
+}
+[data-ui="cosmic"] .hybrid-pv-input-panel__lookup-btn[data-state="loading"] {
+  background: color-mix(in srgb, var(--rim) 60%, transparent);
+  color: var(--bg-deep);
+}
+[data-ui="cosmic"] .hybrid-pv-input-panel__lookup-btn[data-state="disabled"] {
+  background: var(--surface-raised);
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-pv-input-panel__solar-table thead {
+  border-color: var(--rim-hair);
+}
+[data-ui="cosmic"] .hybrid-pv-input-panel__solar-table tbody tr {
+  border-color: color-mix(in srgb, var(--rim-hair) 50%, transparent);
+}
+
+/* BatteryInputPanel */
+[data-ui="cosmic"] .hybrid-battery-input-panel__section[data-section] h4 {
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .hybrid-battery-input-panel__add-row[data-state="enabled"] {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+[data-ui="cosmic"] .hybrid-battery-input-panel__add-row[data-state="enabled"]:hover {
+  background: color-mix(in srgb, var(--rim) 15%, transparent);
+  color: var(--rim);
+}
+[data-ui="cosmic"] .hybrid-battery-input-panel__add-row[data-state="disabled"] {
+  background: var(--bg-near);
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-battery-input-panel__discharge-table thead {
+  border-color: var(--rim-hair);
+}
+[data-ui="cosmic"] .hybrid-battery-input-panel__discharge-table tbody tr {
+  border-color: color-mix(in srgb, var(--rim-hair) 50%, transparent);
+}
+[data-ui="cosmic"] .hybrid-battery-input-panel__remove-row[data-state="enabled"] {
+  color: var(--fault);
+}
+[data-ui="cosmic"] .hybrid-battery-input-panel__remove-row[data-state="enabled"]:hover {
+  color: color-mix(in srgb, var(--fault) 80%, var(--ink-bright));
+}
+[data-ui="cosmic"] .hybrid-battery-input-panel__remove-row[data-state="disabled"] {
+  color: var(--ink-3);
+}
+
+/* GeneratorInputPanel — minimal scaffold (see plan §4.3) */
+[data-ui="cosmic"] .hybrid-generator-input-panel {
+  /* future-proof scaffold; no rules required at this wave */
+}
+
+/* SystemConfigPanel */
+[data-ui="cosmic"] .hybrid-system-config-panel h2 {
+  color: var(--ink-bright);
+}
+[data-ui="cosmic"] .hybrid-system-config-panel__search-btn[data-state="idle"] {
+  background: var(--rim);
+  color: var(--bg-deep);
+}
+[data-ui="cosmic"] .hybrid-system-config-panel__search-btn[data-state="loading"] {
+  background: color-mix(in srgb, var(--rim) 60%, transparent);
+  color: var(--bg-deep);
+}
+[data-ui="cosmic"] .hybrid-system-config-panel__search-btn[data-state="disabled"] {
+  background: var(--surface-raised);
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-system-config-panel__results {
+  background: var(--surface);
+  border-color: var(--rim-hair);
+}
+[data-ui="cosmic"] .hybrid-system-config-panel__result-item:hover {
+  background: color-mix(in srgb, var(--rim) 12%, transparent);
+  color: var(--ink-bright);
+}
+[data-ui="cosmic"] .hybrid-system-config-panel__control-mode[data-enabled="false"] {
+  opacity: 0.7;
+}
+
+/* CountryOverrideSelect */
+[data-ui="cosmic"] .hybrid-country-override__select {
+  background: var(--surface-raised);
+  border-color: var(--rim-hair);
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .hybrid-country-override__caption[data-detected="true"] {
+  color: var(--ok);
+}
+[data-ui="cosmic"] .hybrid-country-override__caption[data-detected="false"] {
+  color: var(--ink-3);
+}
+
+/* ─── Hybrid chart chrome (EBATT-COSMIC-006 Sprint 2c-iii — SVG charts) ──── */
+
+/* LoadProfileTable — 24-row load entry table */
+[data-ui="cosmic"] .hybrid-load-profile-table__head-row {
+  border-color: var(--rim-hair);
+}
+[data-ui="cosmic"] .hybrid-load-profile-table__data-row {
+  border-color: color-mix(in srgb, var(--rim-hair) 60%, transparent);
+}
+[data-ui="cosmic"] .hybrid-load-profile-table__total-row {
+  border-color: var(--rim);
+}
+[data-ui="cosmic"] .hybrid-load-profile-table__total-cell {
+  color: var(--ink-bright);
+}
+
+/* LoadProfileChart — 24-hour summer/winter bar chart wrapper */
+[data-ui="cosmic"] .hybrid-load-profile-chart__legend {
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-load-profile-chart__peak {
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .hybrid-load-profile-chart__svg {
+  background: var(--bg-near);
+  border-color: var(--rim-hair);
+}
+[data-ui="cosmic"] .hybrid-load-profile-chart__swatch[data-series="summer"] {
+  background-color: var(--rim);
+}
+[data-ui="cosmic"] .hybrid-load-profile-chart__swatch[data-series="winter"] {
+  background-color: var(--warm);
+}
+
+/* BatterySoCChart — annual SoC line chart wrapper */
+[data-ui="cosmic"] .hybrid-batt-soc-chart__title {
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .hybrid-batt-soc-chart__initial {
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-batt-soc-chart__svg {
+  /* SVG inline colors retained — wrapper-only chrome for cosmic */
+  border-radius: 6px;
+}
+
+/* HourlyPowerChart — multi-series power line chart wrapper */
+[data-ui="cosmic"] .hybrid-hourly-power-chart__title {
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .hybrid-hourly-power-chart__svg {
+  border-radius: 6px;
+}
+[data-ui="cosmic"] .hybrid-hourly-power-chart__legend-item {
+  color: var(--ink-3);
+}
+
+/* UnsuppliedChart — deficit bar chart wrapper */
+[data-ui="cosmic"] .hybrid-unsupplied-chart__header[data-deficit="present"] .hybrid-unsupplied-chart__caption {
+  color: var(--fault);
+}
+[data-ui="cosmic"] .hybrid-unsupplied-chart__header[data-deficit="none"] .hybrid-unsupplied-chart__caption {
+  color: var(--ok);
+}
+[data-ui="cosmic"] .hybrid-unsupplied-chart__title {
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .hybrid-unsupplied-chart__svg {
+  border-radius: 6px;
+}
+
+/* ─── Hybrid summary chrome (EBATT-COSMIC-006 Sprint 2c-iv — summary/cost panels) ──── */
+
+/* SummaryCards — KPI cards grid */
+[data-ui="cosmic"] .hybrid-summary-cards__card[data-color="slate"] {
+  background: var(--surface-raised);
+  border-color: var(--rim-hair);
+}
+[data-ui="cosmic"] .hybrid-summary-cards__label {
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-summary-cards__unit {
+  color: var(--ink-3);
+}
+/* Slate-colored value text under cosmic palette → ink-bright */
+[data-ui="cosmic"] .hybrid-summary-cards__card[data-color="slate"] .hybrid-summary-cards__value {
+  color: var(--ink-bright);
+}
+
+/* InputSummaryCards — config / load / pv / battery / generator panels */
+[data-ui="cosmic"] .hybrid-input-summary__card {
+  background: var(--surface-raised);
+  border-color: var(--rim-hair);
+}
+[data-ui="cosmic"] .hybrid-input-summary__card-title {
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .hybrid-input-summary__row-label {
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-input-summary__row-value {
+  color: var(--ink);
+}
+
+/* CostBreakdownPanel — LCOE + capex + annual + lifecycle */
+[data-ui="cosmic"] .hybrid-cost-breakdown {
+  background: var(--surface);
+  border-color: var(--rim-hair);
+}
+[data-ui="cosmic"] .hybrid-cost-breakdown__title {
+  color: var(--ink-bright);
+}
+[data-ui="cosmic"] .hybrid-cost-breakdown__region-select {
+  background: var(--surface-raised);
+  border-color: var(--rim-hair);
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .hybrid-cost-breakdown__lcoe {
+  background: color-mix(in srgb, var(--rim) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--rim) 25%, transparent);
+}
+[data-ui="cosmic"] .hybrid-cost-breakdown__lcoe-value {
+  color: var(--ink-bright);
+}
+[data-ui="cosmic"] .hybrid-cost-breakdown__lcoe-caption {
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-cost-breakdown__section-title {
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-cost-breakdown__section[data-section] {
+  border-top: 1px solid color-mix(in srgb, var(--rim-hair) 60%, transparent);
+  padding-top: 4px;
+}
+[data-ui="cosmic"] .hybrid-cost-breakdown__capex-bar {
+  border-radius: 6px;
+}
+
+/* EnergyBalanceChart — stacked balance bar wrapper */
+[data-ui="cosmic"] .hybrid-energy-balance__title {
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .hybrid-energy-balance__svg {
+  border: 1px solid var(--rim-hair);
+}
+[data-ui="cosmic"] .hybrid-energy-balance__legend-item {
+  color: var(--ink-3);
+}
+
+/* ─── Hybrid attribution / supplier / history / pdf / quote chrome (EBATT-COSMIC-006 Sprint 2c-v — attribution + supplier + history + pdf + quote-modal) ──── */
+
+/* AttributionPill — confidence source badge */
+[data-ui="cosmic"] .hybrid-attribution-pill {
+  border: 1px solid color-mix(in srgb, var(--rim-hair) 60%, transparent);
+}
+[data-ui="cosmic"] .hybrid-attribution-pill[data-confidence="high"] {
+  background: color-mix(in srgb, var(--ok) 12%, transparent);
+  border-color: color-mix(in srgb, var(--ok) 30%, transparent);
+}
+[data-ui="cosmic"] .hybrid-attribution-pill[data-confidence="medium"] {
+  background: color-mix(in srgb, var(--warm) 12%, transparent);
+  border-color: color-mix(in srgb, var(--warm) 30%, transparent);
+}
+[data-ui="cosmic"] .hybrid-attribution-pill[data-confidence="low"] {
+  background: color-mix(in srgb, var(--fault) 10%, transparent);
+  border-color: color-mix(in srgb, var(--fault) 25%, transparent);
+}
+[data-ui="cosmic"] .hybrid-attribution-pill__source {
+  color: var(--ink-2);
+}
+
+/* AttributionPopover — cost source attribution dialog */
+[data-ui="cosmic"] .hybrid-attribution-popover {
+  background: var(--surface-raised);
+  border-color: var(--rim-soft);
+}
+[data-ui="cosmic"] .hybrid-attribution-popover__heading {
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-attribution-popover__close {
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-attribution-popover__table {
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .hybrid-attribution-popover__thead-row th {
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-attribution-popover__row {
+  border-top-color: color-mix(in srgb, var(--rim-hair) 50%, transparent);
+}
+[data-ui="cosmic"] .hybrid-attribution-popover__confidence-cell[data-confidence="high"] {
+  color: var(--ok);
+}
+[data-ui="cosmic"] .hybrid-attribution-popover__confidence-cell[data-confidence="low"] {
+  color: var(--fault);
+}
+
+/* LocalSuppliersPanel — vendor listing grid */
+[data-ui="cosmic"] .hybrid-local-suppliers {
+  background: var(--surface);
+  border-color: var(--rim-hair);
+}
+[data-ui="cosmic"] .hybrid-local-suppliers__title {
+  color: var(--ink-bright);
+}
+[data-ui="cosmic"] .hybrid-local-suppliers__empty-message {
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-local-suppliers__card {
+  background: var(--surface-raised);
+  border-color: color-mix(in srgb, var(--rim-hair) 70%, transparent);
+}
+[data-ui="cosmic"] .hybrid-local-suppliers__category {
+  background: color-mix(in srgb, var(--rim) 15%, transparent);
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .hybrid-local-suppliers__price {
+  color: var(--ink-bright);
+}
+[data-ui="cosmic"] .hybrid-local-suppliers__cert-chip {
+  background: color-mix(in srgb, var(--rim) 12%, transparent);
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-local-suppliers__lead-row {
+  color: var(--ink-3);
+}
+
+/* SimulationHistoryPanel — past run list */
+[data-ui="cosmic"] .hybrid-simulation-history__title {
+  color: var(--ink-bright);
+}
+[data-ui="cosmic"] .hybrid-simulation-history__back {
+  background: color-mix(in srgb, var(--surface-raised) 80%, transparent);
+  color: var(--ink-2);
+  border: 1px solid var(--rim-hair);
+}
+[data-ui="cosmic"] .hybrid-simulation-history__status-text {
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-simulation-history__back-link {
+  color: var(--warm);
+}
+[data-ui="cosmic"] .hybrid-simulation-history__empty {
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-simulation-history__item {
+  background: var(--surface);
+  border-color: var(--rim-hair);
+}
+[data-ui="cosmic"] .hybrid-simulation-history__date {
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-simulation-history__summary {
+  color: color-mix(in srgb, var(--ink-3) 80%, transparent);
+}
+
+/* PdfDownloadSection — PDF download render-prop buttons */
+[data-ui="cosmic"] .hybrid-pdf-download-section__button[data-state="idle"] {
+  background: color-mix(in srgb, var(--ok) 85%, transparent);
+  color: var(--bg-deep);
+}
+[data-ui="cosmic"] .hybrid-pdf-download-section__button[data-state="loading"] {
+  background: color-mix(in srgb, var(--surface-raised) 90%, transparent);
+  color: var(--ink-3);
+  border: 1px solid var(--rim-hair);
+}
+[data-ui="cosmic"] .hybrid-pdf-download-section__button--error {
+  background: color-mix(in srgb, var(--fault) 10%, transparent);
+  border-color: color-mix(in srgb, var(--fault) 30%, transparent);
+  color: var(--fault);
+}
+
+/* GetQuoteModal — vendor quote-request form dialog */
+[data-ui="cosmic"] .hybrid-quote-modal__overlay {
+  background: color-mix(in srgb, var(--bg-deep) 70%, transparent);
+}
+[data-ui="cosmic"] .hybrid-quote-modal__panel {
+  background: var(--surface-raised);
+  border-color: var(--rim-soft);
+}
+[data-ui="cosmic"] .hybrid-quote-modal__title {
+  color: var(--ink-bright);
+}
+[data-ui="cosmic"] .hybrid-quote-modal__close {
+  color: var(--ink-3);
+}
+[data-ui="cosmic"] .hybrid-quote-modal__intro {
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .hybrid-quote-modal__label {
+  color: var(--ink-2);
+}
+[data-ui="cosmic"] .hybrid-quote-modal__input {
+  background: var(--bg-near);
+  border-color: var(--rim-hair);
+  color: var(--ink);
+}
+[data-ui="cosmic"] .hybrid-quote-modal__legend {
+  color: var(--ink-2);
+}
+
+/* Interview surfaces: native control safety layer (EBATT-827, #2637/#2638).
+   @layer components sits below Tailwind's utilities, so kit utilities always
+   win; :where() keeps the scope and the :not() chains at element specificity. */
+@layer components {
+  :where([data-ui="cosmic"] .interview-surface) input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="color"])),
+  :where([data-ui="cosmic"] .interview-surface) select,
+  :where([data-ui="cosmic"] .interview-surface) textarea {
+    min-height: 2.75rem;
+    background-color: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--rim-hair);
+    border-radius: 2px;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+  :where([data-ui="cosmic"] .interview-surface) input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="hidden"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="color"])) {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  :where([data-ui="cosmic"] .interview-surface) select {
+    padding-left: 0.75rem;
+    padding-right: 2rem;
+  }
+  :where([data-ui="cosmic"] .interview-surface) textarea {
+    padding: 0.5rem 0.75rem;
+  }
+  :where([data-ui="cosmic"] .interview-surface) option {
+    background-color: var(--surface);
+    color: var(--ink);
+  }
+  :where([data-ui="cosmic"] .interview-surface) input:where([type="checkbox"], [type="radio"]) {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--rim);
+  }
+  :where([data-ui="cosmic"] .interview-surface) fieldset {
+    border: 1px solid var(--rim-hair);
+    border-radius: 2px;
+    padding: 0.75rem;
+  }
+  :where([data-ui="cosmic"] .interview-surface) legend {
+    color: var(--ink-bright);
+    padding: 0 0.375rem;
+  }
+  :where([data-ui="cosmic"] .interview-surface) button:where(:not(.ui-button)) {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    background-color: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--rim-hair);
+    border-radius: 2px;
+    font-size: 1rem;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+  :where([data-ui="cosmic"] .interview-surface) button:where(:not(.ui-button)):disabled {
+    color: var(--ink-2);
+    cursor: not-allowed;
+  }
+  :where([data-ui="cosmic"] .interview-surface) input:focus-visible,
+  :where([data-ui="cosmic"] .interview-surface) select:focus-visible,
+  :where([data-ui="cosmic"] .interview-surface) textarea:focus-visible,
+  :where([data-ui="cosmic"] .interview-surface) button:focus-visible {
+    outline: 2px solid var(--rim);
+    outline-offset: 2px;
+  }
+}

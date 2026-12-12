@@ -1,0 +1,37 @@
+name: bundle-guard
+
+# EBATT-308 Sprint 6 — the PRD §10 bundle-size mitigation. Blocking check on
+# PRs that touch the 3D/design-studio trees: rebuilds the app (`next build`)
+# and fails if the /design-studio route's client-chunk gzip total exceeds the
+# checked-in budget (scripts/bundle-budget.json). Re-baseline deliberately:
+# `npm run build && npm run guard:bundle`, then commit the printed measured
+# total + 51200 headroom. Path-filtered, so it need not be added to required
+# checks for unrelated PRs (spec §5-Sprint-6 ops note — operator decides).
+
+on:
+  pull_request:
+    paths:
+      - "src/components/3d/**"
+      - "src/lib/3d/**"
+      - "src/app/design-studio/**"
+      - "src/app/room-layout-3d/**"
+      - "package.json"
+      - "package-lock.json"
+      - "scripts/check-bundle-size.ts"
+      - "scripts/bundle-budget.json"
+      - ".github/workflows/bundle-guard.yml"
+
+jobs:
+  bundle-guard:
+    runs-on: ${{ vars.EBATT_RUNNER || 'ebatt-selfhosted' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build (next build)
+        run: npm run build
+      - name: Bundle-size guard
+        run: npm run guard:bundle

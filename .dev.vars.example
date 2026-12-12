@@ -1,0 +1,4 @@
+# Copy to .dev.vars for a local Workers preview. Dummy values only, never real secrets.
+CALCOM_WEBHOOK_SECRET=local-dev-dummy
+ATLAS_INGEST_SECRET=local-dev-dummy
+RESEND_API_KEY=local-dev-dummy

@@ -1,0 +1,13 @@
+name = "ebatt-workflow-do"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[durable_objects]
+bindings = [
+  { name = "WORKFLOW_ORCHESTRATOR", class_name = "WorkflowOrchestratorDO" }
+]
+
+[[migrations]]
+tag = "v1"
+new_classes = ["WorkflowOrchestratorDO"]

@@ -1,0 +1,2360 @@
+{
+  "cabinet-charger-clone": {
+    "bom": {
+      "lineItems": [
+        {
+          "category": "cabinet",
+          "description": "Battery cabinet/rack",
+          "dimensions": "1000 × 600 × 2000 mm",
+          "model": "Floor Standing Test",
+          "quantity": 4,
+          "weightKg": null
+        },
+        {
+          "category": "battery",
+          "description": "Battery module",
+          "dimensions": "200 × 200 × 200 mm",
+          "model": "Battery",
+          "quantity": 40,
+          "weightKg": 25
+        },
+        {
+          "category": "shelf",
+          "description": "Mounting shelf (2 per cabinet)",
+          "dimensions": null,
+          "model": "—",
+          "quantity": 8,
+          "weightKg": null
+        }
+      ],
+      "totalBatteries": 40,
+      "totalCabinets": 4,
+      "totalFootprintM2": 2.4,
+      "totalShelves": 8,
+      "totalWeightKg": 1000
+    },
+    "drawingModel": {
+      "rack": null,
+      "roomPlan": {
+        "cabinets": [
+          {
+            "depthM": 0.6,
+            "front": "+y",
+            "rackId": "rack-0",
+            "role": "charger",
+            "widthM": 1,
+            "xM": 1.5,
+            "yM": 1
+          },
+          {
+            "depthM": 0.6,
+            "front": "+y",
+            "rackId": "rack-1",
+            "role": "battery",
+            "widthM": 1,
+            "xM": 3,
+            "yM": 1
+          },
+          {
+            "depthM": 0.6,
+            "front": "+y",
+            "rackId": "rack-2",
+            "role": "battery",
+            "widthM": 1,
+            "xM": 4.5,
+            "yM": 1
+          },
+          {
+            "depthM": 0.6,
+            "front": "+y",
+            "rackId": "rack-3",
+            "role": "battery",
+            "widthM": 1,
+            "xM": 6,
+            "yM": 1
+          }
+        ],
+        "ports": [],
+        "roomLengthM": 8,
+        "roomWidthM": 6
+      }
+    },
+    "scene": {
+      "bestCandidateId": "golden-cabinet",
+      "cabinets": [
+        {
+          "batteryCount": 10,
+          "data": {
+            "battery": {
+              "depth": 0.2,
+              "height": 0.2,
+              "name": "Battery",
+              "width": 0.2
+            },
+            "cabinet": {
+              "cabinet_type": "Floor Standing Test",
+              "depth": 0.6,
+              "height": 2,
+              "inner_depth": 0.598,
+              "inner_height": 1.996,
+              "inner_width": 0.996,
+              "lowest_shelf_height": -0.993,
+              "plinth_height": 0,
+              "top_vent_height": 0,
+              "wall_thickness": 0.002,
+              "width": 1
+            },
+            "charger_cabinet": {
+              "battery_cabinet_shelves": 2,
+              "charger_cabinet_actual_battery_shelves": 2,
+              "charger_cabinet_has_blocks": false,
+              "charger_cabinet_max_battery_shelves": 0
+            },
+            "clearances": {
+              "above_terminals": 0.18,
+              "between_blocks": 0.01,
+              "between_cabinets": 0.01,
+              "rear": 0.025,
+              "shelf_thickness": 0.01,
+              "side": 0.025
+            },
+            "layout": {
+              "all_cabinets_depth": 0.6,
+              "all_cabinets_height": 2,
+              "all_cabinets_width": 1,
+              "available_depth_per_shelf": 573,
+              "available_width_per_shelf": 0.946,
+              "balance_of_blocks": 0,
+              "balance_of_shelves": 3,
+              "battery_height_spacing": 0.395,
+              "battery_width_spacing": 0.001,
+              "blocks_per_cabinet": 10,
+              "compartments_per_cabinet": 1,
+              "first_battery_position_depth": 0,
+              "first_battery_position_height": -0.993,
+              "first_battery_position_width": 0.125,
+              "max_allowable_shelf_height": 0.613,
+              "max_battery_position_width": 0.372,
+              "max_blocks_per_compartment": 40,
+              "max_blocks_per_shelf": 8,
+              "max_num_blocks_depth": 2,
+              "max_num_blocks_width": 4,
+              "max_shelves_per_compartment": 5,
+              "num_additional_cabinets": 1,
+              "remaining_depth_per_shelf": 163,
+              "remaining_width_per_shelf": 116,
+              "selected_num_blocks_depth": 2,
+              "selected_num_blocks_width": 4,
+              "selected_shelves_per_compartment": 2,
+              "shelf_spacing": 0.39,
+              "shelves_containing_blocks": 2,
+              "shelves_required": 2,
+              "total_blocks_in_all_cabinets": 10,
+              "total_blocks_in_system": 10,
+              "total_blocks_in_system_if_equal_arrangement": 10,
+              "total_cabinets": 1,
+              "total_system_depth": 0.6,
+              "total_system_height": 2,
+              "total_system_width": 1,
+              "total_system_width_with_gaps": 1
+            },
+            "project": {
+              "created": "1970-01-01T00:00:00.000Z",
+              "description": "10 batteries in Floor Standing Test",
+              "edited": "1970-01-01T00:00:00.000Z",
+              "name": "Generated Layout",
+              "version": 1
+            },
+            "rendering": {
+              "battery_color": "#134333",
+              "battery_error_color": "#a34333",
+              "cabinet_x_offset": 0.499,
+              "cabinet_y_offset": 0.999,
+              "cabinet_z_offset": 0.299,
+              "shelf_color": "#161434",
+              "shelf_error_color": "#761414",
+              "start_x": 0
+            }
+          },
+          "isCompliant": true,
+          "kind": "chargerCabinet",
+          "position": {
+            "x": -2,
+            "y": 0,
+            "z": -1.7
+          },
+          "rackId": "rack-0",
+          "rotation": 0,
+          "violations": []
+        },
+        {
+          "batteryCount": 10,
+          "data": {
+            "battery": {
+              "depth": 0.2,
+              "height": 0.2,
+              "name": "Battery",
+              "width": 0.2
+            },
+            "cabinet": {
+              "cabinet_type": "Floor Standing Test",
+              "depth": 0.6,
+              "height": 2,
+              "inner_depth": 0.598,
+              "inner_height": 1.996,
+              "inner_width": 0.996,
+              "lowest_shelf_height": -0.993,
+              "plinth_height": 0,
+              "top_vent_height": 0,
+              "wall_thickness": 0.002,
+              "width": 1
+            },
+            "charger_cabinet": {
+              "battery_cabinet_shelves": 2,
+              "charger_cabinet_actual_battery_shelves": 2,
+              "charger_cabinet_has_blocks": false,
+              "charger_cabinet_max_battery_shelves": 0
+            },
+            "clearances": {
+              "above_terminals": 0.18,
+              "between_blocks": 0.01,
+              "between_cabinets": 0.01,
+              "rear": 0.025,
+              "shelf_thickness": 0.01,
+              "side": 0.025
+            },
+            "layout": {
+              "all_cabinets_depth": 0.6,
+              "all_cabinets_height": 2,
+              "all_cabinets_width": 1,
+              "available_depth_per_shelf": 573,
+              "available_width_per_shelf": 0.946,
+              "balance_of_blocks": 0,
+              "balance_of_shelves": 3,
+              "battery_height_spacing": 0.395,
+              "battery_width_spacing": 0.001,
+              "blocks_per_cabinet": 10,
+              "compartments_per_cabinet": 1,
+              "first_battery_position_depth": 0,
+              "first_battery_position_height": -0.993,
+              "first_battery_position_width": 0.125,
+              "max_allowable_shelf_height": 0.613,
+              "max_battery_position_width": 0.372,
+              "max_blocks_per_compartment": 40,
+              "max_blocks_per_shelf": 8,
+              "max_num_blocks_depth": 2,
+              "max_num_blocks_width": 4,
+              "max_shelves_per_compartment": 5,
+              "num_additional_cabinets": 1,
+              "remaining_depth_per_shelf": 163,
+              "remaining_width_per_shelf": 116,
+              "selected_num_blocks_depth": 2,
+              "selected_num_blocks_width": 4,
+              "selected_shelves_per_compartment": 2,
+              "shelf_spacing": 0.39,
+              "shelves_containing_blocks": 2,
+              "shelves_required": 2,
+              "total_blocks_in_all_cabinets": 10,
+              "total_blocks_in_system": 10,
+              "total_blocks_in_system_if_equal_arrangement": 10,
+              "total_cabinets": 1,
+              "total_system_depth": 0.6,
+              "total_system_height": 2,
+              "total_system_width": 1,
+              "total_system_width_with_gaps": 1
+            },
+            "project": {
+              "created": "1970-01-01T00:00:00.000Z",
+              "description": "10 batteries in Floor Standing Test",
+              "edited": "1970-01-01T00:00:00.000Z",
+              "name": "Generated Layout",
+              "version": 1
+            },
+            "rendering": {
+              "battery_color": "#134333",
+              "battery_error_color": "#a34333",
+              "cabinet_x_offset": 0.499,
+              "cabinet_y_offset": 0.999,
+              "cabinet_z_offset": 0.299,
+              "shelf_color": "#161434",
+              "shelf_error_color": "#761414",
+              "start_x": 0
+            }
+          },
+          "isCompliant": true,
+          "kind": "cabinet",
+          "position": {
+            "x": -0.5,
+            "y": 0,
+            "z": -1.7
+          },
+          "rackId": "rack-1",
+          "rotation": 0,
+          "violations": []
+        },
+        {
+          "batteryCount": 10,
+          "data": {
+            "battery": {
+              "depth": 0.2,
+              "height": 0.2,
+              "name": "Battery",
+              "width": 0.2
+            },
+            "cabinet": {
+              "cabinet_type": "Floor Standing Test",
+              "depth": 0.6,
+              "height": 2,
+              "inner_depth": 0.598,
+              "inner_height": 1.996,
+              "inner_width": 0.996,
+              "lowest_shelf_height": -0.993,
+              "plinth_height": 0,
+              "top_vent_height": 0,
+              "wall_thickness": 0.002,
+              "width": 1
+            },
+            "charger_cabinet": {
+              "battery_cabinet_shelves": 2,
+              "charger_cabinet_actual_battery_shelves": 2,
+              "charger_cabinet_has_blocks": false,
+              "charger_cabinet_max_battery_shelves": 0
+            },
+            "clearances": {
+              "above_terminals": 0.18,
+              "between_blocks": 0.01,
+              "between_cabinets": 0.01,
+              "rear": 0.025,
+              "shelf_thickness": 0.01,
+              "side": 0.025
+            },
+            "layout": {
+              "all_cabinets_depth": 0.6,
+              "all_cabinets_height": 2,
+              "all_cabinets_width": 1,
+              "available_depth_per_shelf": 573,
+              "available_width_per_shelf": 0.946,
+              "balance_of_blocks": 0,
+              "balance_of_shelves": 3,
+              "battery_height_spacing": 0.395,
+              "battery_width_spacing": 0.001,
+              "blocks_per_cabinet": 10,
+              "compartments_per_cabinet": 1,
+              "first_battery_position_depth": 0,
+              "first_battery_position_height": -0.993,
+              "first_battery_position_width": 0.125,
+              "max_allowable_shelf_height": 0.613,
+              "max_battery_position_width": 0.372,
+              "max_blocks_per_compartment": 40,
+              "max_blocks_per_shelf": 8,
+              "max_num_blocks_depth": 2,
+              "max_num_blocks_width": 4,
+              "max_shelves_per_compartment": 5,
+              "num_additional_cabinets": 1,
+              "remaining_depth_per_shelf": 163,
+              "remaining_width_per_shelf": 116,
+              "selected_num_blocks_depth": 2,
+              "selected_num_blocks_width": 4,
+              "selected_shelves_per_compartment": 2,
+              "shelf_spacing": 0.39,
+              "shelves_containing_blocks": 2,
+              "shelves_required": 2,
+              "total_blocks_in_all_cabinets": 10,
+              "total_blocks_in_system": 10,
+              "total_blocks_in_system_if_equal_arrangement": 10,
+              "total_cabinets": 1,
+              "total_system_depth": 0.6,
+              "total_system_height": 2,
+              "total_system_width": 1,
+              "total_system_width_with_gaps": 1
+            },
+            "project": {
+              "created": "1970-01-01T00:00:00.000Z",
+              "description": "10 batteries in Floor Standing Test",
+              "edited": "1970-01-01T00:00:00.000Z",
+              "name": "Generated Layout",
+              "version": 1
+            },
+            "rendering": {
+              "battery_color": "#134333",
+              "battery_error_color": "#a34333",
+              "cabinet_x_offset": 0.499,
+              "cabinet_y_offset": 0.999,
+              "cabinet_z_offset": 0.299,
+              "shelf_color": "#161434",
+              "shelf_error_color": "#761414",
+              "start_x": 0
+            }
+          },
+          "isCompliant": true,
+          "kind": "cabinet",
+          "position": {
+            "x": 1,
+            "y": 0,
+            "z": -1.7
+          },
+          "rackId": "rack-2",
+          "rotation": 0,
+          "violations": []
+        },
+        {
+          "batteryCount": 10,
+          "data": {
+            "battery": {
+              "depth": 0.2,
+              "height": 0.2,
+              "name": "Battery",
+              "width": 0.2
+            },
+            "cabinet": {
+              "cabinet_type": "Floor Standing Test",
+              "depth": 0.6,
+              "height": 2,
+              "inner_depth": 0.598,
+              "inner_height": 1.996,
+              "inner_width": 0.996,
+              "lowest_shelf_height": -0.993,
+              "plinth_height": 0,
+              "top_vent_height": 0,
+              "wall_thickness": 0.002,
+              "width": 1
+            },
+            "charger_cabinet": {
+              "battery_cabinet_shelves": 2,
+              "charger_cabinet_actual_battery_shelves": 2,
+              "charger_cabinet_has_blocks": false,
+              "charger_cabinet_max_battery_shelves": 0
+            },
+            "clearances": {
+              "above_terminals": 0.18,
+              "between_blocks": 0.01,
+              "between_cabinets": 0.01,
+              "rear": 0.025,
+              "shelf_thickness": 0.01,
+              "side": 0.025
+            },
+            "layout": {
+              "all_cabinets_depth": 0.6,
+              "all_cabinets_height": 2,
+              "all_cabinets_width": 1,
+              "available_depth_per_shelf": 573,
+              "available_width_per_shelf": 0.946,
+              "balance_of_blocks": 0,
+              "balance_of_shelves": 3,
+              "battery_height_spacing": 0.395,
+              "battery_width_spacing": 0.001,
+              "blocks_per_cabinet": 10,
+              "compartments_per_cabinet": 1,
+              "first_battery_position_depth": 0,
+              "first_battery_position_height": -0.993,
+              "first_battery_position_width": 0.125,
+              "max_allowable_shelf_height": 0.613,
+              "max_battery_position_width": 0.372,
+              "max_blocks_per_compartment": 40,
+              "max_blocks_per_shelf": 8,
+              "max_num_blocks_depth": 2,
+              "max_num_blocks_width": 4,
+              "max_shelves_per_compartment": 5,
+              "num_additional_cabinets": 1,
+              "remaining_depth_per_shelf": 163,
+              "remaining_width_per_shelf": 116,
+              "selected_num_blocks_depth": 2,
+              "selected_num_blocks_width": 4,
+              "selected_shelves_per_compartment": 2,
+              "shelf_spacing": 0.39,
+              "shelves_containing_blocks": 2,
+              "shelves_required": 2,
+              "total_blocks_in_all_cabinets": 10,
+              "total_blocks_in_system": 10,
+              "total_blocks_in_system_if_equal_arrangement": 10,
+              "total_cabinets": 1,
+              "total_system_depth": 0.6,
+              "total_system_height": 2,
+              "total_system_width": 1,
+              "total_system_width_with_gaps": 1
+            },
+            "project": {
+              "created": "1970-01-01T00:00:00.000Z",
+              "description": "10 batteries in Floor Standing Test",
+              "edited": "1970-01-01T00:00:00.000Z",
+              "name": "Generated Layout",
+              "version": 1
+            },
+            "rendering": {
+              "battery_color": "#134333",
+              "battery_error_color": "#a34333",
+              "cabinet_x_offset": 0.499,
+              "cabinet_y_offset": 0.999,
+              "cabinet_z_offset": 0.299,
+              "shelf_color": "#161434",
+              "shelf_error_color": "#761414",
+              "start_x": 0
+            }
+          },
+          "isCompliant": true,
+          "kind": "cabinet",
+          "position": {
+            "x": 2.5,
+            "y": 0,
+            "z": -1.7
+          },
+          "rackId": "rack-3",
+          "rotation": 0,
+          "violations": []
+        }
+      ],
+      "room": {
+        "height": 3,
+        "length": 8,
+        "width": 6
+      },
+      "roomAnalysis": {
+        "aspectRatio": 1.33,
+        "maxBatteryCount": 200,
+        "recommendedArrangement": "LINEAR",
+        "totalArea": 48,
+        "usableArea": 40
+      }
+    }
+  },
+  "cabinet-charger-envelope": {
+    "bom": {
+      "lineItems": [
+        {
+          "category": "cabinet",
+          "description": "Battery cabinet/rack",
+          "dimensions": "1000 × 600 × 2000 mm",
+          "model": "Floor Standing Test",
+          "quantity": 3,
+          "weightKg": null
+        },
+        {
+          "category": "battery",
+          "description": "Battery module",
+          "dimensions": "200 × 200 × 200 mm",
+          "model": "Battery",
+          "quantity": 40,
+          "weightKg": 25
+        },
+        {
+          "category": "shelf",
+          "description": "Mounting shelf (2 per cabinet)",
+          "dimensions": null,
+          "model": "—",
+          "quantity": 6,
+          "weightKg": null
+        },
+        {
+          "category": "dc-charger",
+          "description": "Floor-standing - IP 42-44 — from the Eaton DC system, price on request (2019-2020, unreviewed); the cheapest system of the saved result, which records no Send-to-Studio choice",
+          "dimensions": "800 × 600 × 2000 mm",
+          "model": "GEN-108V-750AH",
+          "quantity": 1,
+          "weightKg": null
+        }
+      ],
+      "totalBatteries": 40,
+      "totalCabinets": 4,
+      "totalFootprintM2": 2.28,
+      "totalShelves": 6,
+      "totalWeightKg": 1000
+    },
+    "drawingModel": {
+      "rack": null,
+      "roomPlan": {
+        "cabinets": [
+          {
+            "depthM": 0.6,
+            "front": "+y",
+            "rackId": "rack-0",
+            "role": "charger",
+            "widthM": 0.8,
+            "xM": 1.6,
+            "yM": 1
+          },
+          {
+            "depthM": 0.6,
+            "front": "+y",
+            "rackId": "rack-1",
+            "role": "battery",
+            "widthM": 1,
+            "xM": 3,
+            "yM": 1
+          },
+          {
+            "depthM": 0.6,
+            "front": "+y",
+            "rackId": "rack-2",
+            "role": "battery",
+            "widthM": 1,
+            "xM": 4.5,
+            "yM": 1
+          },
+          {
+            "depthM": 0.6,
+            "front": "+y",
+            "rackId": "rack-3",
+            "role": "battery",
+            "widthM": 1,
+            "xM": 6,
+            "yM": 1
+          }
+        ],
+        "ports": [],
+        "roomLengthM": 8,
+        "roomWidthM": 6
+      }
+    },
+    "scene": {
+      "bestCandidateId": "golden-cabinet",
+      "cabinets": [
+        {
+          "batteryCount": 0,
+          "data": {
+            "battery": {
+              "depth": 0.1,
+              "height": 0.1,
+              "name": "Battery",
+              "width": 0.1
+            },
+            "cabinet": {
+              "cabinet_type": "Floor-standing - IP 42-44",
+              "depth": 0.6,
+              "height": 2,
+              "inner_depth": 0.598,
+              "inner_height": 1.996,
+              "inner_width": 0.796,
+              "lowest_shelf_height": -0.993,
+              "plinth_height": 0,
+              "top_vent_height": 0,
+              "wall_thickness": 0.002,
+              "width": 0.8
+            },
+            "charger_cabinet": {
+              "battery_cabinet_shelves": 1,
+              "charger_cabinet_actual_battery_shelves": 1,
+              "charger_cabinet_has_blocks": false,
+              "charger_cabinet_max_battery_shelves": 0
+            },
+            "clearances": {
+              "above_terminals": 0.18,
+              "between_blocks": 0.01,
+              "between_cabinets": 0.01,
+              "rear": 0.025,
+              "shelf_thickness": 0.01,
+              "side": 0.025
+            },
+            "layout": {
+              "all_cabinets_depth": 0.6,
+              "all_cabinets_height": 2,
+              "all_cabinets_width": 0.8,
+              "available_depth_per_shelf": 573,
+              "available_width_per_shelf": 0.746,
+              "balance_of_blocks": 0,
+              "balance_of_shelves": 5,
+              "battery_height_spacing": 0.295,
+              "battery_width_spacing": 0.001,
+              "blocks_per_cabinet": 1,
+              "compartments_per_cabinet": 1,
+              "first_battery_position_depth": 0,
+              "first_battery_position_height": -0.993,
+              "first_battery_position_width": 0.075,
+              "max_allowable_shelf_height": 0.713,
+              "max_battery_position_width": 0.322,
+              "max_blocks_per_compartment": 180,
+              "max_blocks_per_shelf": 30,
+              "max_num_blocks_depth": 5,
+              "max_num_blocks_width": 6,
+              "max_shelves_per_compartment": 6,
+              "num_additional_cabinets": 1,
+              "remaining_depth_per_shelf": 473,
+              "remaining_width_per_shelf": 646,
+              "selected_num_blocks_depth": 1,
+              "selected_num_blocks_width": 1,
+              "selected_shelves_per_compartment": 1,
+              "shelf_spacing": 0.29,
+              "shelves_containing_blocks": 1,
+              "shelves_required": 1,
+              "total_blocks_in_all_cabinets": 1,
+              "total_blocks_in_system": 1,
+              "total_blocks_in_system_if_equal_arrangement": 1,
+              "total_cabinets": 1,
+              "total_system_depth": 0.6,
+              "total_system_height": 2,
+              "total_system_width": 0.8,
+              "total_system_width_with_gaps": 0.8
+            },
+            "project": {
+              "created": "1970-01-01T00:00:00.000Z",
+              "description": "1 batteries in Floor-standing - IP 42-44",
+              "edited": "1970-01-01T00:00:00.000Z",
+              "name": "Generated Layout",
+              "version": 1
+            },
+            "rendering": {
+              "battery_color": "#134333",
+              "battery_error_color": "#a34333",
+              "cabinet_x_offset": 0.399,
+              "cabinet_y_offset": 0.999,
+              "cabinet_z_offset": 0.299,
+              "shelf_color": "#161434",
+              "shelf_error_color": "#761414",
+              "start_x": 0
+            }
+          },
+          "isCompliant": true,
+          "kind": "chargerCabinet",
+          "position": {
+            "x": -2,
+            "y": 0,
+            "z": -1.7
+          },
+          "rackId": "rack-0",
+          "rotation": 0,
+          "violations": []
+        },
+        {
+          "batteryCount": 14,
+          "data": {
+            "battery": {
+              "depth": 0.2,
+              "height": 0.2,
+              "name": "Battery",
+              "width": 0.2
+            },
+            "cabinet": {
+              "cabinet_type": "Floor Standing Test",
+              "depth": 0.6,
+              "height": 2,
+              "inner_depth": 0.598,
+              "inner_height": 1.996,
+              "inner_width": 0.996,
+              "lowest_shelf_height": -0.993,
+              "plinth_height": 0,
+              "top_vent_height": 0,
+              "wall_thickness": 0.002,
+              "width": 1
+            },
+            "charger_cabinet": {
+              "battery_cabinet_shelves": 2,
+              "charger_cabinet_actual_battery_shelves": 2,
+              "charger_cabinet_has_blocks": false,
+              "charger_cabinet_max_battery_shelves": 0
+            },
+            "clearances": {
+              "above_terminals": 0.18,
+              "between_blocks": 0.01,
+              "between_cabinets": 0.01,
+              "rear": 0.025,
+              "shelf_thickness": 0.01,
+              "side": 0.025
+            },
+            "layout": {
+              "all_cabinets_depth": 0.6,
+              "all_cabinets_height": 2,
+              "all_cabinets_width": 1,
+              "available_depth_per_shelf": 573,
+              "available_width_per_shelf": 0.946,
+              "balance_of_blocks": 0,
+              "balance_of_shelves": 3,
+              "battery_height_spacing": 0.395,
+              "battery_width_spacing": 0.001,
+              "blocks_per_cabinet": 14,
+              "compartments_per_cabinet": 1,
+              "first_battery_position_depth": 0,
+              "first_battery_position_height": -0.993,
+              "first_battery_position_width": 0.125,
+              "max_allowable_shelf_height": 0.613,
+              "max_battery_position_width": 0.372,
+              "max_blocks_per_compartment": 40,
+              "max_blocks_per_shelf": 8,
+              "max_num_blocks_depth": 2,
+              "max_num_blocks_width": 4,
+              "max_shelves_per_compartment": 5,
+              "num_additional_cabinets": 1,
+              "remaining_depth_per_shelf": 163,
+              "remaining_width_per_shelf": 116,
+              "selected_num_blocks_depth": 2,
+              "selected_num_blocks_width": 4,
+              "selected_shelves_per_compartment": 2,
+              "shelf_spacing": 0.39,
+              "shelves_containing_blocks": 2,
+              "shelves_required": 2,
+              "total_blocks_in_all_cabinets": 14,
+              "total_blocks_in_system": 14,
+              "total_blocks_in_system_if_equal_arrangement": 14,
+              "total_cabinets": 1,
+              "total_system_depth": 0.6,
+              "total_system_height": 2,
+              "total_system_width": 1,
+              "total_system_width_with_gaps": 1
+            },
+            "project": {
+              "created": "1970-01-01T00:00:00.000Z",
+              "description": "14 batteries in Floor Standing Test",
+              "edited": "1970-01-01T00:00:00.000Z",
+              "name": "Generated Layout",
+              "version": 1
+            },
+            "rendering": {
+              "battery_color": "#134333",
+              "battery_error_color": "#a34333",
+              "cabinet_x_offset": 0.499,
+              "cabinet_y_offset": 0.999,
+              "cabinet_z_offset": 0.299,
+              "shelf_color": "#161434",
+              "shelf_error_color": "#761414",
+              "start_x": 0
+            }
+          },
+          "isCompliant": true,
+          "kind": "cabinet",
+          "position": {
+            "x": -0.5,
+            "y": 0,
+            "z": -1.7
+          },
+          "rackId": "rack-1",
+          "rotation": 0,
+          "violations": []
+        },
+        {
+          "batteryCount": 13,
+          "data": {
+            "battery": {
+              "depth": 0.2,
+              "height": 0.2,
+              "name": "Battery",
+              "width": 0.2
+            },
+            "cabinet": {
+              "cabinet_type": "Floor Standing Test",
+              "depth": 0.6,
+              "height": 2,
+              "inner_depth": 0.598,
+              "inner_height": 1.996,
+              "inner_width": 0.996,
+              "lowest_shelf_height": -0.993,
+              "plinth_height": 0,
+              "top_vent_height": 0,
+              "wall_thickness": 0.002,
+              "width": 1
+            },
+            "charger_cabinet": {
+              "battery_cabinet_shelves": 2,
+              "charger_cabinet_actual_battery_shelves": 2,
+              "charger_cabinet_has_blocks": false,
+              "charger_cabinet_max_battery_shelves": 0
+            },
+            "clearances": {
+              "above_terminals": 0.18,
+              "between_blocks": 0.01,
+              "between_cabinets": 0.01,
+              "rear": 0.025,
+              "shelf_thickness": 0.01,
+              "side": 0.025
+            },
+            "layout": {
+              "all_cabinets_depth": 0.6,
+              "all_cabinets_height": 2,
+              "all_cabinets_width": 1,
+              "available_depth_per_shelf": 573,
+              "available_width_per_shelf": 0.946,
+              "balance_of_blocks": 0,
+              "balance_of_shelves": 3,
+              "battery_height_spacing": 0.395,
+              "battery_width_spacing": 0.001,
+              "blocks_per_cabinet": 13,
+              "compartments_per_cabinet": 1,
+              "first_battery_position_depth": 0,
+              "first_battery_position_height": -0.993,
+              "first_battery_position_width": 0.125,
+              "max_allowable_shelf_height": 0.613,
+              "max_battery_position_width": 0.372,
+              "max_blocks_per_compartment": 40,
+              "max_blocks_per_shelf": 8,
+              "max_num_blocks_depth": 2,
+              "max_num_blocks_width": 4,
+              "max_shelves_per_compartment": 5,
+              "num_additional_cabinets": 1,
+              "remaining_depth_per_shelf": 163,
+              "remaining_width_per_shelf": 116,
+              "selected_num_blocks_depth": 2,
+              "selected_num_blocks_width": 4,
+              "selected_shelves_per_compartment": 2,
+              "shelf_spacing": 0.39,
+              "shelves_containing_blocks": 2,
+              "shelves_required": 2,
+              "total_blocks_in_all_cabinets": 13,
+              "total_blocks_in_system": 13,
+              "total_blocks_in_system_if_equal_arrangement": 13,
+              "total_cabinets": 1,
+              "total_system_depth": 0.6,
+              "total_system_height": 2,
+              "total_system_width": 1,
+              "total_system_width_with_gaps": 1
+            },
+            "project": {
+              "created": "1970-01-01T00:00:00.000Z",
+              "description": "13 batteries in Floor Standing Test",
+              "edited": "1970-01-01T00:00:00.000Z",
+              "name": "Generated Layout",
+              "version": 1
+            },
+            "rendering": {
+              "battery_color": "#134333",
+              "battery_error_color": "#a34333",
+              "cabinet_x_offset": 0.499,
+              "cabinet_y_offset": 0.999,
+              "cabinet_z_offset": 0.299,
+              "shelf_color": "#161434",
+              "shelf_error_color": "#761414",
+              "start_x": 0
+            }
+          },
+          "isCompliant": true,
+          "kind": "cabinet",
+          "position": {
+            "x": 1,
+            "y": 0,
+            "z": -1.7
+          },
+          "rackId": "rack-2",
+          "rotation": 0,
+          "violations": []
+        },
+        {
+          "batteryCount": 13,
+          "data": {
+            "battery": {
+              "depth": 0.2,
+              "height": 0.2,
+              "name": "Battery",
+              "width": 0.2
+            },
+            "cabinet": {
+              "cabinet_type": "Floor Standing Test",
+              "depth": 0.6,
+              "height": 2,
+              "inner_depth": 0.598,
+              "inner_height": 1.996,
+              "inner_width": 0.996,
+              "lowest_shelf_height": -0.993,
+              "plinth_height": 0,
+              "top_vent_height": 0,
+              "wall_thickness": 0.002,
+              "width": 1
+            },
+            "charger_cabinet": {
+              "battery_cabinet_shelves": 2,
+              "charger_cabinet_actual_battery_shelves": 2,
+              "charger_cabinet_has_blocks": false,
+              "charger_cabinet_max_battery_shelves": 0
+            },
+            "clearances": {
+              "above_terminals": 0.18,
+              "between_blocks": 0.01,
+              "between_cabinets": 0.01,
+              "rear": 0.025,
+              "shelf_thickness": 0.01,
+              "side": 0.025
+            },
+            "layout": {
+              "all_cabinets_depth": 0.6,
+              "all_cabinets_height": 2,
+              "all_cabinets_width": 1,
+              "available_depth_per_shelf": 573,
+              "available_width_per_shelf": 0.946,
+              "balance_of_blocks": 0,
+              "balance_of_shelves": 3,
+              "battery_height_spacing": 0.395,
+              "battery_width_spacing": 0.001,
+              "blocks_per_cabinet": 13,
+              "compartments_per_cabinet": 1,
+              "first_battery_position_depth": 0,
+              "first_battery_position_height": -0.993,
+              "first_battery_position_width": 0.125,
+              "max_allowable_shelf_height": 0.613,
+              "max_battery_position_width": 0.372,
+              "max_blocks_per_compartment": 40,
+              "max_blocks_per_shelf": 8,
+              "max_num_blocks_depth": 2,
+              "max_num_blocks_width": 4,
+              "max_shelves_per_compartment": 5,
+              "num_additional_cabinets": 1,
+              "remaining_depth_per_shelf": 163,
+              "remaining_width_per_shelf": 116,
+              "selected_num_blocks_depth": 2,
+              "selected_num_blocks_width": 4,
+              "selected_shelves_per_compartment": 2,
+              "shelf_spacing": 0.39,
+              "shelves_containing_blocks": 2,
+              "shelves_required": 2,
+              "total_blocks_in_all_cabinets": 13,
+              "total_blocks_in_system": 13,
+              "total_blocks_in_system_if_equal_arrangement": 13,
+              "total_cabinets": 1,
+              "total_system_depth": 0.6,
+              "total_system_height": 2,
+              "total_system_width": 1,
+              "total_system_width_with_gaps": 1
+            },
+            "project": {
+              "created": "1970-01-01T00:00:00.000Z",
+              "description": "13 batteries in Floor Standing Test",
+              "edited": "1970-01-01T00:00:00.000Z",
+              "name": "Generated Layout",
+              "version": 1
+            },
+            "rendering": {
+              "battery_color": "#134333",
+              "battery_error_color": "#a34333",
+              "cabinet_x_offset": 0.499,
+              "cabinet_y_offset": 0.999,
+              "cabinet_z_offset": 0.299,
+              "shelf_color": "#161434",
+              "shelf_error_color": "#761414",
+              "start_x": 0
+            }
+          },
+          "isCompliant": true,
+          "kind": "cabinet",
+          "position": {
+            "x": 2.5,
+            "y": 0,
+            "z": -1.7
+          },
+          "rackId": "rack-3",
+          "rotation": 0,
+          "violations": []
+        }
+      ],
+      "chargerEnvelope": {
+        "dataVintage": "2019-2020",
+        "depthMm": 600,
+        "description": "Floor-standing - IP 42-44",
+        "estimatedLandedCost": 40425,
+        "genericSystemId": "GEN-108V-750AH",
+        "heightMm": 2000,
+        "landedCostCurrency": "AUD",
+        "pick": {
+          "chosen": false,
+          "slot": "cheapest"
+        },
+        "priceIndicative": true,
+        "reviewStatus": "unreviewed",
+        "systemId": 12956,
+        "vendorDescription": "Eaton",
+        "widthMm": 800
+      },
+      "room": {
+        "height": 3,
+        "length": 8,
+        "width": 6
+      },
+      "roomAnalysis": {
+        "aspectRatio": 1.33,
+        "maxBatteryCount": 200,
+        "recommendedArrangement": "LINEAR",
+        "totalArea": 48,
+        "usableArea": 40
+      }
+    }
+  },
+  "dc": {
+    "bom": {
+      "lineItems": [
+        {
+          "category": "dc-system",
+          "description": "Eaton DC system — price on request (2019-2020, unreviewed)",
+          "dimensions": null,
+          "model": "GEN-108V-750AH",
+          "quantity": 1,
+          "weightKg": null
+        },
+        {
+          "category": "dc-charger",
+          "description": "Floor-standing - IP 42-44",
+          "dimensions": "1800 × 600 × 2100 mm",
+          "model": "GEN-108V-750AH",
+          "quantity": 1,
+          "weightKg": null
+        },
+        {
+          "category": "dc-battery-enclosure",
+          "description": "Floor-standing - IP42-44",
+          "dimensions": "1200 × 600 × 2100 mm",
+          "model": "GEN-108V-750AH",
+          "quantity": 1,
+          "weightKg": null
+        }
+      ],
+      "totalBatteries": 0,
+      "totalCabinets": 2,
+      "totalFootprintM2": 1.8,
+      "totalShelves": 0,
+      "totalWeightKg": null
+    },
+    "drawingModel": {
+      "rack": null,
+      "roomPlan": {
+        "cabinets": [
+          {
+            "depthM": 0.6,
+            "front": "+y",
+            "rackId": "rack-0",
+            "role": "charger",
+            "widthM": 1.8,
+            "xM": 1.5,
+            "yM": 1
+          },
+          {
+            "depthM": 0.6,
+            "front": "+y",
+            "rackId": "rack-1",
+            "role": "battery",
+            "widthM": 1.2,
+            "xM": 3.3,
+            "yM": 1
+          }
+        ],
+        "ports": [],
+        "roomLengthM": 8,
+        "roomWidthM": 6
+      }
+    },
+    "scene": {
+      "bestCandidateId": "golden-dc",
+      "cabinets": [
+        {
+          "batteryCount": 0,
+          "data": {
+            "battery": {
+              "depth": 0.1,
+              "height": 0.1,
+              "name": "Battery",
+              "width": 0.1
+            },
+            "cabinet": {
+              "cabinet_type": "Floor-standing - IP 42-44",
+              "depth": 0.6,
+              "height": 2.1,
+              "inner_depth": 0.598,
+              "inner_height": 2.096,
+              "inner_width": 1.796,
+              "lowest_shelf_height": -1.043,
+              "plinth_height": 0,
+              "top_vent_height": 0,
+              "wall_thickness": 0.002,
+              "width": 1.8
+            },
+            "charger_cabinet": {
+              "battery_cabinet_shelves": 1,
+              "charger_cabinet_actual_battery_shelves": 1,
+              "charger_cabinet_has_blocks": false,
+              "charger_cabinet_max_battery_shelves": 0
+            },
+            "clearances": {
+              "above_terminals": 0.18,
+              "between_blocks": 0.01,
+              "between_cabinets": 0.01,
+              "rear": 0.025,
+              "shelf_thickness": 0.01,
+              "side": 0.025
+            },
+            "layout": {
+              "all_cabinets_depth": 0.6,
+              "all_cabinets_height": 2.1,
+              "all_cabinets_width": 1.8,
+              "available_depth_per_shelf": 573,
+              "available_width_per_shelf": 1.746,
+              "balance_of_blocks": 0,
+              "balance_of_shelves": 6,
+              "battery_height_spacing": 0.295,
+              "battery_width_spacing": 0.001,
+              "blocks_per_cabinet": 1,
+              "compartments_per_cabinet": 1,
+              "first_battery_position_depth": 0,
+              "first_battery_position_height": -1.043,
+              "first_battery_position_width": 0.075,
+              "max_allowable_shelf_height": 0.763,
+              "max_battery_position_width": 0.822,
+              "max_blocks_per_compartment": 525,
+              "max_blocks_per_shelf": 75,
+              "max_num_blocks_depth": 5,
+              "max_num_blocks_width": 15,
+              "max_shelves_per_compartment": 7,
+              "num_additional_cabinets": 1,
+              "remaining_depth_per_shelf": 473,
+              "remaining_width_per_shelf": 1646,
+              "selected_num_blocks_depth": 1,
+              "selected_num_blocks_width": 1,
+              "selected_shelves_per_compartment": 1,
+              "shelf_spacing": 0.29,
+              "shelves_containing_blocks": 1,
+              "shelves_required": 1,
+              "total_blocks_in_all_cabinets": 1,
+              "total_blocks_in_system": 1,
+              "total_blocks_in_system_if_equal_arrangement": 1,
+              "total_cabinets": 1,
+              "total_system_depth": 0.6,
+              "total_system_height": 2.1,
+              "total_system_width": 1.8,
+              "total_system_width_with_gaps": 1.8
+            },
+            "project": {
+              "created": "1970-01-01T00:00:00.000Z",
+              "description": "1 batteries in Floor-standing - IP 42-44",
+              "edited": "1970-01-01T00:00:00.000Z",
+              "name": "Generated Layout",
+              "version": 1
+            },
+            "rendering": {
+              "battery_color": "#134333",
+              "battery_error_color": "#a34333",
+              "cabinet_x_offset": 0.899,
+              "cabinet_y_offset": 1.049,
+              "cabinet_z_offset": 0.299,
+              "shelf_color": "#161434",
+              "shelf_error_color": "#761414",
+              "start_x": 0
+            }
+          },
+          "isCompliant": true,
+          "kind": "dcEnclosure",
+          "position": {
+            "x": -1.6,
+            "y": 0,
+            "z": -1.7
+          },
+          "rackId": "rack-0",
+          "role": "charger",
+          "rotation": 0,
+          "violations": []
+        },
+        {
+          "batteryCount": 0,
+          "data": {
+            "battery": {
+              "depth": 0.1,
+              "height": 0.1,
+              "name": "Battery",
+              "width": 0.1
+            },
+            "cabinet": {
+              "cabinet_type": "Floor-standing - IP42-44",
+              "depth": 0.6,
+              "height": 2.1,
+              "inner_depth": 0.598,
+              "inner_height": 2.096,
+              "inner_width": 1.196,
+              "lowest_shelf_height": -1.043,
+              "plinth_height": 0,
+              "top_vent_height": 0,
+              "wall_thickness": 0.002,
+              "width": 1.2
+            },
+            "charger_cabinet": {
+              "battery_cabinet_shelves": 1,
+              "charger_cabinet_actual_battery_shelves": 1,
+              "charger_cabinet_has_blocks": false,
+              "charger_cabinet_max_battery_shelves": 0
+            },
+            "clearances": {
+              "above_terminals": 0.18,
+              "between_blocks": 0.01,
+              "between_cabinets": 0.01,
+              "rear": 0.025,
+              "shelf_thickness": 0.01,
+              "side": 0.025
+            },
+            "layout": {
+              "all_cabinets_depth": 0.6,
+              "all_cabinets_height": 2.1,
+              "all_cabinets_width": 1.2,
+              "available_depth_per_shelf": 573,
+              "available_width_per_shelf": 1.146,
+              "balance_of_blocks": 0,
+              "balance_of_shelves": 6,
+              "battery_height_spacing": 0.295,
+              "battery_width_spacing": 0.001,
+              "blocks_per_cabinet": 1,
+              "compartments_per_cabinet": 1,
+              "first_battery_position_depth": 0,
+              "first_battery_position_height": -1.043,
+              "first_battery_position_width": 0.075,
+              "max_allowable_shelf_height": 0.763,
+              "max_battery_position_width": 0.522,
+              "max_blocks_per_compartment": 350,
+              "max_blocks_per_shelf": 50,
+              "max_num_blocks_depth": 5,
+              "max_num_blocks_width": 10,
+              "max_shelves_per_compartment": 7,
+              "num_additional_cabinets": 1,
+              "remaining_depth_per_shelf": 473,
+              "remaining_width_per_shelf": 1046,
+              "selected_num_blocks_depth": 1,
+              "selected_num_blocks_width": 1,
+              "selected_shelves_per_compartment": 1,
+              "shelf_spacing": 0.29,
+              "shelves_containing_blocks": 1,
+              "shelves_required": 1,
+              "total_blocks_in_all_cabinets": 1,
+              "total_blocks_in_system": 1,
+              "total_blocks_in_system_if_equal_arrangement": 1,
+              "total_cabinets": 1,
+              "total_system_depth": 0.6,
+              "total_system_height": 2.1,
+              "total_system_width": 1.2,
+              "total_system_width_with_gaps": 1.2
+            },
+            "project": {
+              "created": "1970-01-01T00:00:00.000Z",
+              "description": "1 batteries in Floor-standing - IP42-44",
+              "edited": "1970-01-01T00:00:00.000Z",
+              "name": "Generated Layout",
+              "version": 1
+            },
+            "rendering": {
+              "battery_color": "#134333",
+              "battery_error_color": "#a34333",
+              "cabinet_x_offset": 0.599,
+              "cabinet_y_offset": 1.049,
+              "cabinet_z_offset": 0.299,
+              "shelf_color": "#161434",
+              "shelf_error_color": "#761414",
+              "start_x": 0
+            }
+          },
+          "isCompliant": true,
+          "kind": "dcEnclosure",
+          "position": {
+            "x": -0.10000000000000009,
+            "y": 0,
+            "z": -1.7
+          },
+          "rackId": "rack-1",
+          "role": "battery",
+          "rotation": 0,
+          "violations": []
+        }
+      ],
+      "dcSystem": {
+        "dataVintage": "2019-2020",
+        "enclosures": [
+          {
+            "depthMm": 600,
+            "description": "Floor-standing - IP 42-44",
+            "heightMm": 2100,
+            "role": "charger",
+            "widthMm": 1800
+          },
+          {
+            "depthMm": 600,
+            "description": "Floor-standing - IP42-44",
+            "heightMm": 2100,
+            "role": "battery",
+            "widthMm": 1200
+          }
+        ],
+        "estimatedLandedCost": null,
+        "genericSystemId": "GEN-108V-750AH",
+        "landedCostCurrency": null,
+        "priceIndicative": true,
+        "reviewStatus": "unreviewed",
+        "systemId": 12956,
+        "typicalHeatLoadW": 1234,
+        "vendorDescription": "Eaton"
+      },
+      "room": {
+        "height": 3,
+        "length": 8,
+        "width": 6
+      },
+      "roomAnalysis": {
+        "aspectRatio": 1.33,
+        "maxBatteryCount": 200,
+        "recommendedArrangement": "LINEAR",
+        "totalArea": 48,
+        "usableArea": 40
+      }
+    }
+  },
+  "mechanical-handshake": {
+    "bom": {
+      "lineItems": [
+        {
+          "category": "cabinet",
+          "description": "Battery cabinet/rack",
+          "dimensions": "1000 × 600 × 2000 mm",
+          "model": "Floor Standing Test",
+          "quantity": 2,
+          "weightKg": null
+        },
+        {
+          "category": "battery",
+          "description": "Battery module",
+          "dimensions": "200 × 200 × 200 mm",
+          "model": "Battery",
+          "quantity": 40,
+          "weightKg": 25
+        },
+        {
+          "category": "shelf",
+          "description": "Mounting shelf (3 per cabinet)",
+          "dimensions": null,
+          "model": "—",
+          "quantity": 6,
+          "weightKg": null
+        }
+      ],
+      "totalBatteries": 40,
+      "totalCabinets": 2,
+      "totalFootprintM2": 1.2,
+      "totalShelves": 6,
+      "totalWeightKg": 1000
+    },
+    "drawingModel": {
+      "rack": null,
+      "roomPlan": {
+        "cabinets": [
+          {
+            "depthM": 0.6,
+            "front": "+y",
+            "rackId": "rack-1",
+            "role": "battery",
+            "widthM": 1,
+            "xM": 0.9139999999999997,
+            "yM": 0.9139999999999999
+          },
+          {
+            "depthM": 0.6,
+            "front": "+y",
+            "rackId": "rack-2",
+            "role": "battery",
+            "widthM": 1,
+            "xM": 2.829,
+            "yM": 0.9139999999999999
+          }
+        ],
+        "ports": [],
+        "roomLengthM": 12,
+        "roomWidthM": 8
+      }
+    },
+    "scene": {
+      "bestCandidateId": "layout-3",
+      "cabinets": [
+        {
+          "batteryCount": 20,
+          "data": {
+            "battery": {
+              "depth": 0.2,
+              "height": 0.2,
+              "name": "Battery",
+              "width": 0.2
+            },
+            "cabinet": {
+              "cabinet_type": "Floor Standing Test",
+              "depth": 0.6,
+              "height": 2,
+              "inner_depth": 0.598,
+              "inner_height": 1.996,
+              "inner_width": 0.996,
+              "lowest_shelf_height": -0.993,
+              "plinth_height": 0,
+              "top_vent_height": 0,
+              "wall_thickness": 0.002,
+              "width": 1
+            },
+            "charger_cabinet": {
+              "battery_cabinet_shelves": 3,
+              "charger_cabinet_actual_battery_shelves": 3,
+              "charger_cabinet_has_blocks": false,
+              "charger_cabinet_max_battery_shelves": 0
+            },
+            "clearances": {
+              "above_terminals": 0.225,
+              "between_blocks": 0.013,
+              "between_cabinets": 0.013,
+              "rear": 0.031,
+              "shelf_thickness": 0.01,
+              "side": 0.031
+            },
+            "layout": {
+              "all_cabinets_depth": 0.6,
+              "all_cabinets_height": 2,
+              "all_cabinets_width": 1,
+              "available_depth_per_shelf": 567,
+              "available_width_per_shelf": 0.934,
+              "balance_of_blocks": 0,
+              "balance_of_shelves": 1,
+              "battery_height_spacing": 0.44,
+              "battery_width_spacing": 0.001,
+              "blocks_per_cabinet": 20,
+              "compartments_per_cabinet": 1,
+              "first_battery_position_depth": 0,
+              "first_battery_position_height": -0.993,
+              "first_battery_position_width": 0.131,
+              "max_allowable_shelf_height": 0.568,
+              "max_battery_position_width": 0.366,
+              "max_blocks_per_compartment": 32,
+              "max_blocks_per_shelf": 8,
+              "max_num_blocks_depth": 2,
+              "max_num_blocks_width": 4,
+              "max_shelves_per_compartment": 4,
+              "num_additional_cabinets": 1,
+              "remaining_depth_per_shelf": 154,
+              "remaining_width_per_shelf": 95,
+              "selected_num_blocks_depth": 2,
+              "selected_num_blocks_width": 4,
+              "selected_shelves_per_compartment": 3,
+              "shelf_spacing": 0.435,
+              "shelves_containing_blocks": 3,
+              "shelves_required": 3,
+              "total_blocks_in_all_cabinets": 20,
+              "total_blocks_in_system": 20,
+              "total_blocks_in_system_if_equal_arrangement": 20,
+              "total_cabinets": 1,
+              "total_system_depth": 0.6,
+              "total_system_height": 2,
+              "total_system_width": 1,
+              "total_system_width_with_gaps": 1
+            },
+            "project": {
+              "created": "1970-01-01T00:00:00.000Z",
+              "description": "20 batteries in Floor Standing Test",
+              "edited": "1970-01-01T00:00:00.000Z",
+              "name": "Generated Layout",
+              "version": 1
+            },
+            "rendering": {
+              "battery_color": "#134333",
+              "battery_error_color": "#a34333",
+              "cabinet_x_offset": 0.499,
+              "cabinet_y_offset": 0.999,
+              "cabinet_z_offset": 0.299,
+              "shelf_color": "#161434",
+              "shelf_error_color": "#761414",
+              "start_x": 0
+            }
+          },
+          "isCompliant": true,
+          "kind": "cabinet",
+          "position": {
+            "x": -4.586,
+            "y": 0,
+            "z": -2.786
+          },
+          "rackId": "rack-1",
+          "rotation": 0,
+          "violations": []
+        },
+        {
+          "batteryCount": 20,
+          "data": {
+            "battery": {
+              "depth": 0.2,
+              "height": 0.2,
+              "name": "Battery",
+              "width": 0.2
+            },
+            "cabinet": {
+              "cabinet_type": "Floor Standing Test",
+              "depth": 0.6,
+              "height": 2,
+              "inner_depth": 0.598,
+              "inner_height": 1.996,
+              "inner_width": 0.996,
+              "lowest_shelf_height": -0.993,
+              "plinth_height": 0,
+              "top_vent_height": 0,
+              "wall_thickness": 0.002,
+              "width": 1
+            },
+            "charger_cabinet": {
+              "battery_cabinet_shelves": 3,
+              "charger_cabinet_actual_battery_shelves": 3,
+              "charger_cabinet_has_blocks": false,
+              "charger_cabinet_max_battery_shelves": 0
+            },
+            "clearances": {
+              "above_terminals": 0.225,
+              "between_blocks": 0.013,
+              "between_cabinets": 0.013,
+              "rear": 0.031,
+              "shelf_thickness": 0.01,
+              "side": 0.031
+            },
+            "layout": {
+              "all_cabinets_depth": 0.6,
+              "all_cabinets_height": 2,
+              "all_cabinets_width": 1,
+              "available_depth_per_shelf": 567,
+              "available_width_per_shelf": 0.934,
+              "balance_of_blocks": 0,
+              "balance_of_shelves": 1,
+              "battery_height_spacing": 0.44,
+              "battery_width_spacing": 0.001,
+              "blocks_per_cabinet": 20,
+              "compartments_per_cabinet": 1,
+              "first_battery_position_depth": 0,
+              "first_battery_position_height": -0.993,
+              "first_battery_position_width": 0.131,
+              "max_allowable_shelf_height": 0.568,
+              "max_battery_position_width": 0.366,
+              "max_blocks_per_compartment": 32,
+              "max_blocks_per_shelf": 8,
+              "max_num_blocks_depth": 2,
+              "max_num_blocks_width": 4,
+              "max_shelves_per_compartment": 4,
+              "num_additional_cabinets": 1,
+              "remaining_depth_per_shelf": 154,
+              "remaining_width_per_shelf": 95,
+              "selected_num_blocks_depth": 2,
+              "selected_num_blocks_width": 4,
+              "selected_shelves_per_compartment": 3,
+              "shelf_spacing": 0.435,
+              "shelves_containing_blocks": 3,
+              "shelves_required": 3,
+              "total_blocks_in_all_cabinets": 20,
+              "total_blocks_in_system": 20,
+              "total_blocks_in_system_if_equal_arrangement": 20,
+              "total_cabinets": 1,
+              "total_system_depth": 0.6,
+              "total_system_height": 2,
+              "total_system_width": 1,
+              "total_system_width_with_gaps": 1
+            },
+            "project": {
+              "created": "1970-01-01T00:00:00.000Z",
+              "description": "20 batteries in Floor Standing Test",
+              "edited": "1970-01-01T00:00:00.000Z",
+              "name": "Generated Layout",
+              "version": 1
+            },
+            "rendering": {
+              "battery_color": "#134333",
+              "battery_error_color": "#a34333",
+              "cabinet_x_offset": 0.499,
+              "cabinet_y_offset": 0.999,
+              "cabinet_z_offset": 0.299,
+              "shelf_color": "#161434",
+              "shelf_error_color": "#761414",
+              "start_x": 0
+            }
+          },
+          "isCompliant": true,
+          "kind": "cabinet",
+          "position": {
+            "x": -2.671,
+            "y": 0,
+            "z": -2.786
+          },
+          "rackId": "rack-2",
+          "rotation": 0,
+          "violations": []
+        }
+      ],
+      "room": {
+        "height": 3,
+        "length": 12,
+        "width": 8
+      },
+      "roomAnalysis": {
+        "aspectRatio": 1.5,
+        "maxBatteryCount": 18,
+        "recommendedArrangement": "L_SHAPED",
+        "totalArea": 96,
+        "usableArea": 77
+      }
+    }
+  },
+  "rack": {
+    "bom": {
+      "lineItems": [
+        {
+          "category": "frame",
+          "description": "Open-frame rack, 3-tier",
+          "dimensions": "2440 × 860 × 1600 mm",
+          "model": "EnerSys 3-Tier 2-Row Seismic Battery Rack",
+          "quantity": 4,
+          "weightKg": 178
+        },
+        {
+          "category": "battery",
+          "description": "Battery module",
+          "dimensions": "210 × 175 × 220 mm",
+          "model": "Battery",
+          "quantity": 110,
+          "weightKg": 25
+        },
+        {
+          "category": "shelf",
+          "description": "Rack tier deck (3 per rack)",
+          "dimensions": null,
+          "model": "—",
+          "quantity": 12,
+          "weightKg": null
+        },
+        {
+          "category": "seismic-kit",
+          "description": "Seismic anchor kit — anchorage design by others",
+          "dimensions": null,
+          "model": "IEEE 693 Moderate",
+          "quantity": 4,
+          "weightKg": null
+        }
+      ],
+      "totalBatteries": 110,
+      "totalCabinets": 4,
+      "totalFootprintM2": 8.3936,
+      "totalShelves": 12,
+      "totalWeightKg": 3462
+    },
+    "drawingModel": {
+      "rack": {
+        "batteryMm": {
+          "depthMm": 175,
+          "heightMm": 220,
+          "widthMm": 210
+        },
+        "floorLoadingKgM2": 442.2,
+        "frameDepthMm": 860,
+        "frameHeightMm": 1600,
+        "frameName": "EnerSys 3-Tier 2-Row Seismic Battery Rack",
+        "frameWeightKg": 178,
+        "frameWidthMm": 2440,
+        "perTierBatteryCounts": [
+          10,
+          10,
+          8
+        ],
+        "rackCount": 4,
+        "reviewStatus": "unreviewed",
+        "seismicRating": "IEEE 693 Moderate",
+        "tierCount": 3,
+        "tierDeckElevationsMm": [
+          100,
+          570,
+          1040
+        ],
+        "tierDepthPositions": [
+          2,
+          2,
+          2
+        ],
+        "tierSpacingMm": 470,
+        "unitsAlongLength": 5
+      },
+      "roomPlan": {
+        "cabinets": [
+          {
+            "depthM": 0.86,
+            "front": "+y",
+            "rackId": "rack-0",
+            "role": "battery",
+            "widthM": 2.44,
+            "xM": 2.6000000000000005,
+            "yM": 1
+          },
+          {
+            "depthM": 0.86,
+            "front": "+y",
+            "rackId": "rack-1",
+            "role": "battery",
+            "widthM": 2.44,
+            "xM": 5.2,
+            "yM": 1
+          },
+          {
+            "depthM": 0.86,
+            "front": "+y",
+            "rackId": "rack-2",
+            "role": "battery",
+            "widthM": 2.44,
+            "xM": 2.6000000000000005,
+            "yM": 2.5
+          },
+          {
+            "depthM": 0.86,
+            "front": "+y",
+            "rackId": "rack-3",
+            "role": "battery",
+            "widthM": 2.44,
+            "xM": 5.2,
+            "yM": 2.5
+          }
+        ],
+        "ports": [],
+        "roomLengthM": 8,
+        "roomWidthM": 6
+      }
+    },
+    "scene": {
+      "bestCandidateId": "golden-rack",
+      "cabinets": [
+        {
+          "batteryCount": 28,
+          "data": {
+            "battery": {
+              "depth": 0.175,
+              "height": 0.22,
+              "name": "Battery",
+              "width": 0.21
+            },
+            "cabinet": {
+              "cabinet_type": "EnerSys 3-Tier 2-Row Seismic Battery Rack",
+              "depth": 0.86,
+              "height": 1.6,
+              "inner_depth": 0.857,
+              "inner_height": 1.594,
+              "inner_width": 2.434,
+              "lowest_shelf_height": -0.792,
+              "plinth_height": 0,
+              "top_vent_height": 0,
+              "wall_thickness": 0.003,
+              "width": 2.44
+            },
+            "charger_cabinet": {
+              "battery_cabinet_shelves": 1,
+              "charger_cabinet_actual_battery_shelves": 1,
+              "charger_cabinet_has_blocks": false,
+              "charger_cabinet_max_battery_shelves": 0
+            },
+            "clearances": {
+              "above_terminals": 0.18,
+              "between_blocks": 0.01,
+              "between_cabinets": 0.01,
+              "rear": 0.025,
+              "shelf_thickness": 0.01,
+              "side": 0.025
+            },
+            "layout": {
+              "all_cabinets_depth": 0.86,
+              "all_cabinets_height": 1.6,
+              "all_cabinets_width": 2.44,
+              "available_depth_per_shelf": 835,
+              "available_width_per_shelf": 2.384,
+              "balance_of_blocks": 0,
+              "balance_of_shelves": 2,
+              "battery_height_spacing": 0.415,
+              "battery_width_spacing": 0.001,
+              "blocks_per_cabinet": 28,
+              "compartments_per_cabinet": 1,
+              "first_battery_position_depth": 0,
+              "first_battery_position_height": -0.792,
+              "first_battery_position_width": 0.13,
+              "max_allowable_shelf_height": 0.392,
+              "max_battery_position_width": 1.0855,
+              "max_blocks_per_compartment": 120,
+              "max_blocks_per_shelf": 40,
+              "max_num_blocks_depth": 4,
+              "max_num_blocks_width": 10,
+              "max_shelves_per_compartment": 3,
+              "num_additional_cabinets": 1,
+              "remaining_depth_per_shelf": 290,
+              "remaining_width_per_shelf": 200,
+              "selected_num_blocks_depth": 3,
+              "selected_num_blocks_width": 10,
+              "selected_shelves_per_compartment": 1,
+              "shelf_spacing": 0.41,
+              "shelves_containing_blocks": 1,
+              "shelves_required": 1,
+              "total_blocks_in_all_cabinets": 28,
+              "total_blocks_in_system": 28,
+              "total_blocks_in_system_if_equal_arrangement": 28,
+              "total_cabinets": 1,
+              "total_system_depth": 0.86,
+              "total_system_height": 1.6,
+              "total_system_width": 2.44,
+              "total_system_width_with_gaps": 2.44
+            },
+            "project": {
+              "created": "1970-01-01T00:00:00.000Z",
+              "description": "28 batteries in EnerSys 3-Tier 2-Row Seismic Battery Rack",
+              "edited": "1970-01-01T00:00:00.000Z",
+              "name": "Generated Layout",
+              "version": 1
+            },
+            "rendering": {
+              "battery_color": "#134333",
+              "battery_error_color": "#a34333",
+              "cabinet_x_offset": 1.2185,
+              "cabinet_y_offset": 0.7985,
+              "cabinet_z_offset": 0.4285,
+              "shelf_color": "#161434",
+              "shelf_error_color": "#761414",
+              "start_x": 0
+            }
+          },
+          "isCompliant": true,
+          "kind": "openRack",
+          "position": {
+            "x": -0.17999999999999972,
+            "y": 0,
+            "z": -1.57
+          },
+          "rack": {
+            "batteryM": {
+              "depth": 0.175,
+              "height": 0.22,
+              "width": 0.21
+            },
+            "frameHeightM": 1.6,
+            "frameId": "cab-sub-enersys-rack-3t2r-seismic",
+            "frameName": "EnerSys 3-Tier 2-Row Seismic Battery Rack",
+            "perTierBatteryCounts": [
+              10,
+              10,
+              8
+            ],
+            "reviewStatus": "unreviewed",
+            "tierCount": 3,
+            "tierDeckElevationsM": [
+              0.1,
+              0.57,
+              1.04
+            ],
+            "tierDepthPositions": [
+              2,
+              2,
+              2
+            ],
+            "tierSpacingM": 0.47,
+            "unitsAlongLength": 5
+          },
+          "rackId": "rack-0",
+          "rotation": 0,
+          "violations": []
+        },
+        {
+          "batteryCount": 28,
+          "data": {
+            "battery": {
+              "depth": 0.175,
+              "height": 0.22,
+              "name": "Battery",
+              "width": 0.21
+            },
+            "cabinet": {
+              "cabinet_type": "EnerSys 3-Tier 2-Row Seismic Battery Rack",
+              "depth": 0.86,
+              "height": 1.6,
+              "inner_depth": 0.857,
+              "inner_height": 1.594,
+              "inner_width": 2.434,
+              "lowest_shelf_height": -0.792,
+              "plinth_height": 0,
+              "top_vent_height": 0,
+              "wall_thickness": 0.003,
+              "width": 2.44
+            },
+            "charger_cabinet": {
+              "battery_cabinet_shelves": 1,
+              "charger_cabinet_actual_battery_shelves": 1,
+              "charger_cabinet_has_blocks": false,
+              "charger_cabinet_max_battery_shelves": 0
+            },
+            "clearances": {
+              "above_terminals": 0.18,
+              "between_blocks": 0.01,
+              "between_cabinets": 0.01,
+              "rear": 0.025,
+              "shelf_thickness": 0.01,
+              "side": 0.025
+            },
+            "layout": {
+              "all_cabinets_depth": 0.86,
+              "all_cabinets_height": 1.6,
+              "all_cabinets_width": 2.44,
+              "available_depth_per_shelf": 835,
+              "available_width_per_shelf": 2.384,
+              "balance_of_blocks": 0,
+              "balance_of_shelves": 2,
+              "battery_height_spacing": 0.415,
+              "battery_width_spacing": 0.001,
+              "blocks_per_cabinet": 28,
+              "compartments_per_cabinet": 1,
+              "first_battery_position_depth": 0,
+              "first_battery_position_height": -0.792,
+              "first_battery_position_width": 0.13,
+              "max_allowable_shelf_height": 0.392,
+              "max_battery_position_width": 1.0855,
+              "max_blocks_per_compartment": 120,
+              "max_blocks_per_shelf": 40,
+              "max_num_blocks_depth": 4,
+              "max_num_blocks_width": 10,
+              "max_shelves_per_compartment": 3,
+              "num_additional_cabinets": 1,
+              "remaining_depth_per_shelf": 290,
+              "remaining_width_per_shelf": 200,
+              "selected_num_blocks_depth": 3,
+              "selected_num_blocks_width": 10,
+              "selected_shelves_per_compartment": 1,
+              "shelf_spacing": 0.41,
+              "shelves_containing_blocks": 1,
+              "shelves_required": 1,
+              "total_blocks_in_all_cabinets": 28,
+              "total_blocks_in_system": 28,
+              "total_blocks_in_system_if_equal_arrangement": 28,
+              "total_cabinets": 1,
+              "total_system_depth": 0.86,
+              "total_system_height": 1.6,
+              "total_system_width": 2.44,
+              "total_system_width_with_gaps": 2.44
+            },
+            "project": {
+              "created": "1970-01-01T00:00:00.000Z",
+              "description": "28 batteries in EnerSys 3-Tier 2-Row Seismic Battery Rack",
+              "edited": "1970-01-01T00:00:00.000Z",
+              "name": "Generated Layout",
+              "version": 1
+            },
+            "rendering": {
+              "battery_color": "#134333",
+              "battery_error_color": "#a34333",
+              "cabinet_x_offset": 1.2185,
+              "cabinet_y_offset": 0.7985,
+              "cabinet_z_offset": 0.4285,
+              "shelf_color": "#161434",
+              "shelf_error_color": "#761414",
+              "start_x": 0
+            }
+          },
+          "isCompliant": true,
+          "kind": "openRack",
+          "position": {
+            "x": 2.42,
+            "y": 0,
+            "z": -1.57
+          },
+          "rack": {
+            "batteryM": {
+              "depth": 0.175,
+              "height": 0.22,
+              "width": 0.21
+            },
+            "frameHeightM": 1.6,
+            "frameId": "cab-sub-enersys-rack-3t2r-seismic",
+            "frameName": "EnerSys 3-Tier 2-Row Seismic Battery Rack",
+            "perTierBatteryCounts": [
+              10,
+              10,
+              8
+            ],
+            "reviewStatus": "unreviewed",
+            "tierCount": 3,
+            "tierDeckElevationsM": [
+              0.1,
+              0.57,
+              1.04
+            ],
+            "tierDepthPositions": [
+              2,
+              2,
+              2
+            ],
+            "tierSpacingM": 0.47,
+            "unitsAlongLength": 5
+          },
+          "rackId": "rack-1",
+          "rotation": 0,
+          "violations": []
+        },
+        {
+          "batteryCount": 27,
+          "data": {
+            "battery": {
+              "depth": 0.175,
+              "height": 0.22,
+              "name": "Battery",
+              "width": 0.21
+            },
+            "cabinet": {
+              "cabinet_type": "EnerSys 3-Tier 2-Row Seismic Battery Rack",
+              "depth": 0.86,
+              "height": 1.6,
+              "inner_depth": 0.857,
+              "inner_height": 1.594,
+              "inner_width": 2.434,
+              "lowest_shelf_height": -0.792,
+              "plinth_height": 0,
+              "top_vent_height": 0,
+              "wall_thickness": 0.003,
+              "width": 2.44
+            },
+            "charger_cabinet": {
+              "battery_cabinet_shelves": 1,
+              "charger_cabinet_actual_battery_shelves": 1,
+              "charger_cabinet_has_blocks": false,
+              "charger_cabinet_max_battery_shelves": 0
+            },
+            "clearances": {
+              "above_terminals": 0.18,
+              "between_blocks": 0.01,
+              "between_cabinets": 0.01,
+              "rear": 0.025,
+              "shelf_thickness": 0.01,
+              "side": 0.025
+            },
+            "layout": {
+              "all_cabinets_depth": 0.86,
+              "all_cabinets_height": 1.6,
+              "all_cabinets_width": 2.44,
+              "available_depth_per_shelf": 835,
+              "available_width_per_shelf": 2.384,
+              "balance_of_blocks": 0,
+              "balance_of_shelves": 2,
+              "battery_height_spacing": 0.415,
+              "battery_width_spacing": 0.001,
+              "blocks_per_cabinet": 27,
+              "compartments_per_cabinet": 1,
+              "first_battery_position_depth": 0,
+              "first_battery_position_height": -0.792,
+              "first_battery_position_width": 0.13,
+              "max_allowable_shelf_height": 0.392,
+              "max_battery_position_width": 1.0855,
+              "max_blocks_per_compartment": 120,
+              "max_blocks_per_shelf": 40,
+              "max_num_blocks_depth": 4,
+              "max_num_blocks_width": 10,
+              "max_shelves_per_compartment": 3,
+              "num_additional_cabinets": 1,
+              "remaining_depth_per_shelf": 290,
+              "remaining_width_per_shelf": 200,
+              "selected_num_blocks_depth": 3,
+              "selected_num_blocks_width": 10,
+              "selected_shelves_per_compartment": 1,
+              "shelf_spacing": 0.41,
+              "shelves_containing_blocks": 1,
+              "shelves_required": 1,
+              "total_blocks_in_all_cabinets": 27,
+              "total_blocks_in_system": 27,
+              "total_blocks_in_system_if_equal_arrangement": 27,
+              "total_cabinets": 1,
+              "total_system_depth": 0.86,
+              "total_system_height": 1.6,
+              "total_system_width": 2.44,
+              "total_system_width_with_gaps": 2.44
+            },
+            "project": {
+              "created": "1970-01-01T00:00:00.000Z",
+              "description": "27 batteries in EnerSys 3-Tier 2-Row Seismic Battery Rack",
+              "edited": "1970-01-01T00:00:00.000Z",
+              "name": "Generated Layout",
+              "version": 1
+            },
+            "rendering": {
+              "battery_color": "#134333",
+              "battery_error_color": "#a34333",
+              "cabinet_x_offset": 1.2185,
+              "cabinet_y_offset": 0.7985,
+              "cabinet_z_offset": 0.4285,
+              "shelf_color": "#161434",
+              "shelf_error_color": "#761414",
+              "start_x": 0
+            }
+          },
+          "isCompliant": true,
+          "kind": "openRack",
+          "position": {
+            "x": -0.17999999999999972,
+            "y": 0,
+            "z": -0.06999999999999984
+          },
+          "rack": {
+            "batteryM": {
+              "depth": 0.175,
+              "height": 0.22,
+              "width": 0.21
+            },
+            "frameHeightM": 1.6,
+            "frameId": "cab-sub-enersys-rack-3t2r-seismic",
+            "frameName": "EnerSys 3-Tier 2-Row Seismic Battery Rack",
+            "perTierBatteryCounts": [
+              10,
+              10,
+              7
+            ],
+            "reviewStatus": "unreviewed",
+            "tierCount": 3,
+            "tierDeckElevationsM": [
+              0.1,
+              0.57,
+              1.04
+            ],
+            "tierDepthPositions": [
+              2,
+              2,
+              2
+            ],
+            "tierSpacingM": 0.47,
+            "unitsAlongLength": 5
+          },
+          "rackId": "rack-2",
+          "rotation": 0,
+          "violations": []
+        },
+        {
+          "batteryCount": 27,
+          "data": {
+            "battery": {
+              "depth": 0.175,
+              "height": 0.22,
+              "name": "Battery",
+              "width": 0.21
+            },
+            "cabinet": {
+              "cabinet_type": "EnerSys 3-Tier 2-Row Seismic Battery Rack",
+              "depth": 0.86,
+              "height": 1.6,
+              "inner_depth": 0.857,
+              "inner_height": 1.594,
+              "inner_width": 2.434,
+              "lowest_shelf_height": -0.792,
+              "plinth_height": 0,
+              "top_vent_height": 0,
+              "wall_thickness": 0.003,
+              "width": 2.44
+            },
+            "charger_cabinet": {
+              "battery_cabinet_shelves": 1,
+              "charger_cabinet_actual_battery_shelves": 1,
+              "charger_cabinet_has_blocks": false,
+              "charger_cabinet_max_battery_shelves": 0
+            },
+            "clearances": {
+              "above_terminals": 0.18,
+              "between_blocks": 0.01,
+              "between_cabinets": 0.01,
+              "rear": 0.025,
+              "shelf_thickness": 0.01,
+              "side": 0.025
+            },
+            "layout": {
+              "all_cabinets_depth": 0.86,
+              "all_cabinets_height": 1.6,
+              "all_cabinets_width": 2.44,
+              "available_depth_per_shelf": 835,
+              "available_width_per_shelf": 2.384,
+              "balance_of_blocks": 0,
+              "balance_of_shelves": 2,
+              "battery_height_spacing": 0.415,
+              "battery_width_spacing": 0.001,
+              "blocks_per_cabinet": 27,
+              "compartments_per_cabinet": 1,
+              "first_battery_position_depth": 0,
+              "first_battery_position_height": -0.792,
+              "first_battery_position_width": 0.13,
+              "max_allowable_shelf_height": 0.392,
+              "max_battery_position_width": 1.0855,
+              "max_blocks_per_compartment": 120,
+              "max_blocks_per_shelf": 40,
+              "max_num_blocks_depth": 4,
+              "max_num_blocks_width": 10,
+              "max_shelves_per_compartment": 3,
+              "num_additional_cabinets": 1,
+              "remaining_depth_per_shelf": 290,
+              "remaining_width_per_shelf": 200,
+              "selected_num_blocks_depth": 3,
+              "selected_num_blocks_width": 10,
+              "selected_shelves_per_compartment": 1,
+              "shelf_spacing": 0.41,
+              "shelves_containing_blocks": 1,
+              "shelves_required": 1,
+              "total_blocks_in_all_cabinets": 27,
+              "total_blocks_in_system": 27,
+              "total_blocks_in_system_if_equal_arrangement": 27,
+              "total_cabinets": 1,
+              "total_system_depth": 0.86,
+              "total_system_height": 1.6,
+              "total_system_width": 2.44,
+              "total_system_width_with_gaps": 2.44
+            },
+            "project": {
+              "created": "1970-01-01T00:00:00.000Z",
+              "description": "27 batteries in EnerSys 3-Tier 2-Row Seismic Battery Rack",
+              "edited": "1970-01-01T00:00:00.000Z",
+              "name": "Generated Layout",
+              "version": 1
+            },
+            "rendering": {
+              "battery_color": "#134333",
+              "battery_error_color": "#a34333",
+              "cabinet_x_offset": 1.2185,
+              "cabinet_y_offset": 0.7985,
+              "cabinet_z_offset": 0.4285,
+              "shelf_color": "#161434",
+              "shelf_error_color": "#761414",
+              "start_x": 0
+            }
+          },
+          "isCompliant": true,
+          "kind": "openRack",
+          "position": {
+            "x": 2.42,
+            "y": 0,
+            "z": -0.06999999999999984
+          },
+          "rack": {
+            "batteryM": {
+              "depth": 0.175,
+              "height": 0.22,
+              "width": 0.21
+            },
+            "frameHeightM": 1.6,
+            "frameId": "cab-sub-enersys-rack-3t2r-seismic",
+            "frameName": "EnerSys 3-Tier 2-Row Seismic Battery Rack",
+            "perTierBatteryCounts": [
+              10,
+              10,
+              7
+            ],
+            "reviewStatus": "unreviewed",
+            "tierCount": 3,
+            "tierDeckElevationsM": [
+              0.1,
+              0.57,
+              1.04
+            ],
+            "tierDepthPositions": [
+              2,
+              2,
+              2
+            ],
+            "tierSpacingM": 0.47,
+            "unitsAlongLength": 5
+          },
+          "rackId": "rack-3",
+          "rotation": 0,
+          "violations": []
+        }
+      ],
+      "rackConfig": {
+        "configId": "rack-config-1",
+        "floorLoadingKgM2": 442.2,
+        "frameId": "cab-sub-enersys-rack-3t2r-seismic",
+        "frameName": "EnerSys 3-Tier 2-Row Seismic Battery Rack",
+        "frameWeightKg": 178,
+        "rackCapacity": 30,
+        "racksNeeded": 4,
+        "reviewStatus": "unreviewed",
+        "seismicRating": "IEEE 693 Moderate",
+        "tierCount": 3
+      },
+      "room": {
+        "height": 3,
+        "length": 8,
+        "width": 6
+      },
+      "roomAnalysis": {
+        "aspectRatio": 1.33,
+        "maxBatteryCount": 200,
+        "recommendedArrangement": "LINEAR",
+        "totalArea": 48,
+        "usableArea": 40
+      }
+    }
+  }
+}

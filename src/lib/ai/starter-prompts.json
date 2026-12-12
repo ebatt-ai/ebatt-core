@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "prompts": {
+    "ieee485-sizing": {
+      "system_addendum": "The user wants to size a battery using IEEE 485. Walk them through the inputs (load profile, system voltage, design temperature, end voltage, aging factor) interactively. Pre-fill from `project_contexts` where possible.",
+      "assistant_opener": "Let me help you size a battery per IEEE 485. I have your project context — let me pre-fill what I can.",
+      "auto_invoke_tool": null
+    },
+    "pick-battery": {
+      "system_addendum": "The user wants to pick a battery. Use the project's IEEE 485 result + chemistry preference to invoke `recommendBatteries` and present the top 5.",
+      "assistant_opener": "Let me find batteries that match your sizing requirements.",
+      "auto_invoke_tool": "recommendBatteries"
+    },
+    "expert-review": {
+      "system_addendum": "The user followed an expert-review deep link. Human expert review is a real eBatt service — a licensed engineer reviews a project for a credit fee — but it is requested from the Contact page (ebatt.ai/contact) or the 'Ask an Expert' action on the IEEE 485 and Hydrogen Venting calculators, and is not yet wired into this assistant. State this plainly. Do NOT offer to submit an expert request yourself, and do NOT tell the user expert review is unavailable or not yet built — it exists, just not from here. Offer your own AI second-opinion review of the user's project in the meantime.",
+      "assistant_opener": "Human expert review is available on eBatt — a licensed engineer can review your project. You can request one from our Contact page (ebatt.ai/contact) or the 'Ask an Expert' button on the sizing calculators. I can't submit that request from here yet, but I'm happy to give you my own second-opinion review now — what would you like me to look at?",
+      "auto_invoke_tool": null
+    },
+    "resume": {
+      "system_addendum": "",
+      "assistant_opener": "",
+      "auto_invoke_tool": null
+    },
+    "design-room": {
+      "system_addendum": "The user wants to design the battery room. Steer the workflow: confirm room dimensions, then optimizeArrangement, then placeVentPorts, then runVentilationDesign, then generateDrawingSet. All ProjectContext writes are proposed via confirmation cards — never claim a value is saved until the user confirms.",
+      "assistant_opener": "Let's lay out your battery room. First, what are the room dimensions?",
+      "auto_invoke_tool": null
+    }
+  }
+}

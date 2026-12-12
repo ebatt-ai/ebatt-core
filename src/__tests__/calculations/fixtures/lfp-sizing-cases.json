@@ -1,0 +1,773 @@
+{
+  "methodVersion": "LFP-2",
+  "defaultFactors": {
+    "designMargin": {
+      "value": 0.1,
+      "source": "default"
+    },
+    "usableFraction": {
+      "value": 0.95,
+      "source": "default"
+    },
+    "coldCapacityFraction": {
+      "value": null,
+      "source": "default"
+    },
+    "endOfLifeFraction": {
+      "value": 0.8,
+      "source": "default"
+    },
+    "continuousC": {
+      "value": 1,
+      "source": "default"
+    },
+    "shortTimeTiers": {
+      "value": [],
+      "source": "default"
+    },
+    "recoverySeconds": {
+      "value": null,
+      "source": "default"
+    },
+    "lowChargeContinuousC": {
+      "value": null,
+      "source": "default"
+    },
+    "rackAh": {
+      "value": 100,
+      "source": "default"
+    }
+  },
+  "cases": [
+    {
+      "id": "row-1-48v-15cell",
+      "description": "PRD row 1: 2 kW for 8 h plus 120 W for 1 min, 15 cells at 48 V",
+      "cells": 15,
+      "systemVoltage": 48,
+      "temperatureC": 25,
+      "factors": {},
+      "loads": [
+        {
+          "startTime": 0,
+          "endTime": 480,
+          "amperes": 41.6666666666667
+        },
+        {
+          "startTime": 480,
+          "endTime": 481,
+          "amperes": 2.5
+        }
+      ],
+      "expected": {
+        "ampereHourRatedAh": 482.516447,
+        "currentRatedAh": 45.833333,
+        "ratedAh": 482.516447,
+        "ratedAhOneDecimal": 482.5,
+        "headlineAh": 483,
+        "governedBy": "ampere-hours",
+        "racksRequired": 5,
+        "racksInstalled": 6,
+        "cRateOnRequiredRacks": 0.083333,
+        "lowChargeWarning": false,
+        "lowChargeCandidateAh": null,
+        "lowChargeGoverningStep": null,
+        "coldFraction": 1,
+        "provisional": "continuous current rating not entered; 1 C assumed",
+        "governingCurrent": {
+          "amperes": 41.666667,
+          "runSeconds": 28800,
+          "ratingC": 1
+        },
+        "finalStateOfCharge": 0.136364
+      }
+    },
+    {
+      "id": "row-2-sequential-115.2v-36cell",
+      "description": "PRD row 2 sequential: 20 A for 480 min plus 120 A for 1 min, 36 cells at 115.2 V",
+      "cells": 36,
+      "systemVoltage": 115.2,
+      "temperatureC": 25,
+      "factors": {},
+      "loads": [
+        {
+          "startTime": 0,
+          "endTime": 480,
+          "amperes": 20
+        },
+        {
+          "startTime": 480,
+          "endTime": 481,
+          "amperes": 120
+        }
+      ],
+      "expected": {
+        "ampereHourRatedAh": 234.473684,
+        "currentRatedAh": 132,
+        "ratedAh": 234.473684,
+        "ratedAhOneDecimal": 234.5,
+        "headlineAh": 235,
+        "governedBy": "ampere-hours",
+        "racksRequired": 3,
+        "racksInstalled": 4,
+        "cRateOnRequiredRacks": 0.4,
+        "lowChargeWarning": true,
+        "lowChargeCandidateAh": null,
+        "lowChargeGoverningStep": null,
+        "coldFraction": 1,
+        "provisional": "continuous current rating not entered; 1 C assumed",
+        "governingCurrent": {
+          "amperes": 120,
+          "runSeconds": 60,
+          "ratingC": 1
+        },
+        "finalStateOfCharge": 0.136364
+      }
+    },
+    {
+      "id": "row-3-48v-15cell",
+      "description": "PRD row 3: 30 A for 240 min, 15 cells at 48 V",
+      "cells": 15,
+      "systemVoltage": 48,
+      "temperatureC": 25,
+      "factors": {},
+      "loads": [
+        {
+          "startTime": 0,
+          "endTime": 240,
+          "amperes": 30
+        }
+      ],
+      "expected": {
+        "ampereHourRatedAh": 173.684211,
+        "currentRatedAh": 33,
+        "ratedAh": 173.684211,
+        "ratedAhOneDecimal": 173.7,
+        "headlineAh": 174,
+        "governedBy": "ampere-hours",
+        "racksRequired": 2,
+        "racksInstalled": 3,
+        "cRateOnRequiredRacks": 0.15,
+        "lowChargeWarning": false,
+        "lowChargeCandidateAh": null,
+        "lowChargeGoverningStep": null,
+        "coldFraction": 1,
+        "provisional": "continuous current rating not entered; 1 C assumed",
+        "governingCurrent": {
+          "amperes": 30,
+          "runSeconds": 14400,
+          "ratingC": 1
+        },
+        "finalStateOfCharge": 0.136364
+      }
+    },
+    {
+      "id": "row-4-48v-15cell",
+      "description": "PRD row 4: 100 A for 30 min, 15 cells at 48 V",
+      "cells": 15,
+      "systemVoltage": 48,
+      "temperatureC": 25,
+      "factors": {},
+      "loads": [
+        {
+          "startTime": 0,
+          "endTime": 30,
+          "amperes": 100
+        }
+      ],
+      "expected": {
+        "ampereHourRatedAh": 72.368421,
+        "currentRatedAh": 110,
+        "ratedAh": 110,
+        "ratedAhOneDecimal": 110,
+        "headlineAh": 110,
+        "governedBy": "current",
+        "racksRequired": 2,
+        "racksInstalled": 3,
+        "cRateOnRequiredRacks": 0.5,
+        "lowChargeWarning": false,
+        "lowChargeCandidateAh": null,
+        "lowChargeGoverningStep": null,
+        "coldFraction": 1,
+        "provisional": "continuous current rating not entered; 1 C assumed",
+        "governingCurrent": {
+          "amperes": 100,
+          "runSeconds": 1800,
+          "ratingC": 1
+        },
+        "finalStateOfCharge": 0.431818
+      }
+    },
+    {
+      "id": "row-5-48v-15cell",
+      "description": "PRD row 5: 200 A for 15 min, 15 cells at 48 V",
+      "cells": 15,
+      "systemVoltage": 48,
+      "temperatureC": 25,
+      "factors": {},
+      "loads": [
+        {
+          "startTime": 0,
+          "endTime": 15,
+          "amperes": 200
+        }
+      ],
+      "expected": {
+        "ampereHourRatedAh": 72.368421,
+        "currentRatedAh": 220,
+        "ratedAh": 220,
+        "ratedAhOneDecimal": 220,
+        "headlineAh": 220,
+        "governedBy": "current",
+        "racksRequired": 3,
+        "racksInstalled": 4,
+        "cRateOnRequiredRacks": 0.666667,
+        "lowChargeWarning": false,
+        "lowChargeCandidateAh": null,
+        "lowChargeGoverningStep": null,
+        "coldFraction": 1,
+        "provisional": "continuous current rating not entered; 1 C assumed",
+        "governingCurrent": {
+          "amperes": 200,
+          "runSeconds": 900,
+          "ratingC": 1
+        },
+        "finalStateOfCharge": 0.715909
+      }
+    },
+    {
+      "id": "row-6-115.2v-36cell",
+      "description": "PRD row 6: 10 A for 60 min plus 300 A for 1 min, 36 cells at 115.2 V",
+      "cells": 36,
+      "systemVoltage": 115.2,
+      "temperatureC": 25,
+      "factors": {},
+      "loads": [
+        {
+          "startTime": 0,
+          "endTime": 60,
+          "amperes": 10
+        },
+        {
+          "startTime": 60,
+          "endTime": 61,
+          "amperes": 300
+        }
+      ],
+      "expected": {
+        "ampereHourRatedAh": 21.710526,
+        "currentRatedAh": 330,
+        "ratedAh": 330,
+        "ratedAhOneDecimal": 330,
+        "headlineAh": 330,
+        "governedBy": "current",
+        "racksRequired": 4,
+        "racksInstalled": 5,
+        "cRateOnRequiredRacks": 0.75,
+        "lowChargeWarning": false,
+        "lowChargeCandidateAh": null,
+        "lowChargeGoverningStep": null,
+        "coldFraction": 1,
+        "provisional": "continuous current rating not entered; 1 C assumed",
+        "governingCurrent": {
+          "amperes": 300,
+          "runSeconds": 60,
+          "ratingC": 1
+        },
+        "finalStateOfCharge": 0.943182
+      }
+    },
+    {
+      "id": "row-2-low-charge-0.3c",
+      "description": "PRD row 2 with the 0.3 C low-charge rating entered",
+      "cells": 36,
+      "systemVoltage": 115.2,
+      "temperatureC": 25,
+      "factors": {
+        "lowChargeContinuousC": {
+          "value": 0.3,
+          "source": "entered"
+        }
+      },
+      "loads": [
+        {
+          "startTime": 0,
+          "endTime": 480,
+          "amperes": 20
+        },
+        {
+          "startTime": 480,
+          "endTime": 481,
+          "amperes": 120
+        }
+      ],
+      "expected": {
+        "ampereHourRatedAh": 234.473684,
+        "currentRatedAh": 132,
+        "ratedAh": 289.285714,
+        "ratedAhOneDecimal": 289.3,
+        "headlineAh": 290,
+        "governedBy": "low-charge",
+        "racksRequired": 3,
+        "racksInstalled": 4,
+        "cRateOnRequiredRacks": 0.4,
+        "lowChargeWarning": true,
+        "lowChargeCandidateAh": 289.285714,
+        "lowChargeGoverningStep": 1,
+        "coldFraction": 1,
+        "provisional": "continuous current rating not entered; 1 C assumed",
+        "governingCurrent": {
+          "amperes": 120,
+          "runSeconds": 60,
+          "ratingC": 1
+        },
+        "finalStateOfCharge": 0.3
+      }
+    },
+    {
+      "id": "row-2-5c-no-cold-figure",
+      "description": "PRD row 2 at 5 C with no cold figure: both provisional stamps, sized at 100 %",
+      "cells": 36,
+      "systemVoltage": 115.2,
+      "temperatureC": 5,
+      "factors": {},
+      "loads": [
+        {
+          "startTime": 0,
+          "endTime": 480,
+          "amperes": 20
+        },
+        {
+          "startTime": 480,
+          "endTime": 481,
+          "amperes": 120
+        }
+      ],
+      "expected": {
+        "ampereHourRatedAh": 234.473684,
+        "currentRatedAh": 132,
+        "ratedAh": 234.473684,
+        "ratedAhOneDecimal": 234.5,
+        "headlineAh": 235,
+        "governedBy": "ampere-hours",
+        "racksRequired": 3,
+        "racksInstalled": 4,
+        "cRateOnRequiredRacks": 0.4,
+        "lowChargeWarning": true,
+        "lowChargeCandidateAh": null,
+        "lowChargeGoverningStep": null,
+        "coldFraction": 1,
+        "provisional": "no cold derate applied; current rating not derated for temperature; continuous current rating not entered; 1 C assumed",
+        "governingCurrent": {
+          "amperes": 120,
+          "runSeconds": 60,
+          "ratingC": 1
+        },
+        "finalStateOfCharge": 0.136364
+      }
+    },
+    {
+      "id": "row-2-5c-cold-70pct",
+      "description": "PRD row 2 at 5 C with a 70 % cold fraction entered",
+      "cells": 36,
+      "systemVoltage": 115.2,
+      "temperatureC": 5,
+      "factors": {
+        "coldCapacityFraction": {
+          "value": 0.7,
+          "source": "entered"
+        }
+      },
+      "loads": [
+        {
+          "startTime": 0,
+          "endTime": 480,
+          "amperes": 20
+        },
+        {
+          "startTime": 480,
+          "endTime": 481,
+          "amperes": 120
+        }
+      ],
+      "expected": {
+        "ampereHourRatedAh": 334.962406,
+        "currentRatedAh": 132,
+        "ratedAh": 334.962406,
+        "ratedAhOneDecimal": 335,
+        "headlineAh": 335,
+        "governedBy": "ampere-hours",
+        "racksRequired": 4,
+        "racksInstalled": 5,
+        "cRateOnRequiredRacks": 0.3,
+        "lowChargeWarning": true,
+        "lowChargeCandidateAh": null,
+        "lowChargeGoverningStep": null,
+        "coldFraction": 0.7,
+        "provisional": "current rating not derated for temperature; continuous current rating not entered; 1 C assumed",
+        "governingCurrent": {
+          "amperes": 120,
+          "runSeconds": 60,
+          "ratingC": 1
+        },
+        "finalStateOfCharge": 0.136364
+      }
+    },
+    {
+      "id": "row-2-5c-cold-100pct-entered",
+      "description": "PRD row 2 at 5 C with 100 % cold entered: only the current-derate stamp",
+      "cells": 36,
+      "systemVoltage": 115.2,
+      "temperatureC": 5,
+      "factors": {
+        "coldCapacityFraction": {
+          "value": 1,
+          "source": "entered"
+        }
+      },
+      "loads": [
+        {
+          "startTime": 0,
+          "endTime": 480,
+          "amperes": 20
+        },
+        {
+          "startTime": 480,
+          "endTime": 481,
+          "amperes": 120
+        }
+      ],
+      "expected": {
+        "ampereHourRatedAh": 234.473684,
+        "currentRatedAh": 132,
+        "ratedAh": 234.473684,
+        "ratedAhOneDecimal": 234.5,
+        "headlineAh": 235,
+        "governedBy": "ampere-hours",
+        "racksRequired": 3,
+        "racksInstalled": 4,
+        "cRateOnRequiredRacks": 0.4,
+        "lowChargeWarning": true,
+        "lowChargeCandidateAh": null,
+        "lowChargeGoverningStep": null,
+        "coldFraction": 1,
+        "provisional": "current rating not derated for temperature; continuous current rating not entered; 1 C assumed",
+        "governingCurrent": {
+          "amperes": 120,
+          "runSeconds": 60,
+          "ratingC": 1
+        },
+        "finalStateOfCharge": 0.136364
+      }
+    },
+    {
+      "id": "row-1-16cell-51.2v",
+      "description": "PRD row 1 at 16 cells and 51.2 V: 2 kW for 8 h plus 120 W for 1 min",
+      "cells": 16,
+      "systemVoltage": 51.2,
+      "temperatureC": 25,
+      "factors": {},
+      "loads": [
+        {
+          "startTime": 0,
+          "endTime": 480,
+          "amperes": 39.0625
+        },
+        {
+          "startTime": 480,
+          "endTime": 481,
+          "amperes": 2.34375
+        }
+      ],
+      "expected": {
+        "ampereHourRatedAh": 452.359169,
+        "currentRatedAh": 42.96875,
+        "ratedAh": 452.359169,
+        "ratedAhOneDecimal": 452.4,
+        "headlineAh": 453,
+        "governedBy": "ampere-hours",
+        "racksRequired": 5,
+        "racksInstalled": 6,
+        "cRateOnRequiredRacks": 0.078125,
+        "lowChargeWarning": false,
+        "lowChargeCandidateAh": null,
+        "lowChargeGoverningStep": null,
+        "coldFraction": 1,
+        "provisional": "continuous current rating not entered; 1 C assumed",
+        "governingCurrent": {
+          "amperes": 39.0625,
+          "runSeconds": 28800,
+          "ratingC": 1
+        },
+        "finalStateOfCharge": 0.136364
+      }
+    },
+    {
+      "id": "split-step-single-40s",
+      "description": "A 40 s 200 A step as one step: one run, 220 Ah",
+      "cells": 15,
+      "systemVoltage": 48,
+      "temperatureC": 25,
+      "factors": {},
+      "loads": [
+        {
+          "startTime": 0,
+          "endTime": 0.6666666666666666,
+          "amperes": 200
+        }
+      ],
+      "expected": {
+        "ampereHourRatedAh": 3.216374,
+        "currentRatedAh": 220,
+        "ratedAh": 220,
+        "ratedAhOneDecimal": 220,
+        "headlineAh": 220,
+        "governedBy": "current",
+        "racksRequired": 3,
+        "racksInstalled": 4,
+        "cRateOnRequiredRacks": 0.666667,
+        "lowChargeWarning": false,
+        "lowChargeCandidateAh": null,
+        "lowChargeGoverningStep": null,
+        "coldFraction": 1,
+        "provisional": "continuous current rating not entered; 1 C assumed",
+        "governingCurrent": {
+          "amperes": 200,
+          "runSeconds": 40,
+          "ratingC": 1
+        },
+        "finalStateOfCharge": 0.987374
+      }
+    },
+    {
+      "id": "split-step-two-20s",
+      "description": "The same 40 s at 200 A as two adjacent 20 s steps: still one run",
+      "cells": 15,
+      "systemVoltage": 48,
+      "temperatureC": 25,
+      "factors": {},
+      "loads": [
+        {
+          "startTime": 0,
+          "endTime": 0.3333333333333333,
+          "amperes": 200
+        },
+        {
+          "startTime": 0.3333333333333333,
+          "endTime": 0.6666666666666666,
+          "amperes": 200
+        }
+      ],
+      "expected": {
+        "ampereHourRatedAh": 3.216374,
+        "currentRatedAh": 220,
+        "ratedAh": 220,
+        "ratedAhOneDecimal": 220,
+        "headlineAh": 220,
+        "governedBy": "current",
+        "racksRequired": 3,
+        "racksInstalled": 4,
+        "cRateOnRequiredRacks": 0.666667,
+        "lowChargeWarning": false,
+        "lowChargeCandidateAh": null,
+        "lowChargeGoverningStep": null,
+        "coldFraction": 1,
+        "provisional": "continuous current rating not entered; 1 C assumed",
+        "governingCurrent": {
+          "amperes": 200,
+          "runSeconds": 40,
+          "ratingC": 1
+        },
+        "finalStateOfCharge": 0.987374
+      }
+    },
+    {
+      "id": "pulse-train-20x25s-2s-gap",
+      "description": "Twenty 25 s 200 A pulses with 2 s gaps, 2 C / 15 s tier: the tier is not credited",
+      "cells": 15,
+      "systemVoltage": 48,
+      "temperatureC": 25,
+      "factors": {
+        "shortTimeTiers": {
+          "value": [
+            {
+              "cRating": 2,
+              "durationSeconds": 15
+            }
+          ],
+          "source": "entered"
+        }
+      },
+      "loads": [
+        {
+          "startTime": 0,
+          "endTime": 0.4166666666666667,
+          "amperes": 200
+        },
+        {
+          "startTime": 0.45,
+          "endTime": 0.8666666666666667,
+          "amperes": 200
+        },
+        {
+          "startTime": 0.9,
+          "endTime": 1.3166666666666667,
+          "amperes": 200
+        },
+        {
+          "startTime": 1.35,
+          "endTime": 1.7666666666666668,
+          "amperes": 200
+        },
+        {
+          "startTime": 1.8,
+          "endTime": 2.216666666666667,
+          "amperes": 200
+        },
+        {
+          "startTime": 2.25,
+          "endTime": 2.6666666666666665,
+          "amperes": 200
+        },
+        {
+          "startTime": 2.7,
+          "endTime": 3.1166666666666667,
+          "amperes": 200
+        },
+        {
+          "startTime": 3.15,
+          "endTime": 3.5666666666666664,
+          "amperes": 200
+        },
+        {
+          "startTime": 3.6,
+          "endTime": 4.016666666666667,
+          "amperes": 200
+        },
+        {
+          "startTime": 4.05,
+          "endTime": 4.466666666666667,
+          "amperes": 200
+        },
+        {
+          "startTime": 4.5,
+          "endTime": 4.916666666666667,
+          "amperes": 200
+        },
+        {
+          "startTime": 4.95,
+          "endTime": 5.366666666666667,
+          "amperes": 200
+        },
+        {
+          "startTime": 5.4,
+          "endTime": 5.816666666666667,
+          "amperes": 200
+        },
+        {
+          "startTime": 5.8500000000000005,
+          "endTime": 6.2666666666666675,
+          "amperes": 200
+        },
+        {
+          "startTime": 6.3,
+          "endTime": 6.716666666666667,
+          "amperes": 200
+        },
+        {
+          "startTime": 6.75,
+          "endTime": 7.166666666666667,
+          "amperes": 200
+        },
+        {
+          "startTime": 7.2,
+          "endTime": 7.616666666666667,
+          "amperes": 200
+        },
+        {
+          "startTime": 7.65,
+          "endTime": 8.066666666666666,
+          "amperes": 200
+        },
+        {
+          "startTime": 8.1,
+          "endTime": 8.516666666666666,
+          "amperes": 200
+        },
+        {
+          "startTime": 8.55,
+          "endTime": 8.966666666666667,
+          "amperes": 200
+        }
+      ],
+      "expected": {
+        "ampereHourRatedAh": 40.204678,
+        "currentRatedAh": 220,
+        "ratedAh": 220,
+        "ratedAhOneDecimal": 220,
+        "headlineAh": 220,
+        "governedBy": "current",
+        "racksRequired": 3,
+        "racksInstalled": 4,
+        "cRateOnRequiredRacks": 0.666667,
+        "lowChargeWarning": false,
+        "lowChargeCandidateAh": null,
+        "lowChargeGoverningStep": null,
+        "coldFraction": 1,
+        "provisional": "continuous current rating not entered; 1 C assumed",
+        "governingCurrent": {
+          "amperes": 200,
+          "runSeconds": 538,
+          "ratingC": 1
+        },
+        "finalStateOfCharge": 0.842172
+      }
+    },
+    {
+      "id": "pulse-single-10s-2c-tier",
+      "description": "A single 10 s 200 A pulse with a 2 C / 15 s tier: the tier is credited",
+      "cells": 15,
+      "systemVoltage": 48,
+      "temperatureC": 25,
+      "factors": {
+        "shortTimeTiers": {
+          "value": [
+            {
+              "cRating": 2,
+              "durationSeconds": 15
+            }
+          ],
+          "source": "entered"
+        }
+      },
+      "loads": [
+        {
+          "startTime": 0,
+          "endTime": 0.16666666666666666,
+          "amperes": 200
+        }
+      ],
+      "expected": {
+        "ampereHourRatedAh": 0.804094,
+        "currentRatedAh": 110,
+        "ratedAh": 110,
+        "ratedAhOneDecimal": 110,
+        "headlineAh": 110,
+        "governedBy": "current",
+        "racksRequired": 2,
+        "racksInstalled": 3,
+        "cRateOnRequiredRacks": 1,
+        "lowChargeWarning": false,
+        "lowChargeCandidateAh": null,
+        "lowChargeGoverningStep": null,
+        "coldFraction": 1,
+        "provisional": "continuous current rating not entered; 1 C assumed",
+        "governingCurrent": {
+          "amperes": 200,
+          "runSeconds": 10,
+          "ratingC": 2
+        },
+        "finalStateOfCharge": 0.993687
+      }
+    }
+  ]
+}

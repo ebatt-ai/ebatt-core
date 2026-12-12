@@ -1,0 +1,29 @@
+{
+  "name": "ebatt",
+  "main": "src/worker-entry.ts",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "NEXT_PUBLIC_SITE_URL": "http://localhost:8788",
+    "LEAD_CRM_TARGET": "frappe-crm",
+    "GITHUB_FEEDBACK_OWNER": "REPLACE_WITH_GITHUB_OWNER",
+    "GITHUB_FEEDBACK_REPO": "REPLACE_WITH_FEEDBACK_REPO",
+    "EBATT_052_SHADOW_WRITE_DISABLED": "true"
+  },
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "browser": { "binding": "BROWSER" },
+  "r2_buckets": [
+    { "binding": "PDF_STORAGE", "bucket_name": "replace-with-pdf-bucket" },
+    { "binding": "LOGO_STORAGE", "bucket_name": "replace-with-logo-bucket" },
+    { "binding": "FEEDBACK_SCREENSHOTS", "bucket_name": "replace-with-screenshot-bucket" },
+    { "binding": "DATASHEET_STORAGE", "bucket_name": "replace-with-datasheet-bucket" },
+    { "binding": "WORKFLOW_OUTPUTS", "bucket_name": "replace-with-workflow-output-bucket" },
+    { "binding": "PROJECT_DOCS", "bucket_name": "replace-with-project-docs-bucket" }
+  ],
+  "kv_namespaces": [{ "binding": "AI_CACHE", "id": "REPLACE_WITH_KV_NAMESPACE_ID" }],
+  "services": [{ "binding": "WORKFLOW_DO", "service": "ebatt-workflow-do" }],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ebatt", "database_id": "REPLACE_WITH_D1_DATABASE_ID" }
+  ],
+  "triggers": { "crons": ["30 4 * * *", "0 4 * * *", "0 3 * * *", "0 5 * * *"] }
+}

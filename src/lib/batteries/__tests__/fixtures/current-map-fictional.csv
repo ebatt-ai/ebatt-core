@@ -1,0 +1,5 @@
+battery_id,temperature_c,state_of_charge_pct,continuous_a,short_time_a,short_time_seconds
+965230,0,20,60,150,10
+965230,0,80,100,,
+965230,25,20,80,200,10
+965230,25,80,120,,

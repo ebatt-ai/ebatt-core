@@ -1,0 +1,61 @@
+/**
+ * R3F extend() — registers Three.js classes for JSX usage.
+ * Production mode: only extend the classes we actually use (tree-shaking).
+ * See https://r3f.docs.pmnd.rs/api/canvas#tree-shaking
+ */
+import { extend } from "@react-three/fiber";
+import {
+  AmbientLight,
+  BoxGeometry,
+  BufferGeometry,
+  Color,
+  ConeGeometry,
+  CylinderGeometry,
+  DirectionalLight,
+  Group,
+  InstancedMesh,
+  LOD,
+  Mesh,
+  MeshBasicMaterial,
+  MeshStandardMaterial,
+  Object3D,
+  OrthographicCamera,
+  PlaneGeometry,
+  PointLight,
+  PointLightHelper,
+  RingGeometry,
+  ShaderMaterial,
+  SpotLight,
+  SpotLightHelper,
+  Sprite,
+  SpriteMaterial,
+  Vector2,
+} from "three";
+
+extend({
+  AmbientLight,
+  DirectionalLight,
+  SpotLight,
+  PointLight,
+  Mesh,
+  BoxGeometry,
+  MeshStandardMaterial,
+  BufferGeometry,
+  Color,
+  InstancedMesh,
+  Object3D,
+  ShaderMaterial,
+  Vector2,
+  PlaneGeometry,
+  OrthographicCamera,
+  Group,
+  MeshBasicMaterial,
+  SpriteMaterial,
+  Sprite,
+  RingGeometry,
+  SpotLightHelper,
+  PointLightHelper,
+  ConeGeometry,
+  CylinderGeometry,
+  LOD,
+});

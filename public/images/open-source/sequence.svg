@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="sqw" viewBox="0 0 880 1022" width="880" height="1022" role="img" aria-labelledby="sqw-t sqw-d">
+<title id="sqw-t">One run of the orchestrator in order of time, with a crash and a resume</title>
+<desc id="sqw-d">A sequence diagram with six lanes: Person, Orchestrator, PostgreSQL, Agent, GitHub and Cloudflare. 1: the person starts a specification. 2: the orchestrator records in PostgreSQL that the run has started. 3: it dispatches the planner agent. 4: the agent hands back a plan. 5: the orchestrator records that the planner has finished. 6: it dispatches the builder. 7: the agent pushes a branch to GitHub. 8: the agent hands back the code. 9: the orchestrator records that the builder has finished. Then the orchestrator crashes or is restarted. 10: on restart it reads the record from PostgreSQL and finds that the builder was the last finished step. 11: it dispatches the reviewer; the builder does not run again. The reviewer, security and tester stages run and are recorded in the same way. 12: the orchestrator records that the run is waiting at the deploy gate. 13: the person approves the deploy. 14: the orchestrator confirms the required checks are green on GitHub and merges to the main branch. 15: it dispatches the deployer. 16: the agent deploys the merged commit to Cloudflare. 17: the agent reports that it has deployed. 18: the orchestrator asks Cloudflare which version is live. 19: Cloudflare answers, and the orchestrator compares the answer with the merged commit. 20: it records the deployment as verified. The documentation agent runs last.</desc>
+<style>
+.sqw{--d-fg:#f0f4ff;--d-muted:#9babc8;--d-rule:#1a3a5c;--d-accent:#81d4fa;--d-bg:#060d1f}
+
+.sqw text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:var(--d-fg)}
+.sqw .m{fill:var(--d-muted)}
+.sqw .a{fill:var(--d-accent)}
+.sqw .halo{paint-order:stroke;stroke:var(--d-bg);stroke-width:5px;stroke-linejoin:round}
+.sqw .box{fill:var(--d-bg);stroke:var(--d-muted);stroke-width:1.25}
+.sqw .gate{fill:var(--d-bg);stroke:var(--d-accent);stroke-width:2}
+.sqw .ln{fill:none;stroke:var(--d-muted);stroke-width:1.5}
+.sqw .back{fill:none;stroke:var(--d-accent);stroke-width:1.5;stroke-dasharray:6 4}
+.sqw .reply{fill:none;stroke:var(--d-muted);stroke-width:1.5;stroke-dasharray:5 4}
+.sqw .life{stroke:var(--d-rule);stroke-width:1.5}
+.sqw .crash{fill:var(--d-bg);stroke:var(--d-accent);stroke-width:1.5;stroke-dasharray:6 4}
+.sqw .hm{fill:var(--d-muted)}
+.sqw .ha{fill:var(--d-accent)}
+</style>
+<rect width="880" height="1022" rx="8" fill="#060d1f"/>
+<defs>
+<marker id="sqw-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="hm" d="M0 0L10 5L0 10z"/></marker>
+<marker id="sqw-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="ha" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<line class="life" x1="56" y1="34" x2="56" y2="974"/>
+<rect class="box" x="21.96" y="8" width="68.08" height="26" rx="4"/>
+<text x="56" y="25.9" font-size="14" text-anchor="middle" font-weight="600">Person</text>
+<line class="life" x1="210" y1="34" x2="210" y2="974"/>
+<rect class="box" x="149.92" y="8" width="120.16" height="26" rx="4"/>
+<text x="210" y="25.9" font-size="14" text-anchor="middle" font-weight="600">Orchestrator</text>
+<line class="life" x1="364" y1="34" x2="364" y2="974"/>
+<rect class="box" x="312.6" y="8" width="102.8" height="26" rx="4"/>
+<text x="364" y="25.9" font-size="14" text-anchor="middle" font-weight="600">PostgreSQL</text>
+<line class="life" x1="518" y1="34" x2="518" y2="974"/>
+<rect class="box" x="488.3" y="8" width="59.4" height="26" rx="4"/>
+<text x="518" y="25.9" font-size="14" text-anchor="middle" font-weight="600">Agent</text>
+<line class="life" x1="672" y1="34" x2="672" y2="974"/>
+<rect class="box" x="637.96" y="8" width="68.08" height="26" rx="4"/>
+<text x="672" y="25.9" font-size="14" text-anchor="middle" font-weight="600">GitHub</text>
+<line class="life" x1="818" y1="34" x2="818" y2="974"/>
+<rect class="box" x="766.6" y="8" width="102.8" height="26" rx="4"/>
+<text x="818" y="25.9" font-size="14" text-anchor="middle" font-weight="600">Cloudflare</text>
+<path class="ln" d="M56 94H208" marker-end="url(#sqw-am)"/>
+<rect x="60" y="72" width="200.16" height="16" style="fill:var(--d-bg)"/>
+<text x="64" y="86" font-size="14" text-anchor="start">1  Start a specification</text>
+<path class="ln" d="M210 132H362" marker-end="url(#sqw-am)"/>
+<rect x="214" y="110" width="184.48" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="124" font-size="14" text-anchor="start">2  Record: run started</text>
+<path class="ln" d="M210 170H516" marker-end="url(#sqw-am)"/>
+<rect x="214" y="148" width="192.32" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="162" font-size="14" text-anchor="start">3  Dispatch the planner</text>
+<path class="reply" d="M518 208H212" marker-end="url(#sqw-am)"/>
+<rect x="214" y="186" width="200.16" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="200" font-size="14" text-anchor="start">4  Handoff: plan written</text>
+<path class="ln" d="M210 246H362" marker-end="url(#sqw-am)"/>
+<rect x="214" y="224" width="223.68" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="238" font-size="14" text-anchor="start">5  Record: planner finished</text>
+<path class="ln" d="M210 284H516" marker-end="url(#sqw-am)"/>
+<rect x="214" y="262" width="192.32" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="276" font-size="14" text-anchor="start">6  Dispatch the builder</text>
+<path class="ln" d="M518 322H670" marker-end="url(#sqw-am)"/>
+<rect x="522" y="300" width="153.12" height="16" style="fill:var(--d-bg)"/>
+<text x="526" y="314" font-size="14" text-anchor="start">7  Push the branch</text>
+<path class="reply" d="M518 360H212" marker-end="url(#sqw-am)"/>
+<rect x="214" y="338" width="200.16" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="352" font-size="14" text-anchor="start">8  Handoff: code written</text>
+<path class="ln" d="M210 398H362" marker-end="url(#sqw-am)"/>
+<rect x="214" y="376" width="223.68" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="390" font-size="14" text-anchor="start">9  Record: builder finished</text>
+<rect class="crash" x="4" y="418" width="872" height="34" rx="6"/>
+<text x="440" y="439" font-size="14" text-anchor="middle" class="a" font-weight="600">The orchestrator crashes or is restarted here</text>
+<path class="reply" d="M364 490H212" marker-end="url(#sqw-am)"/>
+<rect x="214" y="468" width="302.08" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="482" font-size="14" text-anchor="start">10  Read the record: builder finished</text>
+<path class="ln" d="M210 528H516" marker-end="url(#sqw-am)"/>
+<rect x="214" y="506" width="388.32" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="520" font-size="14" text-anchor="start">11  Dispatch the reviewer; builder is not re-run</text>
+<rect x="4" y="550" width="872" height="28" rx="4" style="fill:var(--d-bg)"/>
+<text x="440" y="567" font-size="14" text-anchor="middle" class="m">Reviewer, security and tester run and are recorded the same way</text>
+<path class="ln" d="M210 612H362" marker-end="url(#sqw-am)"/>
+<rect x="214" y="590" width="309.92" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="604" font-size="14" text-anchor="start">12  Record: waiting at the deploy gate</text>
+<path class="ln" d="M56 650H208" marker-end="url(#sqw-am)"/>
+<rect x="60" y="628" width="184.48" height="16" style="fill:var(--d-bg)"/>
+<text x="64" y="642" font-size="14" text-anchor="start">13  Approve the deploy</text>
+<path class="ln" d="M210 688H670" marker-end="url(#sqw-am)"/>
+<rect x="214" y="666" width="294.24" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="680" font-size="14" text-anchor="start">14  Checks green? Then merge to main</text>
+<path class="ln" d="M210 726H516" marker-end="url(#sqw-am)"/>
+<rect x="214" y="704" width="208" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="718" font-size="14" text-anchor="start">15  Dispatch the deployer</text>
+<path class="ln" d="M518 764H816" marker-end="url(#sqw-am)"/>
+<rect x="522" y="742" width="231.52" height="16" style="fill:var(--d-bg)"/>
+<text x="526" y="756" font-size="14" text-anchor="start">16  Deploy the merged commit</text>
+<path class="reply" d="M518 802H212" marker-end="url(#sqw-am)"/>
+<rect x="214" y="780" width="176.64" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="794" font-size="14" text-anchor="start">17  Handoff: deployed</text>
+<path class="ln" d="M210 840H816" marker-end="url(#sqw-am)"/>
+<rect x="214" y="818" width="215.84" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="832" font-size="14" text-anchor="start">18  Which version is live?</text>
+<path class="reply" d="M818 878H212" marker-end="url(#sqw-am)"/>
+<rect x="214" y="856" width="168.8" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="870" font-size="14" text-anchor="start">19  The live version</text>
+<path class="ln" d="M210 910h24v12H212" marker-end="url(#sqw-am)"/>
+<rect x="214" y="888" width="270.72" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="902" font-size="14" text-anchor="start" class="m">Compare it with the merged commit</text>
+<path class="ln" d="M210 960H362" marker-end="url(#sqw-am)"/>
+<rect x="214" y="938" width="255.04" height="16" style="fill:var(--d-bg)"/>
+<text x="218" y="952" font-size="14" text-anchor="start">20  Record: deployment verified</text>
+<rect x="4" y="982" width="872" height="28" rx="4" style="fill:var(--d-bg)"/>
+<text x="440" y="999" font-size="14" text-anchor="middle" class="m">The documentation agent runs last</text>
+</svg>

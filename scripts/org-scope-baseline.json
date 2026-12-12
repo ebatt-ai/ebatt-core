@@ -1,0 +1,119 @@
+{
+  "comment": "EBATT-673. Files with SQL on an org-owned table and no org predicate. Shrink only: remove a file when it moves to src/lib/data/; the guard fails on a stale entry. Never add one. extensionFiles (EBATT-681 A6): per-file, per-table acknowledgement for quote_requests / hybrid_simulations / user_batteries only; shrink-only like files; a core table may never appear in it.",
+  "files": [
+    "src/app/api/v1/admin/review-queue/route.ts",
+    "src/app/api/v1/ai/threads/[id]/export-pdf/route.ts",
+    "src/app/api/v1/doc-register/[docId]/download/route.ts",
+    "src/app/api/v1/doc-register/[docId]/regenerate/route.ts",
+    "src/app/api/v1/doc-register/[docId]/route.ts",
+    "src/app/api/v1/doc-register/[docId]/upload-sealed/route.ts",
+    "src/app/api/v1/doc-register/[docId]/upload/route.ts",
+    "src/app/api/v1/doc-register/[docId]/versions/route.ts",
+    "src/app/api/v1/doc-register/route.ts",
+    "src/app/api/v1/expert-queue/[id]/reply/route.ts",
+    "src/app/api/v1/expert-queue/route.ts",
+    "src/app/api/v1/hybrid/cost-analysis/route.ts",
+    "src/app/api/v1/manufacturer/rfqs/[id]/schedules/[scheduleId]/download/route.ts",
+    "src/app/api/v1/manufacturer/rfqs/[id]/schedules/route.ts",
+    "src/app/api/v1/project-documents/[id]/extraction-status/route.ts",
+    "src/app/api/v1/projects/[id]/drawings/dxf/route.ts",
+    "src/app/api/v1/projects/[id]/drawings/prepare/route.ts",
+    "src/app/api/v1/projects/[id]/drawings/route.ts",
+    "src/app/api/v1/quotes/[id]/schedules/[scheduleId]/route.ts",
+    "src/app/api/v1/quotes/[id]/schedules/route.ts",
+    "src/app/api/v1/transmittals/route.ts",
+    "src/app/api/v1/transmittals/t/[token]/ack/route.ts",
+    "src/lib/ai/project-context.ts",
+    "src/lib/ai/tools/expert-advice-tools.ts",
+    "src/lib/ai/tools/user-battery-tools.ts",
+    "src/lib/comms/auto-advance.ts",
+    "src/lib/comms/thread-queries.ts",
+    "src/lib/comms/transmittal-authz.ts",
+    "src/lib/cron/auto-settle-stale-clarifications.ts",
+    "src/lib/design-package/package-queries.ts",
+    "src/lib/doc-register/doc-number.ts",
+    "src/lib/doc-register/event-ledger.ts",
+    "src/lib/doc-register/file-upload.ts",
+    "src/lib/doc-register/issue-promote.ts",
+    "src/lib/doc-register/queries.ts",
+    "src/lib/doc-register/save.ts",
+    "src/lib/expert/queries.ts",
+    "src/lib/packages/assembler.ts",
+    "src/lib/packages/project-package.ts",
+    "src/lib/packages/queries.ts",
+    "src/lib/project-context/ensure-default.ts",
+    "src/lib/project-context/granular-updates.ts",
+    "src/lib/project-context/requirements.ts",
+    "src/lib/project-context/stage-progress.ts",
+    "src/lib/project-documents/migration.ts",
+    "src/lib/project-documents/queries.ts",
+    "src/lib/quotes/queries.ts",
+    "src/lib/quotes/schedule-queries.ts",
+    "src/lib/quotes/vendor-documents.ts"
+  ],
+  "extensionFiles": {
+    "src/app/api/v1/hybrid/cost-analysis/route.ts": [
+      "hybrid_simulations"
+    ],
+    "src/app/api/v1/hybrid/simulations/[id]/route.ts": [
+      "hybrid_simulations"
+    ],
+    "src/app/api/v1/manufacturer/rfqs/[id]/schedules/route.ts": [
+      "quote_requests"
+    ],
+    "src/app/api/v1/quotes/[id]/schedules/[scheduleId]/route.ts": [
+      "quote_requests"
+    ],
+    "src/app/api/v1/quotes/[id]/schedules/route.ts": [
+      "quote_requests"
+    ],
+    "src/lib/admin/manufacturer-queries.ts": [
+      "quote_requests"
+    ],
+    "src/lib/ai/tools/cost-analysis-tools.ts": [
+      "hybrid_simulations"
+    ],
+    "src/lib/batteries/user-battery-bridge.ts": [
+      "user_batteries"
+    ],
+    "src/lib/hybrid-calculator/queries.ts": [
+      "hybrid_simulations"
+    ],
+    "src/lib/project-workflow/step-executors.ts": [
+      "user_batteries"
+    ],
+    "src/lib/quotes/acceptance-batch.ts": [
+      "quote_requests"
+    ],
+    "src/lib/quotes/acceptance-queries.ts": [
+      "quote_requests"
+    ],
+    "src/lib/quotes/buyer-identity.ts": [
+      "quote_requests"
+    ],
+    "src/lib/quotes/invitation-queries.ts": [
+      "quote_requests"
+    ],
+    "src/lib/quotes/manufacturer-queries.ts": [
+      "quote_requests"
+    ],
+    "src/lib/quotes/queries.ts": [
+      "quote_requests"
+    ],
+    "src/lib/quotes/quote-view.ts": [
+      "quote_requests"
+    ],
+    "src/lib/quotes/response-queries.ts": [
+      "quote_requests"
+    ],
+    "src/lib/quotes/vendor-documents.ts": [
+      "quote_requests"
+    ],
+    "src/lib/user-batteries/queries.ts": [
+      "user_batteries"
+    ]
+  },
+  "notTracked": {
+    "src/app/api/v1/rfis/route.ts": "rfis/route.ts gates through src/lib/comms/project-gate.ts, whose project_contexts read carries the kernel orgSql clause; the route itself names no org-owned table"
+  }
+}

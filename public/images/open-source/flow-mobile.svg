@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="fdm" viewBox="0 0 340 985" width="340" height="985" role="img" aria-labelledby="fdm-t fdm-d">
+<title id="fdm-t">How a change to eBatt goes from a written specification to the live site</title>
+<desc id="fdm-d">A flow chart. A specification, written by an agent or by hand, goes to the planner, then the builder, the reviewer, the security auditor and the tester. The reviewer, the security auditor and the tester can each send work back to the builder; the work cannot go further until the stage that rejected it has passed it. The security stage is added by the orchestrator and no agent can skip it. After the tester comes the deploy gate. A change that touches no protected file, weakens no test and has green checks is approved automatically. Anything else, and always a destructive database migration, waits up to five days for approval. Then the change is merged to the main branch, only when the required checks on GitHub are green; it is deployed; the orchestrator asks Cloudflare which version is live and compares it with the merged commit; and the documentation is updated.</desc>
+<style>
+.fdm{--d-fg:#f0f4ff;--d-muted:#9babc8;--d-rule:#1a3a5c;--d-accent:#81d4fa;--d-bg:#060d1f}
+
+.fdm text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:var(--d-fg)}
+.fdm .m{fill:var(--d-muted)}
+.fdm .a{fill:var(--d-accent)}
+.fdm .halo{paint-order:stroke;stroke:var(--d-bg);stroke-width:5px;stroke-linejoin:round}
+.fdm .box{fill:var(--d-bg);stroke:var(--d-muted);stroke-width:1.25}
+.fdm .gate{fill:var(--d-bg);stroke:var(--d-accent);stroke-width:2}
+.fdm .ln{fill:none;stroke:var(--d-muted);stroke-width:1.5}
+.fdm .back{fill:none;stroke:var(--d-accent);stroke-width:1.5;stroke-dasharray:6 4}
+.fdm .reply{fill:none;stroke:var(--d-muted);stroke-width:1.5;stroke-dasharray:5 4}
+.fdm .life{stroke:var(--d-rule);stroke-width:1.5}
+.fdm .crash{fill:var(--d-bg);stroke:var(--d-accent);stroke-width:1.5;stroke-dasharray:6 4}
+.fdm .hm{fill:var(--d-muted)}
+.fdm .ha{fill:var(--d-accent)}
+</style>
+<rect width="340" height="985" rx="8" fill="#060d1f"/>
+<defs>
+<marker id="fdm-am" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="hm" d="M0 0L10 5L0 10z"/></marker>
+<marker id="fdm-aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="ha" d="M0 0L10 5L0 10z"/></marker>
+</defs>
+<rect class="box" x="8" y="8" width="262" height="49" rx="6"/>
+<text x="139" y="28" font-size="13" text-anchor="middle" font-weight="600">Specification</text>
+<text x="139" y="45" font-size="12" text-anchor="middle" class="m">written by an agent or by hand</text>
+<path class="ln" d="M78 57V78" marker-end="url(#fdm-am)"/>
+<rect class="box" x="8" y="79" width="262" height="40" rx="6"/>
+<text x="139" y="103.55" font-size="13" text-anchor="middle" font-weight="600">Planner</text>
+<path class="ln" d="M78 119V140" marker-end="url(#fdm-am)"/>
+<rect class="box" x="8" y="141" width="262" height="49" rx="6"/>
+<text x="139" y="161" font-size="13" text-anchor="middle" font-weight="600">Builder</text>
+<text x="139" y="178" font-size="12" text-anchor="middle" class="m">each attempt in its own git worktree</text>
+<path class="ln" d="M78 190V211" marker-end="url(#fdm-am)"/>
+<rect class="box" x="8" y="212" width="262" height="40" rx="6"/>
+<text x="139" y="236.55" font-size="13" text-anchor="middle" font-weight="600">Reviewer</text>
+<path class="ln" d="M78 252V273" marker-end="url(#fdm-am)"/>
+<rect class="box" x="8" y="274" width="262" height="64" rx="6"/>
+<text x="139" y="294" font-size="13" text-anchor="middle" font-weight="600">Security</text>
+<text x="139" y="311" font-size="12" text-anchor="middle" class="m">added by the orchestrator;</text>
+<text x="139" y="326" font-size="12" text-anchor="middle" class="m">no agent can skip it</text>
+<path class="ln" d="M78 338V359" marker-end="url(#fdm-am)"/>
+<rect class="box" x="8" y="360" width="262" height="40" rx="6"/>
+<text x="139" y="384.55" font-size="13" text-anchor="middle" font-weight="600">Tester</text>
+<path class="ln" d="M78 400V421" marker-end="url(#fdm-am)"/>
+<path class="back" d="M270 380.0H304V165.5H271" marker-end="url(#fdm-aa)"/>
+<path class="back" d="M270 306.0H304"/>
+<path class="back" d="M270 232.0H304"/>
+<text x="92" y="420" font-size="12" text-anchor="start" class="a">Dashed line: rejected work goes</text>
+<text x="92" y="435" font-size="12" text-anchor="start" class="a">back to the builder, and the</text>
+<text x="92" y="450" font-size="12" text-anchor="start" class="a">stage that rejected it must</text>
+<text x="92" y="465" font-size="12" text-anchor="start" class="a">pass it before it goes on.</text>
+<path class="ln" d="M78 421V483" marker-end="url(#fdm-am)"/>
+<rect class="gate" x="8" y="484" width="324" height="40" rx="6"/>
+<text x="170" y="508.55" font-size="13" text-anchor="middle" font-weight="600">Deploy gate</text>
+<path class="ln" d="M78 524V545" marker-end="url(#fdm-am)"/>
+<path class="ln" d="M262 524V545" marker-end="url(#fdm-am)"/>
+<rect class="box" x="8" y="546" width="154" height="106" rx="6"/>
+<rect class="box" x="178" y="546" width="154" height="106" rx="6"/>
+<text x="18" y="568" font-size="12" text-anchor="start">No protected file</text>
+<text x="18" y="584" font-size="12" text-anchor="start">touched, no test</text>
+<text x="18" y="600" font-size="12" text-anchor="start">weakened, checks</text>
+<text x="18" y="616" font-size="12" text-anchor="start">green:</text>
+<text x="18" y="632" font-size="12" text-anchor="start" class="m">approved automatically</text>
+<text x="188" y="568" font-size="12" text-anchor="start">Anything else, and</text>
+<text x="188" y="584" font-size="12" text-anchor="start">always a destructive</text>
+<text x="188" y="600" font-size="12" text-anchor="start">database migration:</text>
+<text x="188" y="616" font-size="12" text-anchor="start" class="m">waits up to five</text>
+<text x="188" y="632" font-size="12" text-anchor="start" class="m">days for approval</text>
+<path class="ln" d="M262 652V666H78"/>
+<path class="ln" d="M78 652V687" marker-end="url(#fdm-am)"/>
+<rect class="box" x="8" y="688" width="324" height="64" rx="6"/>
+<text x="170" y="708" font-size="13" text-anchor="middle" font-weight="600">Merge to main</text>
+<text x="170" y="725" font-size="12" text-anchor="middle" class="m">only when the required checks</text>
+<text x="170" y="740" font-size="12" text-anchor="middle" class="m">on GitHub are green</text>
+<path class="ln" d="M78 752V773" marker-end="url(#fdm-am)"/>
+<rect class="box" x="8" y="774" width="324" height="40" rx="6"/>
+<text x="170" y="798.55" font-size="13" text-anchor="middle" font-weight="600">Deploy</text>
+<path class="ln" d="M78 814V835" marker-end="url(#fdm-am)"/>
+<rect class="box" x="8" y="836" width="324" height="79" rx="6"/>
+<text x="170" y="856" font-size="13" text-anchor="middle" font-weight="600">Live version check</text>
+<text x="170" y="873" font-size="12" text-anchor="middle" class="m">the orchestrator asks Cloudflare which</text>
+<text x="170" y="888" font-size="12" text-anchor="middle" class="m">version is live and compares it with</text>
+<text x="170" y="903" font-size="12" text-anchor="middle" class="m">the merged commit</text>
+<path class="ln" d="M78 915V936" marker-end="url(#fdm-am)"/>
+<rect class="box" x="8" y="937" width="324" height="40" rx="6"/>
+<text x="170" y="961.55" font-size="13" text-anchor="middle" font-weight="600">Documentation</text>
+</svg>

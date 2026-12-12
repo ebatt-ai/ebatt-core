@@ -1,0 +1,148 @@
+{
+  "capturedFrom": "c063d1b970461e1d2bb1cdaa0d26b9df4384e185",
+  "generatedBy": "GENERATE_LITHIUM_FIXTURE=1 npx vitest run src/__tests__/calculations/ieee485-frozen-lithium.test.ts",
+  "cases": [
+    {
+      "id": "lfp-480",
+      "loads": [
+        {
+          "power": 0.5,
+          "startTime": 0,
+          "endTime": 480
+        }
+      ],
+      "systemVoltage": 48,
+      "temperature": 25,
+      "designMargin": 1.1,
+      "methodVersion": "LFP-2",
+      "ratedAh": 120.6140350877193,
+      "racks": {
+        "rackAh": 100,
+        "racksRequired": 2,
+        "racksInstalled": 3,
+        "cRateOnRequiredRacks": 0.05208333333333333
+      },
+      "governedBy": "ampere-hours"
+    },
+    {
+      "id": "lfp-prd-row-1",
+      "loads": [
+        {
+          "power": 2,
+          "startTime": 0,
+          "endTime": 480
+        },
+        {
+          "power": 0.12,
+          "startTime": 480,
+          "endTime": 481
+        }
+      ],
+      "systemVoltage": 48,
+      "temperature": 25,
+      "designMargin": 1.1,
+      "methodVersion": "LFP-2",
+      "ratedAh": 482.5164473684211,
+      "racks": {
+        "rackAh": 100,
+        "racksRequired": 5,
+        "racksInstalled": 6,
+        "cRateOnRequiredRacks": 0.08333333333333333
+      },
+      "governedBy": "ampere-hours"
+    },
+    {
+      "id": "lfp-prd-row-2",
+      "loads": [
+        {
+          "power": 2.304,
+          "startTime": 0,
+          "endTime": 480
+        },
+        {
+          "power": 13.824,
+          "startTime": 480,
+          "endTime": 481
+        }
+      ],
+      "systemVoltage": 115.2,
+      "temperature": 25,
+      "designMargin": 1.1,
+      "methodVersion": "LFP-2",
+      "ratedAh": 234.47368421052633,
+      "racks": {
+        "rackAh": 100,
+        "racksRequired": 3,
+        "racksInstalled": 4,
+        "cRateOnRequiredRacks": 0.4
+      },
+      "governedBy": "ampere-hours"
+    },
+    {
+      "id": "lfp-prd-row-3",
+      "loads": [
+        {
+          "power": 1.44,
+          "startTime": 0,
+          "endTime": 240
+        }
+      ],
+      "systemVoltage": 48,
+      "temperature": 25,
+      "designMargin": 1.1,
+      "methodVersion": "LFP-2",
+      "ratedAh": 173.68421052631578,
+      "racks": {
+        "rackAh": 100,
+        "racksRequired": 2,
+        "racksInstalled": 3,
+        "cRateOnRequiredRacks": 0.15
+      },
+      "governedBy": "ampere-hours"
+    },
+    {
+      "id": "lfp-prd-row-4",
+      "loads": [
+        {
+          "power": 4.8,
+          "startTime": 0,
+          "endTime": 30
+        }
+      ],
+      "systemVoltage": 48,
+      "temperature": 25,
+      "designMargin": 1.1,
+      "methodVersion": "LFP-2",
+      "ratedAh": 110.00000000000001,
+      "racks": {
+        "rackAh": 100,
+        "racksRequired": 2,
+        "racksInstalled": 3,
+        "cRateOnRequiredRacks": 0.5
+      },
+      "governedBy": "current"
+    },
+    {
+      "id": "lfp-prd-row-5",
+      "loads": [
+        {
+          "power": 9.6,
+          "startTime": 0,
+          "endTime": 15
+        }
+      ],
+      "systemVoltage": 48,
+      "temperature": 25,
+      "designMargin": 1.1,
+      "methodVersion": "LFP-2",
+      "ratedAh": 220.00000000000003,
+      "racks": {
+        "rackAh": 100,
+        "racksRequired": 3,
+        "racksInstalled": 4,
+        "cRateOnRequiredRacks": 0.6666666666666666
+      },
+      "governedBy": "current"
+    }
+  ]
+}

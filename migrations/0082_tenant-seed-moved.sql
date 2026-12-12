@@ -1,0 +1,3 @@
+-- EBATT-960: the tenant row this file once seeded is operator data now; see the operator tenant
+-- seed under scripts/ops/tenants/ (not applied by any pipeline step). The filename is retained
+-- because production's d1_migrations ledger records it (SPEC §2.2).

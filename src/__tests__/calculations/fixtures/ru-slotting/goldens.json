@@ -1,0 +1,393 @@
+{
+  "G1": {
+    "candidates": [
+      {
+        "id": "elevation-1",
+        "profileId": "wall-12u-600",
+        "templateId": "substation-eye-level-meter",
+        "slots": [
+          {
+            "startRu": 11,
+            "ruHeight": 2,
+            "componentId": "generic-mccb-panel-2u-125a",
+            "componentType": "mccb_panel",
+            "label": "generic-mccb-panel-2u-125a",
+            "quantity": 1
+          },
+          {
+            "startRu": 10,
+            "ruHeight": 1,
+            "componentId": "eltek-flatpack2-shelf-1u-4pos",
+            "componentType": "subrack",
+            "label": "eltek-flatpack2-shelf-1u-4pos",
+            "quantity": 1,
+            "modulesFitted": 4
+          },
+          {
+            "startRu": 7,
+            "ruHeight": 1,
+            "componentId": "generic-meter-panel-1u",
+            "componentType": "meter_panel",
+            "label": "generic-meter-panel-1u",
+            "quantity": 1
+          }
+        ],
+        "usedRu": 4,
+        "freeRu": 8,
+        "totalWeightKg": 21.6,
+        "totalHeatW": 242,
+        "moduleCount": 4,
+        "subrackCount": 1,
+        "rectifierKwInstalled": 8,
+        "scores": {
+          "heavyLow": 0.185,
+          "meterErgonomics": 0.989,
+          "contiguity": 1,
+          "headroom": 1,
+          "heatMargin": 0.597,
+          "composite": 0.754
+        },
+        "reviewStatus": "unreviewed",
+        "dataGaps": []
+      },
+      {
+        "id": "elevation-2",
+        "profileId": "wall-12u-600",
+        "templateId": "compact-wall",
+        "slots": [
+          {
+            "startRu": 12,
+            "ruHeight": 1,
+            "componentId": "eltek-flatpack2-shelf-1u-4pos",
+            "componentType": "subrack",
+            "label": "eltek-flatpack2-shelf-1u-4pos",
+            "quantity": 1,
+            "modulesFitted": 4
+          },
+          {
+            "startRu": 10,
+            "ruHeight": 2,
+            "componentId": "generic-mccb-panel-2u-125a",
+            "componentType": "mccb_panel",
+            "label": "generic-mccb-panel-2u-125a",
+            "quantity": 1
+          },
+          {
+            "startRu": 9,
+            "ruHeight": 1,
+            "componentId": "generic-meter-panel-1u",
+            "componentType": "meter_panel",
+            "label": "generic-meter-panel-1u",
+            "quantity": 1
+          }
+        ],
+        "usedRu": 4,
+        "freeRu": 8,
+        "totalWeightKg": 21.6,
+        "totalHeatW": 242,
+        "moduleCount": 4,
+        "subrackCount": 1,
+        "rectifierKwInstalled": 8,
+        "scores": {
+          "heavyLow": 0.111,
+          "meterErgonomics": 0.922,
+          "contiguity": 1,
+          "headroom": 1,
+          "heatMargin": 0.597,
+          "composite": 0.726
+        },
+        "reviewStatus": "unreviewed",
+        "dataGaps": []
+      },
+      {
+        "id": "elevation-3",
+        "profileId": "wall-12u-600",
+        "templateId": "telecom-standard",
+        "slots": [
+          {
+            "startRu": 12,
+            "ruHeight": 1,
+            "componentId": "generic-meter-panel-1u",
+            "componentType": "meter_panel",
+            "label": "generic-meter-panel-1u",
+            "quantity": 1
+          },
+          {
+            "startRu": 10,
+            "ruHeight": 2,
+            "componentId": "generic-mccb-panel-2u-125a",
+            "componentType": "mccb_panel",
+            "label": "generic-mccb-panel-2u-125a",
+            "quantity": 1
+          },
+          {
+            "startRu": 9,
+            "ruHeight": 1,
+            "componentId": "eltek-flatpack2-shelf-1u-4pos",
+            "componentType": "subrack",
+            "label": "eltek-flatpack2-shelf-1u-4pos",
+            "quantity": 1,
+            "modulesFitted": 4
+          }
+        ],
+        "usedRu": 4,
+        "freeRu": 8,
+        "totalWeightKg": 21.6,
+        "totalHeatW": 242,
+        "moduleCount": 4,
+        "subrackCount": 1,
+        "rectifierKwInstalled": 8,
+        "scores": {
+          "heavyLow": 0.222,
+          "meterErgonomics": 0.789,
+          "contiguity": 1,
+          "headroom": 1,
+          "heatMargin": 0.597,
+          "composite": 0.722
+        },
+        "reviewStatus": "unreviewed",
+        "dataGaps": []
+      }
+    ],
+    "stats": {
+      "evaluated": 3,
+      "feasible": 3,
+      "pruned": {}
+    },
+    "demandResolved": {
+      "moduleCount": 4,
+      "subrackCount": 1,
+      "rectifierKwInstalled": 8
+    }
+  },
+  "G2": {
+    "candidates": [
+      {
+        "id": "elevation-1",
+        "profileId": "floor-24u-600",
+        "templateId": "telecom-standard",
+        "slots": [
+          {
+            "startRu": 24,
+            "ruHeight": 1,
+            "componentId": "generic-meter-panel-1u",
+            "componentType": "meter_panel",
+            "label": "generic-meter-panel-1u",
+            "quantity": 1
+          },
+          {
+            "startRu": 22,
+            "ruHeight": 2,
+            "componentId": "generic-mccb-panel-2u-125a",
+            "componentType": "mccb_panel",
+            "label": "generic-mccb-panel-2u-125a",
+            "quantity": 1
+          },
+          {
+            "startRu": 21,
+            "ruHeight": 1,
+            "componentId": "eltek-flatpack2-shelf-1u-4pos",
+            "componentType": "subrack",
+            "label": "eltek-flatpack2-shelf-1u-4pos",
+            "quantity": 1,
+            "modulesFitted": 4
+          },
+          {
+            "startRu": 20,
+            "ruHeight": 1,
+            "componentId": "eltek-flatpack2-shelf-1u-4pos",
+            "componentType": "subrack",
+            "label": "eltek-flatpack2-shelf-1u-4pos",
+            "quantity": 1,
+            "modulesFitted": 4
+          },
+          {
+            "startRu": 19,
+            "ruHeight": 1,
+            "componentId": "eltek-flatpack2-shelf-1u-4pos",
+            "componentType": "subrack",
+            "label": "eltek-flatpack2-shelf-1u-4pos",
+            "quantity": 1,
+            "modulesFitted": 3
+          }
+        ],
+        "usedRu": 6,
+        "freeRu": 18,
+        "totalWeightKg": 42.9,
+        "totalHeatW": 795,
+        "moduleCount": 11,
+        "subrackCount": 3,
+        "rectifierKwInstalled": 22,
+        "scores": {
+          "heavyLow": 0.158,
+          "meterErgonomics": 0.545,
+          "contiguity": 1,
+          "headroom": 1,
+          "heatMargin": 0.47,
+          "composite": 0.635
+        },
+        "reviewStatus": "unreviewed",
+        "dataGaps": []
+      },
+      {
+        "id": "elevation-2",
+        "profileId": "floor-24u-600",
+        "templateId": "substation-eye-level-meter",
+        "slots": [
+          {
+            "startRu": 23,
+            "ruHeight": 2,
+            "componentId": "generic-mccb-panel-2u-125a",
+            "componentType": "mccb_panel",
+            "label": "generic-mccb-panel-2u-125a",
+            "quantity": 1
+          },
+          {
+            "startRu": 22,
+            "ruHeight": 1,
+            "componentId": "eltek-flatpack2-shelf-1u-4pos",
+            "componentType": "subrack",
+            "label": "eltek-flatpack2-shelf-1u-4pos",
+            "quantity": 1,
+            "modulesFitted": 4
+          },
+          {
+            "startRu": 21,
+            "ruHeight": 1,
+            "componentId": "eltek-flatpack2-shelf-1u-4pos",
+            "componentType": "subrack",
+            "label": "eltek-flatpack2-shelf-1u-4pos",
+            "quantity": 1,
+            "modulesFitted": 4
+          },
+          {
+            "startRu": 20,
+            "ruHeight": 1,
+            "componentId": "eltek-flatpack2-shelf-1u-4pos",
+            "componentType": "subrack",
+            "label": "eltek-flatpack2-shelf-1u-4pos",
+            "quantity": 1,
+            "modulesFitted": 3
+          },
+          {
+            "startRu": 19,
+            "ruHeight": 1,
+            "componentId": "generic-meter-panel-1u",
+            "componentType": "meter_panel",
+            "label": "generic-meter-panel-1u",
+            "quantity": 1
+          }
+        ],
+        "usedRu": 6,
+        "freeRu": 18,
+        "totalWeightKg": 42.9,
+        "totalHeatW": 795,
+        "moduleCount": 11,
+        "subrackCount": 3,
+        "rectifierKwInstalled": 22,
+        "scores": {
+          "heavyLow": 0.128,
+          "meterErgonomics": 0.322,
+          "contiguity": 1,
+          "headroom": 1,
+          "heatMargin": 0.47,
+          "composite": 0.584
+        },
+        "reviewStatus": "unreviewed",
+        "dataGaps": []
+      },
+      {
+        "id": "elevation-3",
+        "profileId": "floor-24u-600",
+        "templateId": "compact-wall",
+        "slots": [
+          {
+            "startRu": 24,
+            "ruHeight": 1,
+            "componentId": "eltek-flatpack2-shelf-1u-4pos",
+            "componentType": "subrack",
+            "label": "eltek-flatpack2-shelf-1u-4pos",
+            "quantity": 1,
+            "modulesFitted": 4
+          },
+          {
+            "startRu": 23,
+            "ruHeight": 1,
+            "componentId": "eltek-flatpack2-shelf-1u-4pos",
+            "componentType": "subrack",
+            "label": "eltek-flatpack2-shelf-1u-4pos",
+            "quantity": 1,
+            "modulesFitted": 4
+          },
+          {
+            "startRu": 22,
+            "ruHeight": 1,
+            "componentId": "eltek-flatpack2-shelf-1u-4pos",
+            "componentType": "subrack",
+            "label": "eltek-flatpack2-shelf-1u-4pos",
+            "quantity": 1,
+            "modulesFitted": 3
+          },
+          {
+            "startRu": 20,
+            "ruHeight": 2,
+            "componentId": "generic-mccb-panel-2u-125a",
+            "componentType": "mccb_panel",
+            "label": "generic-mccb-panel-2u-125a",
+            "quantity": 1
+          },
+          {
+            "startRu": 19,
+            "ruHeight": 1,
+            "componentId": "generic-meter-panel-1u",
+            "componentType": "meter_panel",
+            "label": "generic-meter-panel-1u",
+            "quantity": 1
+          }
+        ],
+        "usedRu": 6,
+        "freeRu": 18,
+        "totalWeightKg": 42.9,
+        "totalHeatW": 795,
+        "moduleCount": 11,
+        "subrackCount": 3,
+        "rectifierKwInstalled": 22,
+        "scores": {
+          "heavyLow": 0.088,
+          "meterErgonomics": 0.322,
+          "contiguity": 1,
+          "headroom": 1,
+          "heatMargin": 0.47,
+          "composite": 0.576
+        },
+        "reviewStatus": "unreviewed",
+        "dataGaps": []
+      }
+    ],
+    "stats": {
+      "evaluated": 3,
+      "feasible": 3,
+      "pruned": {}
+    },
+    "demandResolved": {
+      "moduleCount": 11,
+      "subrackCount": 3,
+      "rectifierKwInstalled": 22
+    }
+  },
+  "G3": {
+    "candidates": [],
+    "stats": {
+      "evaluated": 3,
+      "feasible": 0,
+      "pruned": {
+        "ru_overflow": 3
+      }
+    },
+    "demandResolved": {
+      "moduleCount": 41,
+      "subrackCount": 11,
+      "rectifierKwInstalled": 82
+    }
+  }
+}
