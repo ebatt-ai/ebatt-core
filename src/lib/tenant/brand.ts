@@ -101,7 +101,6 @@ export function brandMetadata(base: Metadata, brand: RequestTenantBrand): Metada
   return {
     ...base, title, description, icons,
     authors: [{ name: displayName }], creator: displayName, publisher: displayName,
-    alternates: url ? { canonical: url } : null,
     manifest: tenantManifest(brand.manifestUrl ?? null),
     appleWebApp: { capable: true, statusBarStyle: "black-translucent", title },
     openGraph: { type: "website", locale: "en_US", url, title, description, siteName: displayName },

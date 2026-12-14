@@ -25,6 +25,7 @@ import {
 import { TOOL_DISPLAY_NAMES } from "../components/ai/ToolResultCard";
 import type { UserBatteryRow } from "../lib/user-batteries/schemas";
 import { testActor } from "@/__tests__/ai/tools/support/test-actor";
+import { TOOL_DATA_FAILURE_SENTENCE } from "@/lib/ai/tool-failure";
 
 function createMockEnv(): AIEnv {
   return {
@@ -36,6 +37,19 @@ function createMockEnv(): AIEnv {
       exec: vi.fn(),
     } as unknown as AIEnv["DB"],
   };
+}
+
+/** EBATT-983: a data layer that throws an APICallError-shaped object on first use. */
+function createThrowingDb(): AIEnv["DB"] {
+  const throwOnPrepare = (): never => {
+    throw Object.assign(new Error("invalid x-api-key"), { statusCode: 401 });
+  };
+  return {
+    prepare: vi.fn(throwOnPrepare),
+    batch: vi.fn(),
+    dump: vi.fn(),
+    exec: vi.fn(),
+  } as unknown as AIEnv["DB"];
 }
 
 function createMockUserBattery(overrides: Partial<UserBatteryRow> = {}): UserBatteryRow {
@@ -204,6 +218,44 @@ describe("createRecommendationTools", () => {
 
     expect(toolDef.description).toContain("Recommend batteries");
     expect(toolDef.description).toContain("project");
+  });
+
+  // EBATT-983: a data failure returns eBatt's data sentence, never the caught text.
+  it("returns the data sentence and logs data_operation when the data layer throws", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const tools = createRecommendationTools(
+        { ANTHROPIC_API_KEY: "test-key", DB: createThrowingDb() },
+        testActor("user-1"),
+      );
+      const result = await tools.recommendProjectBatteries.execute!(
+        {
+          requirements: {
+            requiredCapacityAh: 400,
+            dcVoltage: 48,
+            chemistryPreference: "VRLA",
+            backupDuration: { hours: 4, minutes: 0 },
+          },
+          includeUserBatteries: false,
+          maxResults: 5,
+        },
+        { toolCallId: "ra983h", messages: [] },
+      );
+
+      const serialized = JSON.stringify(result);
+      expect(result).toEqual({ error: TOOL_DATA_FAILURE_SENTENCE });
+      expect(serialized).not.toContain("x-api-key");
+      const lines = spy.mock.calls.map(([line]) => JSON.parse(String(line)) as Record<string, unknown>);
+      expect(lines).toContainEqual({
+        event: "ai_tool_error",
+        tool: "recommendProjectBatteries",
+        kind: "data",
+        code: "data_operation",
+        detail: "invalid x-api-key",
+      });
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
 

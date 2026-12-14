@@ -4,12 +4,15 @@
  * three disclosures and the four-entry not-modelled list, with its metadata and sitemap posture
  * pinned. T3 imports the disclosure literals from the copy module, so a copy change fails here first.
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import En50272Page, { metadata } from "@/app/trust/en-50272-2/page";
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "ebatt.ai" }) }));
+
+import En50272Page, { generateMetadata } from "@/app/trust/en-50272-2/page";
 import sitemap from "@/app/sitemap";
 import {
   APERTURE_FLOOR_NOTE,
@@ -102,11 +105,12 @@ describe("/trust/en-50272-2 (EBATT-823)", () => {
     expect(notes).toHaveLength(1);
   });
 
-  it("T5: declares the title, canonical and noindex/follow robots, and stays out of the sitemap", () => {
+  it("T5: declares the title, canonical and noindex/follow robots, and stays out of the sitemap", async () => {
+    const metadata = await generateMetadata();
     expect(metadata.title).toBe(PAGE_TITLE);
     expect(metadata.robots).toEqual({ index: false, follow: true });
     expect(metadata.alternates?.canonical).toBe("https://ebatt.ai/trust/en-50272-2");
-    const entries = sitemap();
+    const entries = await sitemap();
     expect(entries.some((entry) => entry.url.includes("en-50272-2"))).toBe(false);
     expect(entries.filter((entry) => entry.url === "https://ebatt.ai/trust")).toHaveLength(1);
   });
@@ -177,7 +181,8 @@ describe("/trust/en-50272-2 (EBATT-823)", () => {
     expect(paragraphs.filter((text) => text === CASES_NOTE)).toHaveLength(1);
   });
 
-  it("T10: the lede states the badge claim once and the canonical is the published href", () => {
+  it("T10: the lede states the badge claim once and the canonical is the published href", async () => {
+    const metadata = await generateMetadata();
     const root = page();
     const ledeText = root.querySelector("p")?.textContent ?? "";
     expect(ledeText.split(VERIFICATION_CLAIM)).toHaveLength(2); // exactly once

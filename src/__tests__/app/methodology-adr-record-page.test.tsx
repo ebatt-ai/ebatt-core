@@ -1,9 +1,15 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+
+// EBATT-995 Sprint 5: generateMetadata calls @/lib/seo/metadata, which imports "server-only" and,
+// for the canonical, the real request brand (headers → default tenant on ebatt.ai).
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "ebatt.ai" }) }));
+
 import AdrRecordPage, { generateMetadata } from "@/app/methodology/adr/[slug]/page";
 import { ADR_BODIES, ADR_IEEE485_METHOD_SLUGS, ADR_RECORDS } from "@/lib/marketing/generated-adr-content";
 

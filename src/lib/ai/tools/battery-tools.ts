@@ -16,6 +16,7 @@ import { batteryVisibilityKey, lazyBatteryVisibility } from "@/lib/batteries/vis
 import { BATTERY_CHEMISTRIES } from "@/lib/batteries/schemas";
 import type { BatteryRow } from "@/lib/batteries/schemas";
 import { selectBatteries, getWeightsForContext } from "@/lib/batteries/selection-engine";
+import { offReferenceRatingNote } from "@/lib/batteries/selection-reasoning";
 import { APPLICATION_TYPES, CRITICALITY_LEVELS, DEFAULT_END_VOLTAGE, dischargeCurrentCheckFields, selectionCountFields } from "@/lib/batteries/selection-schemas";
 import type { SelectionResult } from "@/lib/batteries/selection-schemas";
 import { normalizeTerm, findTermsByCategory, suggestTerms } from "@/lib/batteries/normalizer";
@@ -34,6 +35,8 @@ function toBatterySummary(b: BatteryRow): {
   manufacturer: string;
   has_discharge_data?: boolean;
   deactivated?: boolean;
+  /** EBATT-990: present only for a non-10-hour printed rating. */
+  rating_note?: string;
 } {
   // EBATT-319: forward the Sprint-1 derived flags only when defined, preserving
   // the token-lean payload and closed-contract discipline (old-shape/KV-cached
@@ -41,6 +44,9 @@ function toBatterySummary(b: BatteryRow): {
   // { battery, discharge_rates } wrapper, so their flags live on the nested
   // battery row and the AI cards unwrap them there (battery-cards.tsx
   // DataFlagBadges) — only this hand-picked summary needed widening.
+  // EBATT-990: emit `rating_note` only when the helper returns one, so a
+  // 10-hour or basis-less summary stays byte-identical (KV cache, old shape).
+  const ratingNote = offReferenceRatingNote(b);
   return {
     id: b.id,
     model_name: b.model_name,
@@ -50,6 +56,7 @@ function toBatterySummary(b: BatteryRow): {
     manufacturer: b.manufacturer,
     ...(b.has_discharge_data !== undefined ? { has_discharge_data: b.has_discharge_data } : {}),
     ...(b.deactivated !== undefined ? { deactivated: b.deactivated } : {}),
+    ...(ratingNote !== null ? { rating_note: ratingNote } : {}),
   };
 }
 
@@ -59,6 +66,13 @@ function toBatterySummary(b: BatteryRow): {
  * §"Step 7"), and this output is token-budgeted, so the sample is capped here.
  */
 const EXCLUDED_SAMPLE_LIMIT = 5;
+
+/** EBATT-992: the catalogue withdrew its EverExceed NiCd cells; answer a NiCd request truthfully. */
+export const NICD_NOT_OFFERED = "The catalogue has no NiCd batteries at present.";
+
+function isWithdrawnNiCd(chemistry: string | undefined): boolean {
+  return chemistry === "NiCd";
+}
 
 /** Shape returned to the AI card / model for the excluded set. */
 export interface ExcludedSummary {
@@ -157,7 +171,7 @@ export function createBatteryTools(env: AIEnv, ctx: ToolActor) {
         chemistry: z
           .enum(BATTERY_CHEMISTRIES)
           .optional()
-          .describe("Battery chemistry filter: VRLA, LiFePO4, NiCd, or VLA"),
+          .describe("Battery chemistry filter: VRLA, LiFePO4, VLA, or NiCd. NiCd is no longer offered in the catalogue."),
         minVoltage: z
           .number()
           
@@ -189,6 +203,9 @@ export function createBatteryTools(env: AIEnv, ctx: ToolActor) {
           .describe("Max results to return (default 10, max 50)"),
       }),
       execute: async (params) => {
+        if (isWithdrawnNiCd(params.chemistry)) {
+          return { batteries: [], total: 0, note: NICD_NOT_OFFERED };
+        }
         try {
           const catalogVersion = await getCatalogVersion(env.AI_CACHE);
           const v = await visibility();
@@ -314,7 +331,7 @@ export function createBatteryTools(env: AIEnv, ctx: ToolActor) {
         chemistry: z
           .enum(BATTERY_CHEMISTRIES)
           .optional()
-          .describe("Battery chemistry filter: VRLA, LiFePO4, NiCd, or VLA. Required for a selection."),
+          .describe("Battery chemistry filter: VRLA, LiFePO4, VLA, or NiCd. NiCd is no longer offered in the catalogue. Required for a selection."),
         minCapacityAh: z
           .number()
           
@@ -358,6 +375,16 @@ export function createBatteryTools(env: AIEnv, ctx: ToolActor) {
           .describe("Max results to return (default 5, max 10)"),
       }),
       execute: async (params) => {
+        if (isWithdrawnNiCd(params.chemistry)) {
+          return {
+            recommendation: null,
+            alternatives: [],
+            note: NICD_NOT_OFFERED,
+            // Declared addition to spec §4.6: the empty recommendation card reads
+            // data.metadata (battery-cards.tsx:263), so a missing object throws.
+            metadata: { candidatesEvaluated: 0, candidatesFiltered: 0, processingTimeMs: 0 },
+          };
+        }
         try {
           const catalogVersion = await getCatalogVersion(env.AI_CACHE);
           const v = await visibility();
@@ -519,7 +546,7 @@ export function createBatteryTools(env: AIEnv, ctx: ToolActor) {
           .describe("System DC voltage in volts (e.g. 48, 110, 125)"),
         chemistry: z
           .enum(BATTERY_CHEMISTRIES)
-          .describe("Battery chemistry: VRLA, LiFePO4, NiCd, or VLA"),
+          .describe("Battery chemistry: VRLA, LiFePO4, VLA, or NiCd. NiCd is no longer offered in the catalogue."),
         dischargeTimeMinutes: z
           .number()
           
@@ -549,6 +576,16 @@ export function createBatteryTools(env: AIEnv, ctx: ToolActor) {
           .describe("Max recommendations to return (default 5, max 10)"),
       }),
       execute: async (params) => {
+        if (isWithdrawnNiCd(params.chemistry)) {
+          return {
+            recommendation: null,
+            alternatives: [],
+            note: NICD_NOT_OFFERED,
+            // Declared addition to spec §4.6: the empty recommendation card reads
+            // data.metadata (battery-cards.tsx:263), so a missing object throws.
+            metadata: { candidatesEvaluated: 0, candidatesFiltered: 0, processingTimeMs: 0 },
+          };
+        }
         try {
           const catalogVersion = await getCatalogVersion(env.AI_CACHE);
           const v = await visibility();

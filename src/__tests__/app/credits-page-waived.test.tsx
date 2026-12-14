@@ -20,6 +20,8 @@ const mocks = vi.hoisted(() => ({
   redirects: [] as string[],
 }));
 
+vi.mock("server-only", () => ({}));
+
 vi.mock("next/navigation", () => ({
   redirect: (url: string): never => {
     mocks.redirects.push(url);
@@ -53,7 +55,7 @@ vi.mock("@/app/credits/CreditsPageClient", () => ({
   default: () => null,
 }));
 
-import CreditsPage from "@/app/credits/page";
+import CreditsPage, { generateMetadata } from "@/app/credits/page";
 import CreditsPageClient from "@/app/credits/CreditsPageClient";
 
 beforeEach(() => {
@@ -89,5 +91,16 @@ describe("/credits — EBATT-899 waived site", () => {
     await expect(CreditsPage()).rejects.toThrow("NEXT_REDIRECT");
 
     expect(mocks.redirects).toEqual(["/auth/login?returnTo=%2Fcredits"]);
+  });
+
+  it("T1-11: keeps today's title/description and declares noindex, nofollow with no canonical (EBATT-995)", async () => {
+    const metadata = await generateMetadata();
+
+    expect(metadata.title).toBe("Buy Credits | eBatt.ai");
+    expect(metadata.description).toBe(
+      "Purchase report credits to unlock professional IEEE 485 and EN 50272-2 PDF reports and design packages.",
+    );
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.alternates).toBeUndefined();
   });
 });

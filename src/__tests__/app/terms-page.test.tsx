@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import TermsPage, { metadata } from "@/app/terms/page";
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "ebatt.ai" }) }));
+
+import TermsPage, { generateMetadata } from "@/app/terms/page";
 
 /**
  * EBATT-865. The approved copy in docs/legal/2026-12-03-terms-of-service-draft.md above its
@@ -81,7 +84,8 @@ describe("/terms (EBATT-865)", () => {
     expect(root.querySelector('[data-terms-version="terms@1"]')).not.toBeNull();
   });
 
-  it("exports the approved metadata", () => {
+  it("exports the approved metadata", async () => {
+    const metadata = await generateMetadata();
     expect(metadata.title).toBe("Terms of Service");
     expect(metadata.description).toBe(
       "The terms on which eBatt.ai is offered: accounts, credits, acceptable use, liability and governing law.",

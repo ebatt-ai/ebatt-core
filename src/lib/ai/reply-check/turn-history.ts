@@ -1,8 +1,9 @@
 /**
- * EBATT-957 Sprint 2: collect the earlier turns' final tool results from the model
- * history, so the reply check sources a restated figure that only a previous turn's
- * tool output carried (SPEC §4.3). The current turn's results arrive on the stream,
- * not in these messages. Pure; not exported from the pure barrel.
+ * EBATT-957 Sprint 2: collect the earlier turns' final tool results from the unpruned
+ * conversational history kept for the reply check, so the check sources a restated
+ * figure that only a previous turn's tool output carried (SPEC §4.3, EBATT-3361). The
+ * current turn's results arrive on the stream, not in these messages. Pure; not
+ * exported from the pure barrel.
  */
 import type { ModelMessage } from "ai";
 import type { ReplyCheckToolResult } from "./types";
@@ -19,8 +20,10 @@ function partRecord(part: unknown): Record<string, unknown> | null {
 }
 
 /**
- * Every final tool result in the earlier turns, in history order. The current turn's
- * results are not in these messages: the SDK appends them to the stream instead.
+ * Every final tool result in the earlier turns, in history order. These are the
+ * unpruned conversational messages kept for the check, not the pruned prompt the
+ * provider receives. The current turn's results are not in these messages: the SDK
+ * appends them to the stream instead.
  */
 export function collectEarlierToolResults(messages: ReadonlyArray<ModelMessage>): ReplyCheckToolResult[] {
   const calls = new Map<string, { toolName: string; input: unknown }>();

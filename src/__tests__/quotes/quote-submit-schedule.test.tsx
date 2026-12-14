@@ -79,10 +79,11 @@ function stubSubmit(status = 200, result: unknown = NON_EQUIPMENT): void {
   );
 }
 
-function renderSection(): { onSubmitted: ReturnType<typeof vi.fn> } {
+function renderSection(): { onSubmitted: ReturnType<typeof vi.fn>; onSent: ReturnType<typeof vi.fn> } {
   const onSubmitted = vi.fn();
-  render(<QuoteSubmitSection quoteId={QUOTE_ID} onSubmitted={onSubmitted} />);
-  return { onSubmitted };
+  const onSent = vi.fn();
+  render(<QuoteSubmitSection quoteId={QUOTE_ID} onSubmitted={onSubmitted} onSent={onSent} />);
+  return { onSubmitted, onSent };
 }
 
 function clickSubmit(): void {
@@ -341,6 +342,67 @@ describe("EBATT-668 Sprint 3 — submit panel files the equipment schedule", () 
     expect(h.rfqFiler).not.toHaveBeenCalled();
     expect(h.filer).not.toHaveBeenCalled();
     expect(onSubmitted).not.toHaveBeenCalled();
+  });
+
+  it("12: onSent fires once with the submit data before the filer and onSubmitted only after it (EBATT-984)", async () => {
+    let resolveRfq: (value: unknown) => void = () => undefined;
+    const deferred = new Promise((resolve) => {
+      resolveRfq = resolve;
+    });
+    h.rfqFiler.mockReturnValue(deferred);
+    stubSubmit(200, NON_EQUIPMENT_PROJECT);
+    const { onSubmitted, onSent } = renderSection();
+
+    clickSubmit();
+
+    expect(await screen.findByText(FILING_TEXT)).toBeInTheDocument();
+    expect(onSent).toHaveBeenCalledTimes(1);
+    expect(onSent).toHaveBeenCalledWith(NON_EQUIPMENT_PROJECT);
+    expect(onSubmitted).not.toHaveBeenCalled();
+    expect(onSent.mock.invocationCallOrder[0]).toBeLessThan(
+      h.rfqFiler.mock.invocationCallOrder[0],
+    );
+
+    resolveRfq({ kind: "filed", docRegisterId: "dr_1" });
+
+    await waitFor(() => expect(onSubmitted).toHaveBeenCalledTimes(1));
+    expect(onSubmitted).toHaveBeenCalledWith(NON_EQUIPMENT_PROJECT);
+    expect(onSent).toHaveBeenCalledTimes(1);
+    expect(onSent.mock.invocationCallOrder[0]).toBeLessThan(
+      onSubmitted.mock.invocationCallOrder[0],
+    );
+  });
+
+  it("13: a submit non-2xx calls neither onSent nor a filer (EBATT-984)", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        jsonResponse(
+          { success: false, error: { message: "This quote has already been submitted." } },
+          409,
+        ),
+      ),
+    );
+    const { onSubmitted, onSent } = renderSection();
+
+    clickSubmit();
+
+    expect(await screen.findByText("This quote has already been submitted.")).toBeInTheDocument();
+    expect(onSent).not.toHaveBeenCalled();
+    expect(onSubmitted).not.toHaveBeenCalled();
+    expect(h.rfqFiler).not.toHaveBeenCalled();
+    expect(h.filer).not.toHaveBeenCalled();
+  });
+
+  it("14: the no-document path calls onSubmitted and never onSent (EBATT-984)", async () => {
+    stubSubmit(200, NON_EQUIPMENT);
+    const { onSubmitted, onSent } = renderSection();
+
+    clickSubmit();
+
+    await waitFor(() => expect(onSubmitted).toHaveBeenCalledTimes(1));
+    expect(onSubmitted).toHaveBeenCalledWith(NON_EQUIPMENT);
+    expect(onSent).not.toHaveBeenCalled();
   });
 
   it("4: EQUIPMENT_RACK_SOURCE equals the contract constant and nothing static is imported", () => {

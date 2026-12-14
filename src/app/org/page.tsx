@@ -4,16 +4,21 @@
  * The cookie presence check is a UX shortcut only — authorisation is enforced by
  * /api/v1/orgs/current/members and /api/v1/orgs/current/invitations.
  */
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { pageMetadata } from "@/lib/seo/metadata";
 import OrgMembersClient from "@/components/orgs/OrgMembersClient";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Organisation | eBatt.ai",
-  description: "Members and invitations of your organisation.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    title: "Organisation | eBatt.ai",
+    description: "Members and invitations of your organisation.",
+    index: false,
+  });
+}
 
 export default async function OrgPage(): Promise<React.ReactElement> {
   const cookieStore = await cookies();

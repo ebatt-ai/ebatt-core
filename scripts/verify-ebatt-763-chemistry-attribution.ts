@@ -4,9 +4,10 @@
  *
  * POSTs one cookie-free sizing per chemistry (`lithium`, `nicad`, `vrla`, `vla`) to a
  * REAL Workers preview and asserts the shipped `result.complianceNotes`:
- *   - `nicad`: the generic label leads, then the IEEE 1115 note; no note cites
- *     "IEEE Std 485" or a `§` clause, no method note, no Kt provenance note, and
- *     `sizingProvenance === "out-of-scope-chemistry"`;
+ *   - `nicad`: the generic rating-factor label leads, then the shipped IEEE 1115
+ *     `NICAD_METHOD_NOTE_TABLE` (EBATT-964 wired the method; EBATT-993 retired the
+ *     old "not implemented" sentence); no note cites "IEEE Std 485" or a `§`
+ *     clause, and `sizingProvenance === "out-of-scope-chemistry"`;
  *   - `lithium`: no compliance notes at all (`[]`) and the `lithiumSizing` block
  *     present (LFP-1, EBATT-912 Sprint 3), with the same provenance;
  *   - `vrla` / `vla`: the method note, the Kt provenance note and the §6.3.3 margin
@@ -19,9 +20,9 @@
  * `result` is TOP-LEVEL (`{ success, result, metadata }`), not `data` — the false
  * green `verify-ebatt-424-provenance-runtime.ts` documents.
  *
- * ASSERTED TEXT IS IMPORTED, NEVER RETYPED: the label and the NiCd note from
- * `ieee485-chemistry-scope.ts`, the method note and the Kt prefix from
- * `constants-public.ts`. Both are client-safe and load under `tsx`.
+ * ASSERTED TEXT IS IMPORTED, NEVER RETYPED: the label and the NiCd method note
+ * from the shared client-safe modules, the method note and the Kt prefix from
+ * `constants-public.ts`. All are client-safe and load under `tsx`.
  *
  * ANON QUOTA. No Cookie is sent and no Set-Cookie threaded, so each POST mints its
  * own anon id and spends 1 of its 3 uses; none can 429. Retries stay at 0 because a
@@ -45,10 +46,8 @@ import {
   IEEE485_METHOD_NOTE,
   IEEE485_KT_PROVENANCE_PREFIX,
 } from "../src/lib/calculations/shared/constants-public";
-import {
-  GENERIC_ESTIMATE_LABEL,
-  NICAD_IEEE1115_NOTE,
-} from "../src/lib/calculations/shared/ieee485-chemistry-scope";
+import { GENERIC_ESTIMATE_LABEL } from "../src/lib/calculations/shared/ieee485-chemistry-scope";
+import { NICAD_METHOD_NOTE_TABLE } from "../src/lib/calculations/shared/nicad-method";
 
 // Force module scope (no shared global with sibling scripts/ files).
 export {};
@@ -68,6 +67,8 @@ const SCOPED_MARGIN_NOTE = /^Design margin of \d+% applied per §6\.3\.3\.$/;
 
 type Chemistry = "lithium" | "nicad" | "vrla" | "vla";
 const OUT_OF_SCOPE: readonly Chemistry[] = ["lithium", "nicad"];
+/** The EBATT-964 table-governed NiCd method note; EBATT-993 retired the old sentence. */
+const NICAD_METHOD_NOTES: readonly string[] = [NICAD_METHOD_NOTE_TABLE];
 const ORDER: readonly Chemistry[] = ["lithium", "nicad", "vrla", "vla"];
 
 const probe = createProbe("[§8.A] EBATT-763 chemistry attribution");
@@ -156,7 +157,7 @@ function checkOutOfScope(chemistry: Chemistry, o: Observed, live: boolean): void
   } else {
     const labelled =
       o.notes[0] === GENERIC_ESTIMATE_LABEL &&
-      (chemistry !== "nicad" || o.notes[1] === NICAD_IEEE1115_NOTE);
+      (chemistry !== "nicad" || NICAD_METHOD_NOTES.includes(o.notes[1]));
     probe.check(
       `763-${chemistry}-label`,
       live && labelled,

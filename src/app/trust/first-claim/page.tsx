@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { MarketingPage, MarketingSection } from "@/components/marketing/MarketingPage";
 import { MarketingProse, MarketingTable } from "@/components/marketing/MarketingProse";
+import { pageMetadata } from "@/lib/seo/metadata";
 import {
   BOUNDS_PARAGRAPH,
   CHECKED_AGAIN_DETAIL,
@@ -40,14 +41,14 @@ import {
  * and no export const dynamic is added to force a build-mode claim (plan §1.2).
  */
 const TITLE = "Basis for the home-page claim of being first";
-const CANONICAL = "https://ebatt.ai/trust/first-claim";
 const TABLE_CAPTION = "Products examined, with the earliest date we could evidence and the condition each fails";
 
-export const metadata: Metadata = {
-  title: TITLE,
-  alternates: { canonical: CANONICAL },
-  robots: { index: false, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    ...(await pageMetadata({ path: "/trust/first-claim", index: false, follow: true })),
+    title: TITLE,
+  };
+}
 
 const isLink = (part: string | ReportLink): part is ReportLink => typeof part !== "string";
 

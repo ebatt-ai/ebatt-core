@@ -2,6 +2,11 @@
 
 import { BATTERY_CHEMISTRIES } from "@/lib/batteries/schemas";
 
+/** The offerable chemistry list for /batteries; the shared enum keeps NiCd for admin and quote flows. */
+export const PUBLIC_BATTERY_CHEMISTRIES = BATTERY_CHEMISTRIES.filter(
+  (chem) => chem !== "NiCd",
+);
+
 const KNOWN_VOLTAGES = [2.0, 3.2, 6.0, 12.0] as const;
 
 export interface BatteryFilterValues {
@@ -15,6 +20,8 @@ interface BatteryFiltersProps {
   filters: BatteryFilterValues;
   onFilterChange: (filters: BatteryFilterValues) => void;
   disabled?: boolean;
+  /** Defaults to the shared enum; /batteries passes PUBLIC_BATTERY_CHEMISTRIES. */
+  chemistries?: readonly string[];
 }
 
 const DEFAULT_FILTERS: BatteryFilterValues = {
@@ -28,6 +35,7 @@ export default function BatteryFilters({
   filters,
   onFilterChange,
   disabled = false,
+  chemistries = BATTERY_CHEMISTRIES,
 }: BatteryFiltersProps) {
   const update = (partial: Partial<BatteryFilterValues>) => {
     onFilterChange({ ...filters, ...partial });
@@ -57,11 +65,16 @@ export default function BatteryFilters({
           className={inputClass}
         >
           <option value="">All</option>
-          {BATTERY_CHEMISTRIES.map((chem) => (
+          {chemistries.map((chem) => (
             <option key={chem} value={chem}>
               {chem}
             </option>
           ))}
+          {filters.chemistry !== "" && !chemistries.includes(filters.chemistry) && (
+            <option value={filters.chemistry} disabled>
+              {filters.chemistry} (no longer offered)
+            </option>
+          )}
         </select>
       </div>
 

@@ -10,6 +10,8 @@ import { tool } from "ai";
 import { z } from "zod";
 import type { AIEnv } from "../provider";
 import { extractBatterySpecs } from "@/lib/ai/tools/datasheet-tools";
+import { failureSentence } from "@/lib/project-documents/extraction-failure";
+import { noteDataToolFailure } from "@/lib/ai/tool-failure";
 import { detectPdfEncryption } from "@/lib/project-documents/text-extractors";
 import {
   createUserExtraction,
@@ -206,7 +208,8 @@ export function createUserBatteryTools(env: AIEnv, userId: string) {
             await updateUserExtractionStatus(env.DB, extractionId, {
               status: "error",
             });
-            return { error: `Extraction failed: ${extraction.error}` };
+            // The engine already logged the code; its `error` is eBatt's sentence.
+            return { error: failureSentence(extraction.code) };
           }
 
           // Save extraction result (status: 'review')
@@ -225,9 +228,7 @@ export function createUserBatteryTools(env: AIEnv, userId: string) {
             message: `Extracted ${extraction.data.batteries.length} battery model(s). Review the data and click "Confirm & Save" to add them to your battery collection, or "Discard" to reject.`,
           };
         } catch (err) {
-          return {
-            error: `Extraction error: ${err instanceof Error ? err.message : String(err)}`,
-          };
+          return { error: noteDataToolFailure("extractUserBatteryData", err) };
         }
       },
     }),
@@ -252,9 +253,7 @@ export function createUserBatteryTools(env: AIEnv, userId: string) {
                 : `You have ${summaries.length} uploaded battery model(s).`,
           };
         } catch (err) {
-          return {
-            error: `Failed to list batteries: ${err instanceof Error ? err.message : String(err)}`,
-          };
+          return { error: noteDataToolFailure("listUserBatteries", err) };
         }
       },
     }),

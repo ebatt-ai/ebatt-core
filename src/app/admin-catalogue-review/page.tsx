@@ -4,6 +4,7 @@
  * below "admin" or an admin outside the operator organisation → notFound(), as the queue API
  * gates (§4.5). getSession() is tenant-filtered by the Host header. force-dynamic, no CDN cache.
  */
+import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import type { D1Database, KVNamespace } from "@/lib/cloudflare-types";
@@ -13,14 +14,18 @@ import { SESSION_CONFIG } from "@/lib/auth/types";
 import { requirePlatformRole } from "@/lib/api/authorization";
 import { loadActorContext } from "@/lib/orgs/actor-context";
 import { resolveTenantFromHost } from "@/lib/api/tenant";
+import { pageMetadata } from "@/lib/seo/metadata";
 import CatalogueReviewClient from "./CatalogueReviewClient";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Catalogue Review | eBatt.ai",
-  description: "Operator review queue for the catalogue registry.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    title: "Catalogue Review | eBatt.ai",
+    description: "Operator review queue for the catalogue registry.",
+    index: false,
+  });
+}
 
 const LOGIN_REDIRECT = "/auth/login?returnTo=%2Fadmin-catalogue-review";
 

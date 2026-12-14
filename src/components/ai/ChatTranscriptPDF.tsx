@@ -5,14 +5,15 @@
  * into the project doc-register. Layout:
  *   - Header: project name + code, date range, user, total turn count.
  *   - Body: alternating user/assistant turns with timestamps, one-line
- *     tool-call summaries, and truncated (>200 char) tool-result bodies.
+ *     tool-call summaries, and one-line tool-result summaries.
  *   - Tail: "Decisions extracted by AI summariser" bullet list.
  *   - Per-page fixed <DocMetadataFooter> (shared block, src/components/pdf/).
  *
  * Self-contained StyleSheet (mirrors ExpertAdvicePDF.tsx — the closest comms
- * analog). Tolerant of malformed content_json: extractTextFromContent falls
- * back to the raw string. Pure presentational — renderToBuffer in the export
- * route drives it; no data access here.
+ * analog). Display formatting lives in `@/lib/ai/transcript-format` so the
+ * unit suite and the §8.A probe exercise the same rules. Pure presentational —
+ * the browser renders it via `pdf(element).toBlob()` (useSaveAiDeliverable);
+ * no data access here.
  *
  * Footer note: the canonical doc_number is assigned by saveGeneratedDocument
  * AFTER this component renders, so the footer carries the export date + a
@@ -23,11 +24,17 @@
 import React from 'react';
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 import { DocMetadataFooter } from '@/components/pdf/DocMetadataFooter';
-import { extractTextFromContent } from '@/lib/ai/chat-store';
+import {
+  inlineRuns,
+  messageLines,
+  printable,
+  summariseToolResult,
+} from '@/lib/ai/transcript-format';
 import type { AiThreadRow, AiMessageRow } from '@/lib/ai/chat-store';
 import { reportDateLabel, reportDateTimeLabel } from '@/lib/reports/report-date';
 
-const TOOL_RESULT_MAX_CHARS = 200;
+/** A first body line up to this long stays with its header; a longer one must be free to cross a page. */
+const LEAD_MAX_CHARS = 1500;
 
 const styles = StyleSheet.create({
   page: { paddingTop: 36, paddingBottom: 48, paddingHorizontal: 36, fontSize: 11, fontFamily: 'Helvetica', lineHeight: 1.4 },
@@ -41,8 +48,8 @@ const styles = StyleSheet.create({
   roleAssistant: { fontSize: 9, fontWeight: 'bold', color: '#2f855a' },
   roleTool: { fontSize: 9, fontWeight: 'bold', color: '#975a16' },
   body: { fontSize: 11, color: '#1a202c' },
+  bold: { fontWeight: 'bold' },
   toolLine: { fontSize: 9, color: '#718096', fontFamily: 'Courier', marginTop: 2 },
-  toolResult: { fontSize: 9, color: '#4a5568', fontFamily: 'Courier', marginTop: 2 },
   decision: { marginLeft: 12, marginBottom: 3, fontSize: 11, color: '#1a202c' },
   empty: { fontSize: 10, fontStyle: 'italic', color: '#718096' },
   footer: { position: 'absolute', bottom: 24, left: 36, right: 36 },
@@ -73,7 +80,7 @@ function roleStyle(role: AiMessageRow['role']) {
   return styles.roleTool;
 }
 
-/** Parse tool_calls_json into one-line "name(...)" summaries. Tolerant of shapes. */
+/** Parse tool_calls_json into one-line "-> name()" summaries. Tolerant of shapes. */
 export function summariseToolCalls(toolCallsJson: string | null): string[] {
   if (!toolCallsJson) return [];
   let parsed: unknown;
@@ -88,50 +95,55 @@ export function summariseToolCalls(toolCallsJson: string | null): string[] {
       if (c && typeof c === 'object') {
         const o = c as Record<string, unknown>;
         const name = o.toolName ?? o.name ?? o.tool ?? 'tool';
-        return `→ ${String(name)}()`;
+        return `-> ${String(name)}()`;
       }
       return '';
     })
     .filter(Boolean);
 }
 
-/** Truncate a tool-result rendering to TOOL_RESULT_MAX_CHARS (§2.8). */
-export function summariseToolResult(toolResultsJson: string | null): string | null {
-  if (!toolResultsJson) return null;
-  let text: string;
-  try {
-    text = extractTextFromContent(JSON.parse(toolResultsJson)) || toolResultsJson;
-  } catch {
-    text = toolResultsJson;
-  }
-  text = text.trim();
-  if (!text) return null;
-  return text.length > TOOL_RESULT_MAX_CHARS
-    ? `${text.slice(0, TOOL_RESULT_MAX_CHARS)}…`
-    : text;
-}
-
 function renderTurn(m: AiMessageRow): React.ReactElement {
-  let bodyText: string;
-  try {
-    bodyText = extractTextFromContent(JSON.parse(m.content_json));
-  } catch {
-    bodyText = m.content_json;
-  }
+  const isTool = m.role === 'tool';
   const toolCalls = summariseToolCalls(m.tool_calls_json);
-  const toolResult = summariseToolResult(m.tool_results_json);
+  const toolResult = isTool ? summariseToolResult(m.tool_results_json) : null;
+  const bodyLines = isTool ? [] : messageLines(m.content_json);
+  const bodyNodes = bodyLines.map((line, i) => (
+    <Text key={`${m.id}-body-${i}`} style={styles.body}>
+      {inlineRuns(line).map((run, j) =>
+        run.bold ? (
+          <Text key={`${m.id}-bold-${i}-${j}`} style={styles.bold}>{run.text}</Text>
+        ) : (
+          <React.Fragment key={`${m.id}-plain-${i}-${j}`}>{run.text}</React.Fragment>
+        ),
+      )}
+    </Text>
+  ));
+
+  const toolNode = toolResult ? (
+    <Text style={styles.toolLine}>
+      {printable(
+        `${toolResult.toolName} · ${toolResult.status}${
+          toolResult.excerpt ? ` · ${toolResult.excerpt}` : ''
+        }`,
+      )}
+    </Text>
+  ) : null;
+  const leadCount = bodyLines.length > 0 && bodyLines[0].length <= LEAD_MAX_CHARS ? 1 : 0;
 
   return (
-    <View key={m.id} style={styles.turn} wrap={false}>
-      <Text style={styles.turnHeader}>
-        <Text style={roleStyle(m.role)}>{m.role.toUpperCase()}</Text>
-        {`  ·  ${formatTimestamp(m.created_at)}`}
-      </Text>
-      {bodyText ? <Text style={styles.body}>{bodyText}</Text> : null}
+    <View key={m.id} style={styles.turn}>
+      <View wrap={false}>
+        <Text style={styles.turnHeader}>
+          <Text style={roleStyle(m.role)}>{m.role.toUpperCase()}</Text>
+          {`  ·  ${formatTimestamp(m.created_at)}`}
+        </Text>
+        {toolNode}
+        {bodyNodes.slice(0, leadCount)}
+      </View>
+      {bodyNodes.slice(leadCount)}
       {toolCalls.map((t, i) => (
-        <Text key={`${m.id}-tc-${i}`} style={styles.toolLine}>{t}</Text>
+        <Text key={`${m.id}-tc-${i}`} style={styles.toolLine}>{printable(t)}</Text>
       ))}
-      {toolResult ? <Text style={styles.toolResult}>{toolResult}</Text> : null}
     </View>
   );
 }
@@ -155,11 +167,11 @@ export default function ChatTranscriptPDF({
     <Document>
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
-          <Text style={styles.projectName}>{project.name}</Text>
+          <Text style={styles.projectName}>{printable(project.name)}</Text>
           <Text style={styles.projectMeta}>
-            {project.code}
+            {printable(project.code)}
             {project.stage != null ? ` · Stage ${project.stage}` : ''}
-            {` · ${dateRange} · ${userName} · ${thread.total_turns} turns`}
+            {` · ${printable(dateRange)} · ${printable(userName)} · ${thread.total_turns} turns`}
           </Text>
         </View>
 
@@ -173,7 +185,15 @@ export default function ChatTranscriptPDF({
         <Text style={styles.sectionTitle}>Decisions extracted by AI summariser</Text>
         {decisionsExtracted.length > 0 ? (
           decisionsExtracted.map((d, i) => (
-            <Text key={`dec-${i}`} style={styles.decision}>• {d}</Text>
+            <Text key={`dec-${i}`} style={styles.decision}>
+              {inlineRuns(`• ${d}`).map((run, j) =>
+                run.bold ? (
+                  <Text key={`dec-${i}-bold-${j}`} style={styles.bold}>{run.text}</Text>
+                ) : (
+                  <React.Fragment key={`dec-${i}-plain-${j}`}>{run.text}</React.Fragment>
+                ),
+              )}
+            </Text>
           ))
         ) : (
           <Text style={styles.empty}>No decisions were extracted from this conversation.</Text>

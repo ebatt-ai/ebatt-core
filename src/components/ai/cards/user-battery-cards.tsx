@@ -177,6 +177,7 @@ export function UserBatteryExtractionCard({
 }): React.ReactElement {
   const [state, setState] = useState<CardState>("review");
   const [savedCount, setSavedCount] = useState(0);
+  const [saveWarnings, setSaveWarnings] = useState<string[]>([]);
   const [errorMessage, setErrorMessage] = useState("");
   const [errorIssues, setErrorIssues] = useState<string[]>([]);
 
@@ -209,6 +210,8 @@ export function UserBatteryExtractionCard({
 
       const result = await response.json();
       setSavedCount(result?.result?.savedCount ?? data.batteries.length);
+      const nextWarnings = result?.result?.warnings;
+      setSaveWarnings(Array.isArray(nextWarnings) ? nextWarnings : []);
       setState("confirmed");
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Network error");
@@ -232,6 +235,13 @@ export function UserBatteryExtractionCard({
         <div className="mt-1 text-xs text-[--ok]/70">
           You can view them via &quot;My Batteries&quot; or ask me to list your batteries.
         </div>
+        {saveWarnings.length > 0 && (
+          <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs text-[--warn]/80">
+            {saveWarnings.map((warning, i) => (
+              <li key={i}>{warning}</li>
+            ))}
+          </ul>
+        )}
       </div>
       </ToolCardShell>
     );

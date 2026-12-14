@@ -47,8 +47,8 @@ const MILLIWATTS_PER_KW = 1_000_000;
 
 /**
  * EBATT-554 (#1235): the no-schedule fallback — one step from the card's own voltage and backup
- * duration (SPEC D-6); undefined when either is absent. Used only when the card has no period
- * schedule (EBATT-962 Sprint 4: a schedule is the complete duty cycle and must not gain this row).
+ * duration (SPEC D-6); undefined when either is absent. Used only when the card has no load string
+ * (EBATT-962 Sprint 4 / EBATT-971: a schedule or summary is the complete duty cycle and must not gain this row).
  */
 function singleContinuousStepProfile(params: Record<string, unknown>): LoadProfile | undefined {
   const { totalContinuousLoad: amps, systemVoltage: volts, backupDuration: hours } = params;

@@ -6,8 +6,9 @@ import { resolve } from "node:path";
 
 // jsdom: the page imports @/lib/marketing/vendor-offer, which is `server-only`.
 vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "ebatt.ai" }) }));
 
-import VendorsPage, { dynamic as pageDynamic, metadata } from "@/app/vendors/page";
+import VendorsPage, { dynamic as pageDynamic, generateMetadata } from "@/app/vendors/page";
 import sitemap from "@/app/sitemap";
 
 // EBATT-881 Sprint 3. The owner's copy of 4 December 2026 (PRD §5.1/§5.4), spelled out by hand:
@@ -69,7 +70,8 @@ describe("/vendors (EBATT-881)", () => {
     expect(text).toContain("we do not take a commission on it");
   });
 
-  it("exports the pinned metadata and matching OpenGraph fields", () => {
+  it("exports the pinned metadata and matching OpenGraph fields", async () => {
+    const metadata = await generateMetadata();
     expect(metadata.title).toBe(TITLE);
     expect(metadata.description).toBe(WHAT_YOU_GET);
     expect(metadata.alternates?.canonical).toBe(CANONICAL);
@@ -79,8 +81,8 @@ describe("/vendors (EBATT-881)", () => {
     expect(og?.url).toBe(CANONICAL);
   });
 
-  it("lists /vendors in the sitemap exactly once, as a monthly 0.6 page", () => {
-    const hits = sitemap().filter((entry) => entry.url === CANONICAL);
+  it("lists /vendors in the sitemap exactly once, as a monthly 0.6 page", async () => {
+    const hits = (await sitemap()).filter((entry) => entry.url === CANONICAL);
     expect(hits).toHaveLength(1);
     expect(hits[0].changeFrequency).toBe("monthly");
     expect(hits[0].priority).toBe(0.6);

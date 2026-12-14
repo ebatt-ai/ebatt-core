@@ -11,6 +11,7 @@ import QuoteSourceCard from "./QuoteSourceCard";
 import QuoteMatchPreview, { type RfqRecipient } from "./QuoteMatchPreview";
 import QuoteResponseList from "./QuoteResponseList";
 import QuoteSubmitSection from "./QuoteSubmitSection";
+import { useQuoteSubmitState } from "./useQuoteSubmitState";
 import TechnicalSchedulesPanel from "./TechnicalSchedulesPanel";
 import DocRegisterTable from "@/components/documents/DocRegisterTable";
 import BuyerChargePanel from "@/components/engineering-charge/BuyerChargePanel";
@@ -54,6 +55,9 @@ interface QuoteDetail {
   projectId: string | null;
 }
 
+/** EBATT-785: the quote with the stored recipients GET returns. */
+type QuoteState = QuoteDetail & { recipients?: RfqRecipient[] };
+
 interface MatchOutput {
   matches: { manufacturerId: number; manufacturerName: string; relevanceScore: number; matchReasons: string[]; concerns: string[] }[];
   totalCandidates: number;
@@ -95,10 +99,9 @@ export default function QuoteDetailClient(): React.ReactElement {
   const quoteId = params.id as string;
   const workflowId = searchParams.get("workflow");
 
-  const [quote, setQuote] = useState<(QuoteDetail & { recipients?: RfqRecipient[] }) | null>(null);
+  const [quote, setQuote] = useState<QuoteState | null>(null);
   const [responses, setResponses] = useState<QuoteResponse[]>([]);
   const [matchResults, setMatchResults] = useState<MatchOutput | null>(null);
-  const [submitRouting, setSubmitRouting] = useState<RfqRoutingBlock | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [matchLoading, setMatchLoading] = useState(false);
@@ -126,11 +129,14 @@ export default function QuoteDetailClient(): React.ReactElement {
       setResponses(data.result?.responses ?? []);
       setLinkedWorkflowId(data.result?.workflowId ?? null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load quote");
+      // EBATT-984: a quiet re-read must not replace the page with the error screen or unmount the section that is still reporting a filing failure.
+      if (!quiet) setError(err instanceof Error ? err.message : "Failed to load quote");
     } finally {
       setLoading(false);
     }
   }, [quoteId]);
+
+  const sent = useQuoteSubmitState<QuoteState>({ fetchQuote, setQuote });
 
   const fetchMatches = useCallback(async (): Promise<void> => {
     setMatchLoading(true);
@@ -257,7 +263,7 @@ export default function QuoteDetailClient(): React.ReactElement {
   const isCompleted = quote.status === "completed";
   // A1: after a submit the routing comes from the submit response (a sibling of matchResults);
   // before one it comes from the match response.
-  const routing = submitRouting ?? matchResults?.routing ?? null;
+  const routing = sent.routing ?? matchResults?.routing ?? null;
   const acceptedResponse = responses.find((r) => r.status === "accepted") ?? null;
   const poNumber = isCompleted ? `EB-PO-${quoteId.slice(0, 8).toUpperCase()}` : null;
 
@@ -365,17 +371,9 @@ export default function QuoteDetailClient(): React.ReactElement {
 
             {/* Right column: actions + match preview */}
             <div className="space-y-4">
-              {/* Submit action (draft only) */}
-              {isDraft && (
-                <QuoteSubmitSection
-                  quoteId={quoteId}
-                  routing={routing}
-                  onSubmitted={(data) => {
-                    setQuote((data.quote as QuoteDetail) ?? null);
-                    void fetchQuote(true); // EBATT-785: the card lists the stored recipients, not this response's matches
-                    setSubmitRouting((data.routing as RfqRoutingBlock | null) ?? null);
-                  }}
-                />
+              {/* Submit action: a draft, or a request sent while its documents are still filing (EBATT-984) */}
+              {(isDraft || sent.sectionOpen) && (
+                <QuoteSubmitSection quoteId={quoteId} routing={routing} onSent={sent.onSent} onSubmitted={sent.onSubmitted} />
               )}
 
               {/* Match preview */}

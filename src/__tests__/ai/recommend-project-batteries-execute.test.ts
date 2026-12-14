@@ -23,6 +23,10 @@ vi.mock("@/lib/batteries/selection-engine", async (importOriginal) => ({
 import { createRecommendationTools } from "@/lib/ai/tools/recommendation-tools";
 import type { AIEnv } from "@/lib/ai/provider";
 import { testActor } from "@/__tests__/ai/tools/support/test-actor";
+import { generateReasoning } from "@/lib/batteries/selection-reasoning";
+import type { BatteryRow } from "@/lib/batteries/schemas";
+import type { Configuration } from "@/lib/batteries/selection-schemas";
+import type { DischargeChecks } from "@/lib/batteries/discharge-adequacy";
 
 type Exec = (input: unknown, options: unknown) => Promise<Record<string, unknown>>;
 const OPTS = { toolCallId: "t1", messages: [] };
@@ -84,5 +88,64 @@ describe("recommendProjectBatteries catalogue visibility (EBATT-BUGFIX-1531)", (
       { tenantId: "kereru", scope: "tenant_plus_global" },
       expect.objectContaining({ requiredCapacityAh: 400 }),
     );
+  });
+});
+
+describe("recommendProjectBatteries rating-basis rationale (EBATT-990)", () => {
+  const NOTE =
+    "Rated 100 Ah at 20 h to 1.75 V/cell at 20 °C; compared on the printed rating, not a 10-hour rating.";
+
+  it("should carry the rating note into rationale through the reasoning join (no code change)", async () => {
+    const battery: BatteryRow = {
+      id: 42,
+      manufacturer: "EverExceed",
+      model_name: "12-100G",
+      product_range: "EE Deep Cycle Gel Range",
+      chemistry: "VRLA",
+      nominal_voltage: 12,
+      cell_count: 6,
+      nominal_capacity_ah: 100,
+      weight_kg: 30,
+      dimensions: { length_mm: 330, width_mm: 171, height_mm: 214 },
+      design_life_years: 12,
+      rating_basis: { capacity_rate_hours: 20, end_cell_voltage: 1.75, capacity_ref_temp_c: 20 },
+    };
+    const configuration: Configuration = {
+      cellsInSeries: 6,
+      stringsInParallel: 1,
+      totalUnits: 6,
+      totalWeightKg: 30,
+      providedCapacityAh: 100,
+      capacityMarginPercent: 0,
+    };
+    const checks: DischargeChecks = {
+      peak: { input: null, verdict: { status: "not-applicable" } },
+      continuous: { input: null, verdict: { status: "not-applicable" } },
+    };
+    const reasoning = generateReasoning(battery, configuration, checks);
+    expect(reasoning).toContain(NOTE);
+
+    mockSelect.mockReset();
+    mockSelect.mockResolvedValue({
+      recommendation: {
+        battery,
+        score: { composite: 90, capacityFit: 100, dischargeRateAdequacy: 100, weightEfficiency: 60 },
+        configuration,
+        reasoning,
+      },
+      alternatives: [],
+      excluded: [],
+      metadata: { candidatesEvaluated: 1, candidatesFiltered: 0, processingTimeMs: 1 },
+    });
+
+    const out = await execute({
+      requiredCapacityAh: 100,
+      dcVoltage: 12,
+      chemistryPreference: "VRLA",
+      backupDuration: { hours: 1, minutes: 0 },
+    });
+
+    const recommendations = out.recommendations as Array<{ rationale: string }>;
+    expect(recommendations[0].rationale).toContain(NOTE);
   });
 });

@@ -10,6 +10,7 @@ import {
   type RenderResult,
 } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
+import { NICAD_RESULT_KICKER } from "@/lib/calculations/shared/nicad-surfaces";
 import React from "react";
 import type { LoadStep } from "../../../generated/types";
 import {
@@ -219,9 +220,9 @@ import { CosmicIEEE485SizingCalculator } from "@/components/tools/CosmicIEEE485S
 afterEach(cleanup);
 
 describe("CosmicIEEE485SizingCalculator — Sprint 1c-i Phase B", () => {
-  it("renders header text 'IEEE 485 Battery Sizing Calculator'", () => {
+  it("renders header text 'Standby Battery Sizing Calculator'", () => {
     render(<CosmicIEEE485SizingCalculator />);
-    const headings = screen.getAllByText(/IEEE 485 Battery Sizing Calculator/i);
+    const headings = screen.getAllByText(/Standby Battery Sizing Calculator/i);
     expect(headings.length).toBeGreaterThanOrEqual(1);
   });
 
@@ -531,5 +532,93 @@ describe("CosmicIEEE485SizingCalculator — EBATT-BUGFIX-3044 standard label", (
     expect(panel.getByText("IEEE 485-2020")).toBeInTheDocument();
     expect(screen.getByText(/DUTY CYCLE WORKSHEET/i)).toBeInTheDocument();
     expect(screen.queryByTestId("lithium-sizing-summary")).toBeNull();
+  });
+
+  it("labels a NiCd result carrying the IEEE 1115 method note as NiCd", () => {
+    const nicadResult = {
+      ...ieee485ResultStub,
+      complianceNotes: [
+        "NiCd sizing uses the IEEE Std 1115-2025 section method (6.5.3) at a 20 °C rating basis.",
+      ],
+      sizingProvenance: "out-of-scope-chemistry",
+      capacityRatingBasis: {
+        rateHours: 5,
+        refTempC: 20,
+        endCellVoltage: 1,
+        endVoltageAppliedToCapacity: true,
+      },
+    };
+    mockHookOverrides.value = {
+      batteryType: "nicad",
+      calculatedCapacity: 100,
+      calculationDetails: calcDetailsStub,
+      ieee485Result: nicadResult,
+    };
+    render(<CosmicIEEE485SizingCalculator />);
+
+    const panel = within(screen.getByRole("complementary"));
+    expect(panel.getByText("RESULT · NiCd · IEEE 1115")).toBeInTheDocument();
+    expect(screen.getByText("IEEE STD 1115-2025 · METHOD NOTES")).toBeInTheDocument();
+    expect(screen.getByText("IEEE STD 1115-2025 · SECTION WORKSHEET")).toBeInTheDocument();
+    expect(panel.queryByText("RESULT · IEEE 485")).toBeNull();
+    expect(screen.queryByText("IEEE 485-2020 · COMPLIANCE NOTES")).toBeNull();
+  });
+});
+
+describe("CosmicIEEE485SizingCalculator — standard tag follows the selected type (EBATT-BUGFIX-3501)", () => {
+  beforeEach(() => {
+    mockHookOverrides.value = {};
+  });
+
+  it("shows the NiCd tag and kicker, and no IEEE 485 tag, when NiCd is selected before any result", () => {
+    mockHookOverrides.value = { batteryType: "nicad" };
+    render(<CosmicIEEE485SizingCalculator />);
+
+    expect(screen.getAllByText(/Standby Battery Sizing Calculator/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("IEEE 1115-2025").length).toBeGreaterThanOrEqual(1);
+
+    const panel = within(screen.getByRole("complementary"));
+    expect(panel.getByText(NICAD_RESULT_KICKER)).toBeInTheDocument();
+    expect(panel.queryByText("RESULT · IEEE 485")).toBeNull();
+    expect(screen.queryByText("IEEE 485-2020")).toBeNull();
+  });
+
+  it("keeps the IEEE 485 tag and kicker when VRLA is selected before any result", () => {
+    render(<CosmicIEEE485SizingCalculator />);
+
+    expect(screen.getAllByText("IEEE 485-2020").length).toBeGreaterThanOrEqual(1);
+    const panel = within(screen.getByRole("complementary"));
+    expect(panel.getByText("RESULT · IEEE 485")).toBeInTheDocument();
+    expect(screen.queryByText("IEEE 1115-2025")).toBeNull();
+  });
+
+  it("shows the LFP tag and kicker when lithium is selected before any result", () => {
+    mockHookOverrides.value = { batteryType: "lithium" };
+    render(<CosmicIEEE485SizingCalculator />);
+
+    expect(screen.getAllByText("LFP-2 (eBatt method, ADR-077)").length).toBeGreaterThanOrEqual(1);
+    const panel = within(screen.getByRole("complementary"));
+    expect(panel.getByText("RESULT · LFP-2")).toBeInTheDocument();
+  });
+
+  it("reads IEEE Std 1115-2025 in a NiCd result's Standard row", () => {
+    const nicadResult = {
+      ...ieee485ResultStub,
+      complianceNotes: [
+        "NiCd sizing uses the IEEE Std 1115-2025 section method (6.5.3) at a 20 °C rating basis.",
+      ],
+      sizingProvenance: "out-of-scope-chemistry",
+    };
+    mockHookOverrides.value = {
+      batteryType: "nicad",
+      calculatedCapacity: 100,
+      calculationDetails: calcDetailsStub,
+      ieee485Result: nicadResult,
+    };
+    render(<CosmicIEEE485SizingCalculator />);
+
+    const panel = within(screen.getByRole("complementary"));
+    expect(panel.getByText("IEEE Std 1115-2025")).toBeInTheDocument();
+    expect(panel.getByText(NICAD_RESULT_KICKER)).toBeInTheDocument();
   });
 });

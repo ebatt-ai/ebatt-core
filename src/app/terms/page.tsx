@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MarketingPage, MarketingSection } from "@/components/marketing/MarketingPage";
 import { MarketingProse } from "@/components/marketing/MarketingProse";
 import { LEGAL_LAST_UPDATED, TERMS_VERSION } from "@/lib/legal/versions";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 /**
  * /terms (programme legal-pages-2026-12, EBATT-865). Every visible string is the owner-approved
@@ -16,14 +17,17 @@ import { LEGAL_LAST_UPDATED, TERMS_VERSION } from "@/lib/legal/versions";
 const TITLE = "Terms of Service";
 const DESCRIPTION =
   "The terms on which eBatt.ai is offered: accounts, credits, acceptable use, liability and governing law.";
-const CANONICAL = "https://ebatt.ai/terms";
+const PAGE_URL = "https://ebatt.ai/terms";
 
-export const metadata: Metadata = {
+const PAGE_METADATA: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: CANONICAL },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: CANONICAL, siteName: "eBatt.ai", type: "website" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: PAGE_URL, siteName: "eBatt.ai", type: "website" },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...PAGE_METADATA, ...(await pageMetadata({ path: "/terms" })) };
+}
 
 export default function TermsPage() {
   return (

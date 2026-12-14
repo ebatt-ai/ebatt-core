@@ -63,8 +63,10 @@ const G1_TO_G7: readonly InterviewGateItemId[] = [...G1_TO_G5, "G-6", "G-7"];
 
 /** The current checklist per guide (PRD §9.2). Registration cohorts use NS. */
 export const INTERVIEW_GATE_CHECKLISTS: Readonly<Record<InterviewGuideId, InterviewGateChecklist>> = {
-  A1: checklist("A1", 1, G1_TO_G7),
-  A2: checklist("A2", 1, G1_TO_G7),
+  // @2 (2026-12-14): G-6 names "the manufacturer", as the published ebatt-core does. No A1 or A2
+  // cohort existed, so the bump un-confirmed nothing.
+  A1: checklist("A1", 2, G1_TO_G7),
+  A2: checklist("A2", 2, G1_TO_G7),
   A3: checklist("A3", 1, [...G1_TO_G5, "G-7"]),
   A4: checklist("A4", 1, G1_TO_G4),
   A5: checklist("A5", 1, G1_TO_G4),

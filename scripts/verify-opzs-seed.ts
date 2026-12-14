@@ -9,13 +9,16 @@
  * Legs RA-801a–h: the seeded manufacturer/batteries (a), the discharge table (b), the two
  * mandated exclusions (c), the three printed designations and 22 NULLs (d), the 25 registry
  * products (e), the list route carrying the new fields (f), the detail route (g), and the exact
- * active EverExceed battery total (h).
+ * EverExceed battery total with its active/withdrawn split (h).
  *
  * The manufacturer-scoped queries are scoped to `chemistry = 'VLA'` (and the list route to
  * `chemistry=VLA`) because migration 0129 adds 160 EverExceed NiCd cells under the same
- * manufacturer (EBATT-932). RA-801h asserts the exact migration-seeded total — 185 = 25 OPzS +
- * 160 NiCd — and prints the whole-preview active total as information; it does not gate on that
- * total, because other runtime legs seed their own fixture batteries (EBATT-932 plan F20).
+ * manufacturer (EBATT-932). RA-801h asserts the exact migration-seeded total — 223 = 25 OPzS +
+ * 160 NiCd + 21 High Rate + 17 Deep Cycle Gel (migration 0136, EBATT-990) — and its active/withdrawn
+ * split after EBATT-992's migration 0137: 63 active (25 OPzS + 21 High Rate + 17 Deep Cycle Gel) /
+ * 160 withdrawn. Both sides are exact; the withdrawn leg must be the NiCd cells. It prints the
+ * whole-preview active total as information; it does not gate on that total, because other runtime
+ * legs seed their own fixture batteries (EBATT-932 plan F20).
  *
  * The probe seeds only its own `ra801-` session fixture (one user, personal organisation, owner
  * membership and session row), deletes it in a `finally`, and writes nothing else. It never
@@ -38,8 +41,12 @@ const USER_ID = "ra801-user";
 const ORG_ID = "ra801-org";
 const SESSION_ID = "ra801-session";
 const COOKIE = `${SESSION_CONFIG.COOKIE_NAME}=${SESSION_ID}`;
-/** EBATT-932: the exact migration-seeded EverExceed battery total (25 OPzS + 160 NiCd). */
-const EXPECTED_EVEREXCEED_BATTERIES = 185;
+/** EBATT-932/990: the exact migration-seeded EverExceed battery total (25 OPzS + 160 NiCd + 21 High Rate + 17 Deep Cycle Gel). */
+const EXPECTED_EVEREXCEED_BATTERIES = 223;
+/** EBATT-992 A1: the 160 NiCd cells migration 0137 withdraws; they are the only EverExceed rows it stamps. */
+const EXPECTED_NICD_WITHDRAWN = 160;
+/** EBATT-992 A2: after migration 0137, the 63 still-offered EverExceed rows (25 OPzS + 21 High Rate + 17 Deep Cycle Gel). */
+const EXPECTED_EVEREXCEED_ACTIVE = 63;
 
 type Json = Record<string, unknown>;
 
@@ -285,15 +292,22 @@ async function legG(mfrId: number): Promise<void> {
 }
 
 /**
- * RA-801h (EBATT-932): the exact migration-seeded EverExceed total, 185 = 25 OPzS + 160 NiCd.
- * The whole-preview active total is printed as information only: other runtime legs seed their own
- * fixture batteries into the same preview D1, so it is not a migration-owned count.
+ * RA-801h (EBATT-932, extended by EBATT-990 and tightened by EBATT-992 A1/A2): the exact
+ * migration-seeded EverExceed total, 223 = 25 OPzS + 160 NiCd + 21 High Rate + 17 Deep Cycle Gel,
+ * and its post-0137 split: 63 active / 160 withdrawn NiCd. Both counts are exact — after Sprint 2
+ * the migration is on `main`, so 63 active is the only correct state and a bare "0 or 160" would
+ * pass on a half-applied preview. The whole-preview active total is printed as information only:
+ * other runtime legs seed their own fixture batteries into the same preview D1, so it is not a
+ * migration-owned count.
  */
 function legH(): void {
-  const total = countOf(
-    `SELECT COUNT(*) AS n FROM batteries b
+  const scoped = `FROM batteries b
       JOIN manufacturers m ON b.manufacturer_id = m.id
-      WHERE m.name = ${sqlLit(MANUFACTURER)} AND b.tenant_id = 'ebatt' AND b.deactivated_at IS NULL`,
+      WHERE m.name = ${sqlLit(MANUFACTURER)} AND b.tenant_id = 'ebatt'`;
+  const total = countOf(`SELECT COUNT(*) AS n ${scoped}`);
+  const active = countOf(`SELECT COUNT(*) AS n ${scoped} AND b.deactivated_at IS NULL`);
+  const withdrawnNiCd = countOf(
+    `SELECT COUNT(*) AS n ${scoped} AND b.chemistry = 'NiCd' AND b.deactivated_at IS NOT NULL`,
   );
   const previewTotal = countOf(
     `SELECT COUNT(*) AS n FROM batteries WHERE tenant_id = 'ebatt' AND deactivated_at IS NULL`,
@@ -301,8 +315,12 @@ function legH(): void {
   console.log(`[§8.A] whole-preview active battery total (tenant ebatt, information only): ${previewTotal}`);
   probe.check(
     "801h",
-    total === EXPECTED_EVEREXCEED_BATTERIES,
-    `EverExceed active batteries=${total} (expected ${EXPECTED_EVEREXCEED_BATTERIES} = 25 OPzS + 160 NiCd); ` +
+    total === EXPECTED_EVEREXCEED_BATTERIES &&
+      active === EXPECTED_EVEREXCEED_ACTIVE &&
+      withdrawnNiCd === EXPECTED_NICD_WITHDRAWN &&
+      active + withdrawnNiCd === total,
+    `EverExceed batteries total=${total} (expected ${EXPECTED_EVEREXCEED_BATTERIES} = 25 OPzS + 160 NiCd + 21 High Rate + 17 Deep Cycle Gel), ` +
+      `active=${active} (expected ${EXPECTED_EVEREXCEED_ACTIVE}), withdrawn NiCd=${withdrawnNiCd} (expected ${EXPECTED_NICD_WITHDRAWN}), ` +
       `whole-preview active total=${previewTotal}`,
   );
 }

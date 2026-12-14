@@ -9,6 +9,7 @@ import { tool, generateObject } from 'ai';
 import { z } from 'zod';
 import type { AIEnv } from '../provider';
 import { createProvider, UTILITY_MODEL } from '../provider';
+import { noteModelToolFailure } from '@/lib/ai/tool-failure';
 
 const PROJECT_TYPES = [
   'substation', 'telecom', 'ups', 'data_center', 'industrial', 'renewable', 'other',
@@ -148,9 +149,7 @@ export function createProjectTools(env: AIEnv) {
 
           return result.object;
         } catch (err) {
-          return {
-            error: err instanceof Error ? err.message : 'Project spec analysis failed',
-          };
+          return { error: noteModelToolFailure('analyzeProjectSpec', err).sentence };
         }
       },
     }),

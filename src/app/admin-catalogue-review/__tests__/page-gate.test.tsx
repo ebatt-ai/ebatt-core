@@ -47,7 +47,17 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({ host: "ebatt.ai" }),
 }));
 
+// EBATT-995 Sprint 5: generateMetadata calls @/lib/seo/metadata, which imports "server-only" and,
+// transitively through @/lib/tenant/brand, four more named exports of @/lib/api/tenant. Those
+// exports must exist for the module graph to link; the page passes `index: false` with no path,
+// so pageMetadata never calls them.
+vi.mock("server-only", () => ({}));
+
 vi.mock("@/lib/api/tenant", () => ({
+  DEFAULT_TENANT_ID: "ebatt",
+  isSafeLogoUrl: () => false,
+  tenantBrandFields: () => ({}),
+  tenantSiteSettings: () => ({}),
   resolveTenantFromHost: (...args: unknown[]) => mocks.resolveTenantFromHost(...args),
 }));
 
@@ -66,7 +76,7 @@ vi.mock("@/app/admin-catalogue-review/CatalogueReviewClient", () => ({
 }));
 
 import CatalogueReviewClientMock from "@/app/admin-catalogue-review/CatalogueReviewClient";
-import CatalogueReviewPage from "@/app/admin-catalogue-review/page";
+import CatalogueReviewPage, { generateMetadata } from "@/app/admin-catalogue-review/page";
 
 const OPERATOR_ACTOR = {
   org: null,
@@ -148,5 +158,13 @@ describe("EBATT-714 /admin-catalogue-review page — server-side gate", () => {
     setCloudflareEnv({});
     await expect(CatalogueReviewPage()).rejects.toThrow(/DB binding missing/);
     expect(mocks.getSession).not.toHaveBeenCalled();
+  });
+
+  it("should keep today's metadata and declare noindex, nofollow with no canonical (EBATT-995)", async () => {
+    const metadata = await generateMetadata();
+    expect(metadata.title).toBe("Catalogue Review | eBatt.ai");
+    expect(metadata.description).toBe("Operator review queue for the catalogue registry.");
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.alternates).toBeUndefined();
   });
 });

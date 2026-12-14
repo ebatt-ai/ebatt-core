@@ -1,9 +1,15 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import TypicalOrderOfDocumentsPage, { metadata } from "@/app/guides/typical-order-of-documents/page";
+
+// EBATT-995 Sprint 5: generateMetadata calls @/lib/seo/metadata, which imports "server-only" and,
+// for the canonical, the real request brand (headers → default tenant on ebatt.ai).
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "ebatt.ai" }) }));
+
+import TypicalOrderOfDocumentsPage, { generateMetadata } from "@/app/guides/typical-order-of-documents/page";
 import sitemap from "@/app/sitemap";
 import { TYPICAL_ORDER_OF_DOCUMENTS } from "@/lib/legal/order-of-documents";
 
@@ -82,7 +88,8 @@ describe("/guides/typical-order-of-documents (EBATT-869)", () => {
     expect(occurrences(text, LEDE)).toBe(1);
   });
 
-  it("exports the pinned metadata and matching OpenGraph fields", () => {
+  it("exports the pinned metadata and matching OpenGraph fields", async () => {
+    const metadata = await generateMetadata();
     expect(metadata.title).toBe(TITLE);
     expect(metadata.description).toBe(DESCRIPTION);
     expect(metadata.alternates?.canonical).toBe(CANONICAL);
@@ -92,8 +99,8 @@ describe("/guides/typical-order-of-documents (EBATT-869)", () => {
     expect(og?.url).toBe(CANONICAL);
   });
 
-  it("lists the page in the sitemap exactly once and keeps /trust there once", () => {
-    const entries = sitemap();
+  it("lists the page in the sitemap exactly once and keeps /trust there once", async () => {
+    const entries = await sitemap();
     const hits = entries.filter((entry) => entry.url === CANONICAL);
     expect(hits).toHaveLength(1);
     expect(hits[0].changeFrequency).toBe("yearly");
@@ -110,7 +117,8 @@ describe("/guides/typical-order-of-documents (EBATT-869)", () => {
     }
   });
 
-  it("does not say 'section 7A' in its metadata", () => {
+  it("does not say 'section 7A' in its metadata", async () => {
+    const metadata = await generateMetadata();
     expect(JSON.stringify(metadata)).not.toMatch(/section\s*7A/i);
   });
 });

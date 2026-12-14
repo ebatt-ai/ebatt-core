@@ -162,13 +162,13 @@ const RECOMBINED_NOTE = /Design margin and aging/i;
 const AGING_MISATTRIBUTION = /aging[^.]{0,80}§6\.3\.3/i;
 
 /** The h1 the page server-renders, OUTSIDE the ssr:false calculator surface:
- *  src/app/tools/ieee-485-battery-sizing/page.tsx:88-90. RA-6's job is to prove
+ *  src/app/tools/ieee-485-battery-sizing/page.tsx:95-97. RA-6's job is to prove
  *  RA-5's 200 was the real page and not an error shell — it is NOT a claim about
  *  the calculator, whose markup is not in this document at all. */
-const PAGE_ANCHOR = "IEEE 485 Battery Sizing Calculator";
+const PAGE_ANCHOR = "Standby Battery Sizing Calculator";
 
-/** The rendered <h1> element (page.tsx:88-90). JSX trims the wrapping newlines, so the server emits
- *  `<h1 class="…">IEEE 485 Battery Sizing Calculator</h1>`; the <title> ends "— Free Online Tool…". */
+/** The rendered <h1> element (page.tsx:95-97). JSX trims the wrapping newlines, so the server emits
+ *  `<h1 class="…">Standby Battery Sizing Calculator</h1>`; the <title> ends "— Free Online Tool…". */
 const H1_ANCHOR_RE = new RegExp(`<h1\\b[^>]*>\\s*${PAGE_ANCHOR}\\s*</h1>`);
 
 interface ProbeResult {
@@ -308,7 +308,7 @@ async function main(): Promise<void> {
     slice(page),
   );
   check(
-    `RA-6: that response carries the server-rendered <h1>${PAGE_ANCHOR}</h1> element (page.tsx:88-90) — RA-5's non-vacuity anchor`,
+    `RA-6: that response carries the server-rendered <h1>${PAGE_ANCHOR}</h1> element (page.tsx:95-97) — RA-5's non-vacuity anchor`,
     H1_ANCHOR_RE.test(page.text),
     `status ${page.status}, ${page.text.length} bytes, no <h1> element with that text`,
   );

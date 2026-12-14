@@ -194,6 +194,26 @@ describe("lookupBatteryByModelName", () => {
 
     expect(result).toBeNull();
   });
+
+  it("should select and return the stored deactivated_at flag", async () => {
+    db.mockFirst.mockResolvedValue(
+      makeBatteryDbRow({ deactivated_at: 1700000000 }),
+    );
+
+    const result = await lookupBatteryByModelName(db.db as any, "EBL10");
+
+    expect(result!.deactivated_at).toBe(1700000000);
+    const sql = db.db.prepare.mock.calls[0][0] as string;
+    expect(sql).toContain("b.deactivated_at");
+  });
+
+  it("should leave deactivated_at undefined when the row has no flag", async () => {
+    db.mockFirst.mockResolvedValue(makeBatteryDbRow());
+
+    const result = await lookupBatteryByModelName(db.db as any, "EG-200-12");
+
+    expect(result!.deactivated_at).toBeUndefined();
+  });
 });
 
 describe("getBatterySnapshot", () => {
@@ -249,6 +269,35 @@ describe("getBatterySnapshot", () => {
     expect(snapshot.snapshotTimestamp).toBeGreaterThan(0);
     // Should NOT query D1 when batteryId is null
     expect(db.db.prepare).not.toHaveBeenCalled();
+  });
+
+  it("should still build the full snapshot for a withdrawn row (refusal cannot leak)", async () => {
+    db.mockFirst.mockResolvedValue(
+      makeBatteryDbRow({ deactivated_at: 1700000000 }),
+    );
+
+    const snapshot = await getBatterySnapshot(db.db as any, 10, {
+      offeredModelName: "EG-200-12",
+      offeredChemistry: "VRLA",
+      offeredCapacityAh: 200,
+      offeredVoltage: 12,
+      manufacturerName: "EverExceed",
+    });
+
+    expect(snapshot.id).toBe(10);
+    expect(snapshot.modelName).toBe("EG-200-12");
+    expect(snapshot.manufacturer).toBe("EverExceed");
+    expect(snapshot.chemistry).toBe("VRLA");
+    expect(snapshot.dimensions).toEqual({
+      lengthMm: 522,
+      widthMm: 240,
+      heightMm: 219,
+    });
+    expect(snapshot.snapshotTimestamp).toBeGreaterThan(0);
+
+    // The snapshot SELECT is not deactivation-filtered: a stored quote keeps rendering.
+    const sql = db.db.prepare.mock.calls[0][0] as string;
+    expect(sql).not.toContain("deactivated_at");
   });
 
   it("should fallback to submitted fields when batteryId not found in catalog", async () => {

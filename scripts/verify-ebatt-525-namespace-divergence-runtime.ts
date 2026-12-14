@@ -64,6 +64,7 @@ import { isDeepStrictEqual } from "node:util";
 import { getActiveWorkflow } from "../src/lib/project-workflow/queries";
 import { FIXTURE } from "./seed-runtime-acceptance-e2e";
 import { probeFetch } from "./lib/probe-fetch";
+import { runProbeCommand } from "./lib/probe-command";
 import { SESSION_CONFIG } from "../src/lib/auth/types";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:8788";
@@ -204,10 +205,12 @@ function wranglerArgs(sql: string): string[] {
 
 /** One statement per call: `--json` returns one result object PER statement. Throws on non-zero exit. */
 function runSql(command: string): Array<Record<string, unknown>> {
-  const out = execFileSync("npx", wranglerArgs(command), {
-    encoding: "utf8",
-    stdio: ["ignore", "pipe", "pipe"],
-  });
+  const out = runProbeCommand({
+    label: "wrangler d1 execute DB",
+    file: "npx",
+    args: wranglerArgs(command),
+    redact: [command],
+  }).toString("utf8");
   const parsed: unknown = JSON.parse(out);
   if (Array.isArray(parsed)) {
     return (parsed[0] as { results?: Array<Record<string, unknown>> })?.results ?? [];

@@ -17,13 +17,15 @@
  *   RA-649a  VRLA CN → AU, CIF 50 000: HS 8507.20, 5 % duty ($2 500), 10 % GST ($5 250),
  *            description "5% (indicative) on CIF value (HS 8507.20, AU) (basis indicative)".
  *   RA-649b  VLA CN → NZ, CIF 10 000: HS 8507.20, Free duty, no rate-indicative label.
- *   RA-649c  VRLA CN → US, CIF 50 000: HS 8507.20, 3.4 % duty ($1 576.75) on the FOB goods value, labelled.
+ *   RA-649c  VRLA CN → US, CIF 50 000: HS 8507.20, 3.5 % duty ($1 623.13) on the FOB goods value, labelled.
+ *   RA-1824a  NiCd CN → UK, CIF 10 000: HS 8507.30, 0 % duty, description
+ *            "0% (indicative) on CIF value (HS 8507.30, UK) (basis indicative)".
  *
  * Seed: every leg consumes E2E_SESSION_COOKIE from leg 0300
  * (scripts/seed-runtime-acceptance-e2e.ts); unset means 401 and every leg FAILs.
  *
  * Writes nothing: POST /api/v1/logistics/calculate reads and writes no D1 row.
- * Seven requests against the route's 20/min/user limit. Expectations are literals
+ * Eight requests against the route's 20/min/user limit. Expectations are literals
  * from the spec, never imported from src/lib/logistics, so a table regression
  * cannot move them.
  */
@@ -49,6 +51,7 @@ const ORIGIN_COUNTRY = "CN";
 const NZ = "NZ";
 const AU = "AU";
 const US = "US";
+const UK = "UK";
 const BR = "BR";
 const BASE_FREIGHT_USD = 3000;
 const BATTERY_WEIGHT_KG = 30;
@@ -62,22 +65,25 @@ const HS_LITHIUM = "8507.60";
 const NZ_GST_PERCENT = 15;
 const NZ_FREE_DUTY_PERCENT = 0;
 const AU_DUTY_PERCENT = 5;
-const US_DUTY_PERCENT = 3.4;
+const US_DUTY_PERCENT = 3.5;
 const BR_TAX_PERCENT = 0;
 
 const VRLA_CIF_USD = 50000;
 const VRLA_DUTY_USD = 0;
 const VRLA_VAT_USD = 7500;
-const AU_DUTY_USD = 2500, AU_GST_USD = 5250, US_DUTY_USD = 1576.75;
+const AU_DUTY_USD = 2500, AU_GST_USD = 5250, US_DUTY_USD = 1623.13;
 const VLA_CIF_USD = 10000, LIFEPO4_CIF_USD = 100000, LIFEPO4_VAT_USD = 15000;
 const NICD_CIF_USD = 10000, NICD_VAT_USD = 1500;
+const UK_NICD_DUTY_PERCENT = 0;
+const UK_NICD_CIF_USD = 10000;
 
 const VRLA_NZ_DUTY_DESCRIPTION = "0% on CIF value (HS 8507.20, NZ) (basis indicative)";
 const VRLA_AU_DUTY_DESCRIPTION = "5% (indicative) on CIF value (HS 8507.20, AU) (basis indicative)";
-const VRLA_US_DUTY_DESCRIPTION = "3.4% (indicative) on FOB value (HS 8507.20, US)";
+const VRLA_US_DUTY_DESCRIPTION = "3.5% (indicative) on FOB value (HS 8507.20, US)";
+const UK_NICD_DUTY_DESCRIPTION = "0% (indicative) on CIF value (HS 8507.30, UK) (basis indicative)";
 const LIFEPO4_DUTY_DESCRIPTION = "0% on CIF value (HS 8507.60, NZ) (basis indicative)";
 const INDICATIVE = "(indicative)";
-const NOT_AVAILABLE = "not available";
+const NOT_AVAILABLE = "Not available";
 
 /** Request body shared by every leg; only chemistry, destination and CIF differ. */
 function body(chemistry: string, destinationCountry: string, cifValueUsd: number): Record_ {
@@ -235,6 +241,20 @@ async function nicdNz(): Promise<Outcome> {
   return [ok, observed(r, landed, duty, vat)];
 }
 
+async function nicdUk(): Promise<Outcome> {
+  const r = await call("h", body("NiCd", UK, UK_NICD_CIF_USD));
+  const { landed, error } = landedOf(r);
+  if (landed === null) return [false, error];
+  const duty = lineItem(landed, "Import Duty");
+  const vat = lineItem(landed, "VAT/GST");
+  const ok =
+    landed.hsCode === HS_NICD &&
+    landed.dutyRatePercent === UK_NICD_DUTY_PERCENT &&
+    duty?.amount === 0 &&
+    duty?.description === UK_NICD_DUTY_DESCRIPTION;
+  return [ok, `${observed(r, landed, duty, vat)}, duty text ${JSON.stringify(duty?.description)}`];
+}
+
 async function unsupportedControl(): Promise<Outcome> {
   const r = await call("d", body("VRLA", BR, VRLA_CIF_USD));
   const { landed, error } = landedOf(r);
@@ -277,18 +297,19 @@ async function main(): Promise<void> {
     }),
   );
   await leg(
-    "RA-649c VRLA CN→US is HS 8507.20, 3.4% duty ($1 576.75) on the FOB goods value, labelled indicative",
+    "RA-649c VRLA CN→US is HS 8507.20, 3.5% duty ($1 623.13) on the FOB goods value, labelled indicative",
     leadAcid("g", "VRLA", US, VRLA_CIF_USD, {
       dutyPercent: US_DUTY_PERCENT, dutyUsd: US_DUTY_USD,
       description: VRLA_US_DUTY_DESCRIPTION, indicative: true,
     }),
   );
+  await leg("RA-1824a NiCd CN→UK has 0% duty and keeps the indicative label", nicdUk);
 
   if (failures.length > 0) {
     console.error(`EBATT-643/649 §8.A: ${failures.length} leg(s) failed: ${failures.join(", ")}`);
     process.exit(1);
   }
-  console.log("EBATT-643/649 §8.A: all legs passed (RA-643a–d, RA-649a–c)");
+  console.log("EBATT-643/649 §8.A: all legs passed (RA-643a–d, RA-649a–c, RA-1824a)");
 }
 
 main().catch((err) => {

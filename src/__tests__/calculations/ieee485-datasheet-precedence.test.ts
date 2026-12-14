@@ -138,7 +138,8 @@ describe("EBATT-455 (P23c) Sprint 2 — datasheet-tier precedence and disclosure
   it("S2-1: a curve whose bound is below the table value governs — ktSource datasheet, floored true", () => {
     expect(getKtFactor("vrla", 120, undefined, CURVE_BITES)).toBeCloseTo(0.7, 10);
     const r = sizeVrla([makeLoad(120)], CURVE_BITES);
-    expect(r.subHourFloorApplied).toBe(true);
+    expect(r.subHourFloorApplied).toBe(false);
+    expect(r.datasheetKtApplied).toBe(true);
     expect(r.complianceNotes).toContain(DATASHEET_KT_NOTE);
     expect(r.complianceNotes).not.toContain(SUB_HOUR_FLOOR_NOTE);
     // EBATT-782: retyped, not imported.

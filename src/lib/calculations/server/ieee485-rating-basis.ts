@@ -23,6 +23,7 @@ import {
 } from "../shared/constants-public";
 import { CAPACITY_RATING_FACTORS } from "./tables/kt-factors";
 import { REFERENCE_CELSIUS } from "./tables/temperature-correction-table";
+import { NICAD_RATING_BASIS_TEMP_C } from "../shared/nicad-method";
 
 const MINUTES_PER_HOUR = 60;
 
@@ -77,7 +78,10 @@ export function deriveCapacityRatingBasis(
       : ratingAnchorMinutes(i.batteryType);
   return {
     rateHours: anchorMinutes / MINUTES_PER_HOUR,
-    refTempC: REFERENCE_CELSIUS,
+    // EBATT-964 Sprint 5 / spec §4.9: the NiCd catalogue is printed at 20 °C
+    // (the shipped C5 capacity), not at the lead-acid 25 °C reference.
+    refTempC:
+      i.batteryType === "nicad" ? NICAD_RATING_BASIS_TEMP_C : REFERENCE_CELSIUS,
     endCellVoltage,
     endVoltageAppliedToCapacity:
       endCellVoltage !== null &&

@@ -379,7 +379,7 @@ export default function DevUiPageContent() {
 
   if (state === "unauthenticated") {
     if (typeof window !== "undefined") {
-      window.location.href = "/auth/login?return=/dev/ui";
+      window.location.href = "/auth/login?returnTo=/dev/ui";
     }
     return null;
   }

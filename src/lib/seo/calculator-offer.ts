@@ -12,6 +12,7 @@
  */
 import { CREDIT_COSTS, CREDIT_PACKS } from "@/lib/credits/types";
 import { ANON_CALC_FREE_USES } from "@/lib/quota/anon-calc-quota";
+import { ORGANIZATION_ID, SITE_ORIGIN } from "./schema";
 
 const CENTS_PER_DOLLAR = 100;
 
@@ -61,25 +62,21 @@ export function calculatorOfferDescription(): string {
   );
 }
 
-/** The home page's SoftwareApplication block, moved from src/app/LegacyHomePage.tsx. Only offers.description changes. */
+/** The home page's SoftwareApplication node, moved from src/app/LegacyHomePage.tsx. It joins the home page's `@graph` (EBATT-999). Only offers.description changes. */
 export const homepageJsonLd = {
-  "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  "@id": `${SITE_ORIGIN}/#software`,
   name: "eBatt.ai",
   applicationCategory: "EngineeringApplication",
   operatingSystem: "Web",
   description:
     "The world's first AI-powered battery quote engine. Size, select, and procure industrial battery systems with IEEE 485 and EN 50272-2 compliance.",
-  url: "https://ebatt.ai",
+  url: SITE_ORIGIN,
   offers: {
     "@type": "Offer",
     price: "0",
     priceCurrency: "USD",
     description: calculatorOfferDescription(),
   },
-  creator: {
-    "@type": "Organization",
-    name: "eBatt.ai",
-    url: "https://ebatt.ai",
-  },
+  creator: { "@id": ORGANIZATION_ID },
 };

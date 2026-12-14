@@ -2,12 +2,14 @@
  * Tests for UIMessage format support in POST /api/v1/ai/chat.
  * Sprint 4: Route now accepts both CoreMessage and UIMessage formats.
  */
-import { describe, it, expect, vi, beforeEach, afterAll } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach, afterAll } from "vitest";
+import type { ModelMessage } from "ai";
 // EBATT-564 (#1278): load the chat route's module graph ONCE, during collection,
 // instead of after a module-registry reset inside every case's 10 s hook. The vi.mock
 // calls below are hoisted above these imports.
 import * as providerMod from "@/lib/ai/provider";
 import * as routeMod from "@/app/api/v1/ai/chat/route";
+import { collectEarlierToolResults } from "@/lib/ai/reply-check/turn-history";
 
 // Mock next/server
 vi.mock("next/server", () => ({
@@ -63,7 +65,7 @@ const mockStreamText = vi.fn((_opts: unknown) => ({
   toTextStreamResponse: vi.fn(() => new Response("text-stream", { status: 200 })),
   toUIMessageStreamResponse: vi.fn(() => new Response("ui-stream", { status: 200 })),
 }));
-const convertToModelMessagesSpy = vi.fn(async (msgs: unknown, _opts?: unknown) =>
+const convertToModelMessagesSpy = vi.fn(async (msgs: unknown, _opts?: unknown): Promise<unknown[]> =>
   (msgs as Array<{ role: string; parts?: Array<{ type: string; text?: string }> }>).map((m) => ({
     role: m.role,
     content: m.parts?.filter((p) => p.type === "text").map((p) => ({ type: "text" as const, text: p.text ?? "" })) ?? [],
@@ -104,11 +106,30 @@ vi.mock("@/lib/ai/cache", () => ({
   CACHE_TTL: { BATTERY_SEARCH: 3600, BATTERY_DETAIL: 3600, COMPARE_BATTERIES: 3600, MANUFACTURERS: 86400, CALCULATION: 300, DISCHARGE_RATE: 3600 },
 }));
 
-// Mock context pruner — passthrough
-vi.mock("@/lib/ai/context-pruner", () => ({
-  pruneMessages: (msgs: unknown[]) => msgs,
-  pruneModelMessages: (msgs: unknown[]) => msgs,
+// Mock context pruner — mutable delegate so the EBATT-3361 route tests can make it
+// actually drop messages; reset to the identity in afterEach.
+const pruner = vi.hoisted(() => ({
+  pruneModelMessages: (msgs: unknown[]): unknown[] => msgs,
+  pruneMessages: (msgs: unknown[]): unknown[] => msgs,
 }));
+vi.mock("@/lib/ai/context-pruner", () => ({
+  pruneMessages: (msgs: unknown[]) => pruner.pruneMessages(msgs),
+  pruneModelMessages: (msgs: unknown[]) => pruner.pruneModelMessages(msgs),
+}));
+
+// EBATT-3361: capture the history handed to the reply check without changing the
+// rest of the transform module.
+const replyCheckCapture = vi.hoisted(() => ({ messages: [] as unknown[] }));
+vi.mock("@/lib/ai/reply-check/transform", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/ai/reply-check/transform")>();
+  return {
+    ...actual,
+    replyCheckHistory: (messages: unknown[]) => {
+      replyCheckCapture.messages = messages;
+      return actual.replyCheckHistory(messages as never);
+    },
+  };
+});
 
 function createMockRequest(body: unknown): any {
   return {
@@ -149,6 +170,13 @@ describe("POST /api/v1/ai/chat — UIMessage format", () => {
     vi.setSystemTime(clockMs);
     getAIEnv.mockReturnValue(VALID_ENV);
     mockAuth.mockResolvedValue(VALID_AUTH);
+    replyCheckCapture.messages = [];
+  });
+
+  afterEach(() => {
+    pruner.pruneModelMessages = (msgs) => msgs;
+    pruner.pruneMessages = (msgs) => msgs;
+    replyCheckCapture.messages = [];
   });
 
   it("should accept UIMessage format with parts array", async () => {
@@ -312,5 +340,57 @@ describe("POST /api/v1/ai/chat — UIMessage format", () => {
     });
     const res = await POST(req);
     expect(res.status).toBe(200);
+  });
+
+  // EBATT-3361: a long UIMessage chat whose first tool result the pruner drops must still
+  // seed the reply check with that result, while streamText keeps getting the pruned prompt.
+  it("should seed the reply check with the pre-prune tool result while streamText gets the pruned prompt", async () => {
+    const history = [
+      {
+        role: "assistant",
+        content: [{ type: "tool-call", toolCallId: "c1", toolName: "calculateIEEE485", input: {} }],
+      },
+      {
+        role: "tool",
+        content: [
+          { type: "tool-result", toolCallId: "c1", toolName: "calculateIEEE485", output: { backupDuration: 8 } },
+        ],
+      },
+      { role: "user", content: "Backup time was 8 h before the change." },
+    ];
+    convertToModelMessagesSpy.mockResolvedValueOnce(history);
+    pruner.pruneModelMessages = (msgs) => msgs.filter((m) => (m as { role?: string }).role !== "tool");
+
+    const req = createMockRequest({
+      messages: [{ id: "msg-1", role: "user", parts: [{ type: "text", text: "hello" }] }],
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+
+    const opts = mockStreamText.mock.calls[0][0] as { messages: Array<{ role: string }> };
+    expect(opts.messages.some((m) => m.role === "tool")).toBe(false);
+
+    expect(replyCheckCapture.messages).toContainEqual(expect.objectContaining({ role: "tool" }));
+    expect(collectEarlierToolResults(replyCheckCapture.messages as ModelMessage[])).toContainEqual(
+      expect.objectContaining({ output: { backupDuration: 8 } }),
+    );
+  });
+
+  // EBATT-3361 guard: the CoreMessage lane passes the pre-prune history too.
+  it("should pass the pre-prune CoreMessage history to the reply check", async () => {
+    pruner.pruneMessages = (msgs) => msgs.slice(1);
+
+    const req = createMockRequest({
+      messages: [
+        { role: "system", content: "system preamble" },
+        { role: "user", content: "hello" },
+      ],
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+
+    const opts = mockStreamText.mock.calls[0][0] as { messages: Array<{ role: string; content: unknown }> };
+    expect(opts.messages).toEqual([{ role: "user", content: "hello" }]);
+    expect(replyCheckCapture.messages).toHaveLength(2);
   });
 });

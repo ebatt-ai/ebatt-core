@@ -47,6 +47,7 @@ import {
   INDUSTRY_FACTORS_DISPLAY as INDUSTRY_FACTORS,
   IEEE485_OUT_OF_SECTION_CELL,
   lfpStandardLabel,
+  standardTagForBatteryType,
   STANDARD_VOLTAGES,
   marginFactorToPercent,
 } from "@/lib/calculations/shared/constants-public";
@@ -107,7 +108,17 @@ import { VentilationDesignSummary } from "./VentilationDesignSummary";
 import { IEEE485VentilationForm } from "./IEEE485VentilationForm";
 import { IEEE485CellCountSummary } from "./IEEE485CellCountSummary";
 import { IEEE485RatingBasisLine } from "./IEEE485RatingBasisLine";
+import { IEEE485NicdMethodLine } from "./IEEE485NicdMethodLine";
 import { IEEE485ChargeCompensationLine } from "./IEEE485ChargeCompensationLine";
+import {
+  NICAD_COMPLIANCE_KICKER,
+  NICAD_PROVENANCE_COPY,
+  NICAD_RESULT_KICKER,
+  NICAD_WORKSHEET_KICKER,
+  NICAD_WORKSHEET_NOTE,
+  nicadResultCarriesMethod,
+} from "@/lib/calculations/shared/nicad-surfaces";
+import { GENERIC_ESTIMATE_LABEL } from "@/lib/calculations/shared/ieee485-chemistry-scope";
 import {
   TEMPERATURE_INPUT_HINT,
   TEMPERATURE_INPUT_LABEL,
@@ -916,7 +927,30 @@ export function CosmicIEEE485SizingCalculator() {
   // never on `batteryType`. `ieee485Result` is the route result, so a saved
   // pre-LFP-1 lithium result has no block and keeps the IEEE 485 labels.
   const isLithiumResult = ieee485Result?.lithiumSizing != null;
+  // EBATT-993: gate the NiCd surfaces on the engine's method note, never on the
+  // chemistry string alone, so a stored pre-964 result keeps the IEEE 485 layout.
+  const isNicadResult =
+    !isLithiumResult &&
+    batteryType.trim().toLowerCase() === "nicad" &&
+    nicadResultCarriesMethod(ieee485Result);
   const resultVersion = lfpMethodVersionOf(ieee485Result?.lithiumSizing?.methodVersion);
+  // EBATT-BUGFIX-3501: the standard tag follows the SELECTED battery type; the
+  // result-driven strings below keep switching on the engine's result blocks.
+  const standardTag = standardTagForBatteryType(batteryType);
+  const isNicadSelected = batteryType.trim().toLowerCase() === "nicad";
+  const isLithiumSelected = batteryType.trim().toLowerCase() === "lithium";
+  const emptyPanelKicker = isLithiumSelected
+    ? `RESULT · ${resultVersion}`
+    : isNicadSelected
+      ? NICAD_RESULT_KICKER
+      : "RESULT · IEEE 485";
+  const resultKicker = ieee485Result
+    ? isLithiumResult
+      ? `RESULT · ${resultVersion}`
+      : isNicadResult
+        ? NICAD_RESULT_KICKER
+        : "RESULT · IEEE 485"
+    : emptyPanelKicker;
   // EBATT-945 §4.6: a lithium result seeds Add Charger from its own recharge
   // block; the C/10–C/5 toggle is not rendered for lithium and the button is
   // enabled only for a sized recharge whose charge temperature is not blocked.
@@ -931,7 +965,9 @@ export function CosmicIEEE485SizingCalculator() {
 
   const rightPanel = (
     <>
-      <Kicker color="rim">{isLithiumResult ? `RESULT · ${resultVersion}` : "RESULT · IEEE 485"}</Kicker>
+      <Kicker color="rim">
+        {resultKicker}
+      </Kicker>
       <div className="mt-3 flex items-baseline gap-1">
         <Num size="xl" color="rim" weight={600}>
           {calculatedCapacity != null ? calculatedCapacity.toLocaleString() : "—"}
@@ -961,7 +997,7 @@ export function CosmicIEEE485SizingCalculator() {
               },
               {
                 label: "Standard",
-                value: isLithiumResult ? lfpStandardLabel(resultVersion) : "IEEE 485-2020",
+                value: isLithiumResult ? lfpStandardLabel(resultVersion) : isNicadResult ? "IEEE Std 1115-2025" : "IEEE 485-2020",
               },
             ]}
           />
@@ -1192,11 +1228,11 @@ export function CosmicIEEE485SizingCalculator() {
     <>
     {/* Phase R — WorkflowProgressBar at top of fragment (reviewer-decided option b, attempt-09) */}
     {wfState?.workflowId && <WorkflowProgressBar workflowId={wfState.workflowId} />}
-    {/* EBATT-BUGFIX-3044: the shell title and tag name the TOOL, which sizes
-        lead-acid to IEEE 485; only the result panel switches per result. */}
+    {/* EBATT-BUGFIX-3501: the shell title names the TOOL; the standard tag
+        follows the selected battery type. */}
     <CalculatorShell
-      title="IEEE 485 Battery Sizing Calculator"
-      standard="IEEE 485-2020"
+      title="Standby Battery Sizing Calculator"
+      standard={standardTag}
       sections={sections}
       currentSectionId={currentSectionId}
       onSectionChange={setCurrentSectionId}
@@ -1206,9 +1242,9 @@ export function CosmicIEEE485SizingCalculator() {
       <div className="px-6 pt-6 pb-4 border-b border-rim-hair">
         <div className="flex items-center gap-3">
           <h1 className="font-display text-ink-bright text-xl leading-tight">
-            IEEE 485 Battery Sizing Calculator
+            Standby Battery Sizing Calculator
           </h1>
-          <Pill status="ok" label="IEEE 485-2020" />
+          <Pill status="ok" label={standardTag} />
         </div>
       </div>
 
@@ -2099,11 +2135,19 @@ export function CosmicIEEE485SizingCalculator() {
           </Plate>
 
           {ieee485Result && (
-            <IEEE485CellCountSummary result={ieee485Result} variant="cosmic" />
+            <IEEE485CellCountSummary
+              result={ieee485Result}
+              variant="cosmic"
+              attributeIeee485={!isNicadResult}
+            />
           )}
 
           {ieee485Result && (
             <IEEE485RatingBasisLine result={ieee485Result} variant="cosmic" />
+          )}
+
+          {ieee485Result && isNicadResult && (
+            <IEEE485NicdMethodLine result={ieee485Result} variant="cosmic" />
           )}
 
           {ieee485Result && (
@@ -2134,7 +2178,9 @@ export function CosmicIEEE485SizingCalculator() {
               {!isLithiumResult && ieee485Result && ieee485Result.periods.length > 0 && (
                 <Plate level={1} className="p-4">
                   <div className="flex items-center gap-2 mb-3">
-                    <Kicker color="rim">IEEE 485-2020 · DUTY CYCLE WORKSHEET</Kicker>
+                    <Kicker color="rim">
+                      {isNicadResult ? NICAD_WORKSHEET_KICKER : "IEEE 485-2020 · DUTY CYCLE WORKSHEET"}
+                    </Kicker>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-xs">
@@ -2192,9 +2238,11 @@ export function CosmicIEEE485SizingCalculator() {
                   </div>
                   <p className="mt-3 text-xs text-ink-3">
                     <span className="text-warn">★</span> Last period of the governing section S ={" "}
-                    {ieee485Result.worstCasePeriod} (IEEE 485-2020 §6.4.2: the battery is sized on
-                    the largest section total, not on the whole cycle). Periods after it fall
-                    outside that section and show {IEEE485_OUT_OF_SECTION_CELL}.
+                    {ieee485Result.worstCasePeriod}{" "}
+                    {isNicadResult
+                      ? NICAD_WORKSHEET_NOTE
+                      : "(IEEE 485-2020 §6.4.2: the battery is sized on the largest section total, not on the whole cycle)."}{" "}
+                    Periods after it fall outside that section and show {IEEE485_OUT_OF_SECTION_CELL}.
                   </p>
                 </Plate>
               )}
@@ -2202,14 +2250,21 @@ export function CosmicIEEE485SizingCalculator() {
               {/* ── Phase I: IEEE 485-2020 Compliance Notes ── */}
               {!isLithiumResult && ieee485Result && ieee485Result.complianceNotes.length > 0 && (
                 <Plate level={1} className="p-4" accent="rim">
-                  <Kicker color="rim">IEEE 485-2020 · COMPLIANCE NOTES</Kicker>
+                  <Kicker color="rim">
+                    {isNicadResult ? NICAD_COMPLIANCE_KICKER : "IEEE 485-2020 · COMPLIANCE NOTES"}
+                  </Kicker>
                   <ul className="mt-3 text-sm text-ink-2 space-y-1">
-                    {ieee485Result.complianceNotes.map((note, i) => (
-                      <li key={i} className="flex gap-2">
-                        <span className="text-ok shrink-0">•</span>
-                        <span>{note}</span>
-                      </li>
-                    ))}
+                    {ieee485Result.complianceNotes.map((note, i) => {
+                      // EBATT-993 amendment 5b: display-only filter — the table
+                      // note below repeats the same basis. Never change the note.
+                      if (isNicadResult && i === 0 && note === GENERIC_ESTIMATE_LABEL) return null;
+                      return (
+                        <li key={i} className="flex gap-2">
+                          <span className="text-ok shrink-0">•</span>
+                          <span>{note}</span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </Plate>
               )}
@@ -2223,7 +2278,9 @@ export function CosmicIEEE485SizingCalculator() {
                 <Plate level={1} className="p-4" accent="rim">
                   <Kicker color="rim">{SIZING_PROVENANCE_HEADING}</Kicker>
                   <p className="mt-3 text-sm text-ink-2">
-                    {SIZING_PROVENANCE_COPY[ieee485Result.sizingProvenance]}
+                    {isNicadResult
+                      ? NICAD_PROVENANCE_COPY
+                      : SIZING_PROVENANCE_COPY[ieee485Result.sizingProvenance]}
                   </p>
                 </Plate>
               )}

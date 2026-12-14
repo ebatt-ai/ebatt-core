@@ -103,6 +103,46 @@ describe("LoadStepsPreviewSection", () => {
     ).toBeInTheDocument();
   });
 
+  it("T-981-13: lists each skipped entry with its reason and wraps the full text", () => {
+    render(
+      <LoadStepsPreviewSection
+        loadSteps={{
+          status: "ok",
+          steps: [makeStep("Standing load", 480, 2.5)],
+          skippedCount: 2,
+          skipped: [
+            { entry: "CT, continuous, 5A", reason: "no_duration" },
+            { entry: "UPS, continuous, 5kVA, 60min", reason: "unparseable" },
+          ],
+        }}
+      />,
+    );
+    expect(screen.getByText("Skipped Entries (2)")).toBeInTheDocument();
+    expect(screen.getByText("CT, continuous, 5A")).toBeInTheDocument();
+    expect(screen.getByText("no duration")).toBeInTheDocument();
+    expect(screen.getByText("UPS, continuous, 5kVA, 60min")).toBeInTheDocument();
+    expect(screen.getByText("unrecognised format")).toBeInTheDocument();
+    expect(
+      screen.queryByText("2 entries skipped — no duration or unparseable"),
+    ).not.toBeInTheDocument();
+    // Amendment A6: no truncation; the full entry text is readable in the document.
+    const entry = screen.getByText("CT, continuous, 5A");
+    expect(entry.className).not.toContain("truncate");
+    expect(entry.className).toContain("break-words");
+  });
+
+  it("T-981-13: keeps the count-only sentence for a payload with no skipped entries", () => {
+    render(
+      <LoadStepsPreviewSection
+        loadSteps={{ status: "ok", steps: [makeStep("Relays", 30, 0.5)], skippedCount: 2 }}
+      />,
+    );
+    expect(
+      screen.getByText("2 entries skipped — no duration or unparseable"),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Skipped Entries (2)")).not.toBeInTheDocument();
+  });
+
   it("renders nothing when loadSteps is undefined (plan #4)", () => {
     const { container } = render(<LoadStepsPreviewSection loadSteps={undefined} />);
     expect(container.firstChild).toBeNull();

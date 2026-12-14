@@ -17,15 +17,18 @@ import { resolveTenantFromHost, tenantCatalogScope } from "@/lib/api/tenant";
 import { listComponents } from "@/lib/components/queries";
 import { listComponentsQuerySchema } from "@/lib/components/schemas";
 import type { D1Database, KVNamespace } from "@/lib/cloudflare-types";
+import { pageMetadata } from "@/lib/seo/metadata";
 import { getRequestTenantBrand } from "@/lib/tenant/brand";
 import RoomLayout3DClient from "../room-layout-3d/RoomLayout3DClient";
 
 export const dynamic = "force-dynamic";
 
 // DSC-PW-S1 (EBATT-585): "Design Studio | <product name>" for a branded tenant; eBatt title unchanged.
+// EBATT-995 (A2): public and indexable; its canonical is the answering origin plus /design-studio.
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await getRequestTenantBrand();
   return {
+    ...(await pageMetadata({ path: "/design-studio" })),
     title: `Design Studio | ${brand.productName ?? "eBatt.ai"}`,
     description:
       "3D battery room design studio — arrangement optimization, hydrogen safety, ventilation, and engineering drawings.",

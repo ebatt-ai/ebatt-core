@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import AdrIndexPage, { metadata } from "@/app/methodology/adr/page";
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "ebatt.ai" }) }));
+
+import AdrIndexPage, { generateMetadata } from "@/app/methodology/adr/page";
 import { ADR_IEEE485_METHOD_SLUGS, ADR_RECORDS, type AdrIndexRow } from "@/lib/marketing/generated-adr-content";
 import { isAdrRecordFile } from "../../../scripts/lib/adr-records";
 
@@ -77,7 +80,8 @@ describe("/methodology/adr (EBATT-578)", () => {
     expect(links).toEqual(expected.map((r) => [`/methodology/adr/${r.slug}`, r.title]));
   });
 
-  it("carries the title, description and canonical URL in its metadata", () => {
+  it("carries the title, description and canonical URL in its metadata", async () => {
+    const metadata = await generateMetadata();
     expect(metadata.title).toBe(TITLE);
     expect(metadata.description).toBe(DESCRIPTION);
     expect(metadata.alternates?.canonical).toBe(CANONICAL);

@@ -28,6 +28,7 @@ import type { BatteryReviewState } from "@/lib/batteries/review-caveat";
 import { getDesignReviewOffer } from "@/lib/design-review/offer";
 import ProjectPageClient from "./ProjectPageClient";
 import { brandPageMetadata, getRequestTenantBrand } from "@/lib/tenant/brand";
+import { pageMetadata } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -39,8 +40,10 @@ const PAGE_METADATA: Metadata = {
 };
 
 // BS_S2 (EBATT-895): "<short title> | <site name>" on a site with brandedHome; unchanged elsewhere.
+// EBATT-995: the page declares noindex and no canonical (signed-in page).
 export async function generateMetadata(): Promise<Metadata> {
-  return brandPageMetadata(PAGE_METADATA, await getRequestTenantBrand(), "Project");
+  const page = { ...PAGE_METADATA, ...(await pageMetadata({ index: false })) };
+  return brandPageMetadata(page, await getRequestTenantBrand(), "Project");
 }
 
 export default async function ProjectPage(props: {

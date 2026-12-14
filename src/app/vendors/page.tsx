@@ -4,6 +4,7 @@ import { MarketingPage, MarketingSection } from "@/components/marketing/Marketin
 import { MarketingProse } from "@/components/marketing/MarketingProse";
 import { VENDOR_TIER_PRICE_LABEL, vendorCostSentence } from "@/lib/marketing/vendor-offer";
 import { isVendorStatementsEnabled } from "@/lib/statements/switch";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 /**
  * /vendors (EBATT-881, CM_S1). Every visible string is the owner's copy of 4 December 2026
@@ -25,14 +26,17 @@ const NO_COMMISSION =
   "eBatt.ai introduces buyers to vendors. We are not a party to any contract between them and we do not take a commission on it.";
 const STATEMENT_PARAGRAPH =
   "Each month we show you which of your quotes buyers accepted. eBatt charges no fee on them.";
-const CANONICAL = "https://ebatt.ai/vendors";
+const PAGE_URL = "https://ebatt.ai/vendors";
 
-export const metadata: Metadata = {
+const PAGE_METADATA: Metadata = {
   title: TITLE,
   description: WHAT_YOU_GET,
-  alternates: { canonical: CANONICAL },
-  openGraph: { title: TITLE, description: WHAT_YOU_GET, url: CANONICAL, siteName: "eBatt.ai", type: "website" },
+  openGraph: { title: TITLE, description: WHAT_YOU_GET, url: PAGE_URL, siteName: "eBatt.ai", type: "website" },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...PAGE_METADATA, ...(await pageMetadata({ path: "/vendors" })) };
+}
 
 export default function VendorsPage() {
   const statementsEnabled = isVendorStatementsEnabled();

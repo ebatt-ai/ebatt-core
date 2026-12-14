@@ -27,6 +27,8 @@ vi.mock("@/components/manufacturer/ManufacturerPortalClient", () => ({
   default: () => React.createElement("div", { "data-testid": "portal-client-stub" }),
 }));
 // EBATT-895 Sprint 3: the tools index page now imports the server-only brand module.
+// EBATT-995 Sprint 5: generateMetadata also reaches @/lib/seo/metadata, which imports "server-only".
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/tenant/brand", () => ({
   getRequestTenantBrand: async () => ({
     tenantId: "ebatt",

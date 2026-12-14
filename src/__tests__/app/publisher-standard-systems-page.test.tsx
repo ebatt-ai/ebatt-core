@@ -26,6 +26,7 @@ vi.mock("next/headers", () => ({
     get: (_name: string) =>
       mocks.cookieValue === undefined ? undefined : { value: mocks.cookieValue },
   }),
+  headers: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -44,7 +45,10 @@ vi.mock("@/components/publisher/PublisherConsoleClient", () => ({
   },
 }));
 
-import PublisherStandardSystemsPage, { dynamic, metadata } from "@/app/publisher/standard-systems/page";
+import PublisherStandardSystemsPage, {
+  dynamic,
+  generateMetadata,
+} from "@/app/publisher/standard-systems/page";
 import { buildSeedingCopy } from "@/lib/credits/seeding-copy";
 
 beforeEach(() => {
@@ -88,9 +92,16 @@ describe("/publisher/standard-systems page wrapper (EBATT-680)", () => {
     expect(mocks.lastProps?.seedingCopy).toEqual(buildSeedingCopy(now));
   });
 
-  it("is force-dynamic and carries the console metadata", () => {
+  it("is force-dynamic and carries the console metadata (EBATT-995)", async () => {
     expect(dynamic).toBe("force-dynamic");
+
+    const metadata = await generateMetadata();
+
     expect(metadata.title).toBe("Standard systems | eBatt.ai");
-    expect(metadata.description).toBe("Maintain your organisation's DC standard-system range.");
+    expect(metadata.description).toBe(
+      "Maintain your organisation's DC standard-system range.",
+    );
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.alternates).toBeUndefined();
   });
 });

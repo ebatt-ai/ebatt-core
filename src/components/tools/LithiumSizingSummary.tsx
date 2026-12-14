@@ -98,6 +98,24 @@ export function LithiumSizingSummary({ lithiumSizing, catalogue }: LithiumSizing
             </p>
           </div>
         )}
+        {lithiumSizing.currentMap && (
+          <div data-testid="lithium-current-map" className="mt-2 space-y-1">
+            {lithiumSizing.currentMap.messages.map((message) => (
+              <p key={message} className="text-xs text-ink-3">
+                {message}
+              </p>
+            ))}
+            <p className="text-xs text-ink-3" data-testid="lithium-current-map-steps">
+              {lithiumSizing.currentMap.steps
+                .map((step) =>
+                  step.limitA === null
+                    ? `step ${step.stepIndex + 1}: no cell at or below ${(step.startStateOfCharge * 100).toFixed(1)} %`
+                    : `step ${step.stepIndex + 1}: ${step.moduleCurrentA?.toFixed(1)} A of ${step.limitA} A per module (${step.stateOfChargePct} % row)`,
+                )
+                .join(" · ")}
+            </p>
+          </div>
+        )}
         {factors.startingCharge && (
           <p className="text-xs text-ink-3" data-testid="lithium-starting-charge">
             Starting charge: {(factors.startingCharge.value * 100).toFixed(1)} % (

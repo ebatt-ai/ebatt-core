@@ -72,7 +72,7 @@ describe("home-page testimonial section placement (EBATT-968)", () => {
   it("should place the section after the calculator tiles and before the CTA on CosmicHomePage (case 20)", () => {
     const { container } = render(React.createElement(CosmicHomePage));
     const stub = stubOf(container);
-    expect(after(stub, heading("IEEE 485 Battery Sizing"))).toBe(true);
+    expect(after(stub, heading("Standby Battery Sizing"))).toBe(true);
     expect(before(stub, heading(CTA))).toBe(true);
   });
 

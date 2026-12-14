@@ -2,8 +2,8 @@
  * EBATT-805 Sprint 1 — migration 0108 adds `incoterm` and `origin_country` to
  * `quote_responses` and to `offers` (K2.1, owner decision OD-6).
  *
- * Real SQLite (Node 22 `node:sqlite` via scripts/lib/local-d1-sqlite.ts) with the full migration
- * history applied in filename order. Proves: the file is the only 0108 (M1), the SQL is additive
+ * Real SQLite (Node 22 `node:sqlite` via scripts/lib/local-d1-sqlite.ts) with every
+ * earlier migration applied in filename order. Proves: the file is the only 0108 (M1), the SQL is additive
  * only and carries no DEFAULT/CHECK (M1), the four columns exist as nullable TEXT with no default
  * (M2), and rows seeded before the migration survive untouched with both new columns NULL (M3/M4,
  * amendment 5).
@@ -28,12 +28,12 @@ const COLUMNS = ["incoterm", "origin_country"];
 let tmpRoot: string;
 let template: string;
 
-/** Applies every migration except 0108, in filename order, to a template database. */
+/** Applies every migration before 0108, in filename order, to a template database. */
 function buildTemplate(file: string): void {
   const db = openSqlite(file);
   try {
     const files = readdirSync(dir)
-      .filter((name) => name.endsWith(".sql") && name !== FILE)
+      .filter((name) => name.endsWith(".sql") && name < FILE)
       .sort();
     expect(files.length).toBeGreaterThan(100);
     for (const name of files) execSqlOn(db, readFileSync(join(dir, name), "utf8"));

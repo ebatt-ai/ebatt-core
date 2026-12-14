@@ -48,7 +48,7 @@ describe('calculateLandedCost — goods anchor without freight is partial (EBATT
     expect(line(result, 'Base Freight').amount).toBeNull();
     expect(line(result, 'Fuel Surcharge').amount).toBeNull();
     expect(line(result, 'Marine Insurance').amount).toBeNull();
-    expect(line(result, 'Import Duty').amount).toBe(68); // 3.4% of the FOB goods value
+    expect(line(result, 'Import Duty').amount).toBe(70); // 3.5% of the FOB goods value
     expect(line(result, 'VAT/GST').amount).toBe(0); // US 0% rate is provably 0
     expect(line(result, 'Terminal Handling').amount).toBe(800);
     expect(line(result, 'Customs Clearance').amount).toBe(150);
@@ -61,7 +61,7 @@ describe('calculateLandedCost — goods anchor without freight is partial (EBATT
       'Marine Insurance',
     ]);
     expect(result.totalLandedCostUsd).toBeNull();
-    expect(result.estimatedSubtotalUsd).toBe(3168);
+    expect(result.estimatedSubtotalUsd).toBe(3170);
     expect(result.estimatedSubtotalUsd).toBe(numericTotal(result));
   });
 

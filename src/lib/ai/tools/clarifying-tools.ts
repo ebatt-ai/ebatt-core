@@ -10,6 +10,7 @@ import { tool, generateObject } from 'ai';
 import { z } from 'zod';
 import type { AIEnv } from '../provider';
 import { createProvider, UTILITY_MODEL } from '../provider';
+import { noteModelToolFailure } from '@/lib/ai/tool-failure';
 
 const SPEC_MODEL = UTILITY_MODEL;
 const MAX_OUTPUT_TOKENS = 4096;
@@ -169,9 +170,7 @@ export function createClarifyingTools(env: AIEnv) {
 
           return result.object;
         } catch (err) {
-          return {
-            error: err instanceof Error ? err.message : 'Failed to generate clarifying questions',
-          };
+          return { error: noteModelToolFailure('askClarifyingQuestions', err).sentence };
         }
       },
     }),

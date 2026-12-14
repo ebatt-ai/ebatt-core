@@ -29,6 +29,14 @@ import {
 import { CAPACITY_RATING_FACTORS } from "@/lib/calculations/server/tables/kt-factors";
 import { REFERENCE_CELSIUS } from "@/lib/calculations/server/tables/temperature-correction-table";
 import { resolveDesignMargin } from "@/lib/calculations/shared/lithium-defaults";
+import {
+  NICAD_CONSTANT_POTENTIAL_NOTE,
+  NICAD_METHOD_NOTE_TABLE,
+  NICAD_RATING_BASIS_TEMP_C,
+  NICAD_STATE_OF_CHARGE_NOTE,
+  nicadAgeingNote,
+} from "@/lib/calculations/shared/nicad-method";
+import { GENERIC_ESTIMATE_LABEL } from "@/lib/calculations/shared/ieee485-chemistry-scope";
 import { DATASHEET_ANCHOR_MINUTES } from "@/lib/calculations/server/tables/kt-datasheet-derive";
 import {
   ENVELOPE_BAND_MAX_MINUTES,
@@ -152,7 +160,7 @@ describe("EBATT-724 — rating anchors and the derivation module", () => {
     expect(ENVELOPE_BAND_MAX_MINUTES).toBe(ratingAnchorMinutes("vrla"));
   });
 
-  it("case 2: rateHours is 8 and refTempC is REFERENCE_CELSIUS for all four chemistries", () => {
+  it("case 2: rateHours is 8; refTempC is 20 for nicad and REFERENCE_CELSIUS for the rest", () => {
     for (const batteryType of CHEMISTRIES) {
       const basis = deriveCapacityRatingBasis({
         batteryType,
@@ -161,7 +169,9 @@ describe("EBATT-724 — rating anchors and the derivation module", () => {
         governingTiers: [],
       });
       expect(basis.rateHours).toBe(8);
-      expect(basis.refTempC).toBe(REFERENCE_CELSIUS);
+      expect(basis.refTempC).toBe(
+        batteryType === "nicad" ? NICAD_RATING_BASIS_TEMP_C : REFERENCE_CELSIUS,
+      );
     }
   });
 
@@ -283,6 +293,7 @@ describe("EBATT-724 — the engine always appends capacityRatingBasis", () => {
     );
     expect(nicad, "engine returned null").not.toBeNull();
     expect(nicad!.capacityRatingBasis?.rateHours).toBe(8);
+    expect(nicad!.capacityRatingBasis?.refTempC).toBe(NICAD_RATING_BASIS_TEMP_C);
     expect(nicad!.capacityRatingBasis?.endCellVoltage).toBeNull();
 
     // EBATT-912 Sprint 3: lithium returns before the section method, so it
@@ -311,7 +322,7 @@ describe("EBATT-724 — the engine always appends capacityRatingBasis", () => {
     };
     expect(deriveCapacityRatingBasis(nicadDatasheet)).toEqual({
       rateHours: 5,
-      refTempC: 25,
+      refTempC: NICAD_RATING_BASIS_TEMP_C,
       endCellVoltage: 1,
       endVoltageAppliedToCapacity: true,
     });
@@ -363,7 +374,7 @@ describe("EBATT-724 — the engine always appends capacityRatingBasis", () => {
     expect(r!.sizingProvenance).toBe("out-of-scope-chemistry");
     expect(r!.capacityRatingBasis).toEqual({
       rateHours: 5,
-      refTempC: 25,
+      refTempC: NICAD_RATING_BASIS_TEMP_C,
       endCellVoltage: 1,
       endVoltageAppliedToCapacity: true,
     });
@@ -456,10 +467,79 @@ function vlaEnvelopeOverride(
   return expected;
 }
 
+/**
+ * EBATT-964 Sprint 5 — the two NiCd corpus entries (both at 25 °C, so no answer
+ * moves) carry the new IEEE 1115 note block. `withoutBasis` already removes
+ * `capacityRatingBasis`, so the note array is the only key this sprint moves.
+ * Mirrors `vlaEnvelopeOverride`: enumerate the changed key only, never regenerate
+ * the snapshot.
+ */
+const NICAD_CORPUS_NOTES = [
+  GENERIC_ESTIMATE_LABEL,
+  NICAD_METHOD_NOTE_TABLE,
+  "Design margin of 15% applied.",
+  nicadAgeingNote(1.2, false),
+  NICAD_STATE_OF_CHARGE_NOTE,
+  NICAD_CONSTANT_POTENTIAL_NOTE,
+] as const;
+
+function nicadCorpusOverride(
+  captured: Record<string, unknown>,
+): Record<string, unknown> {
+  const expected = JSON.parse(JSON.stringify(captured)) as Record<
+    string,
+    unknown
+  >;
+  expected.complianceNotes = [...NICAD_CORPUS_NOTES];
+  return expected;
+}
+
+/**
+ * EBATT-986: the datasheet-governed entries are enumerated from the captured
+ * notes, not a hand-typed id list. `subHourFloorApplied` no longer counts a
+ * datasheet-governed bit (it is the envelope tier only); the datasheet tier
+ * reports itself through the optional `datasheetKtApplied` key, emitted only
+ * when true. The snapshot itself is never regenerated.
+ */
+function hasDatasheetNote(result: Record<string, unknown>): boolean {
+  return (result.complianceNotes as string[]).some((n) =>
+    n.startsWith("Cell-specific datasheet factor applied:"),
+  );
+}
+
+function hasEnvelopeNote(result: Record<string, unknown>): boolean {
+  return (result.complianceNotes as string[]).some(
+    (n) =>
+      n.startsWith("Conservative envelope bound applied:") ||
+      n.startsWith("Conservative VLA envelope bound applied:"),
+  );
+}
+
+function datasheetCorpusOverride(
+  captured: Record<string, unknown>,
+): Record<string, unknown> {
+  const expected = JSON.parse(JSON.stringify(captured)) as Record<
+    string,
+    unknown
+  >;
+  // A mixed entry (datasheet + envelope) keeps `subHourFloorApplied: true`;
+  // a datasheet-only entry was captured with the old any-bound rollup `true`.
+  if (!hasEnvelopeNote(captured)) expected.subHourFloorApplied = false;
+  expected.datasheetKtApplied = true;
+  return expected;
+}
+
 describe("EBATT-724 — A2 corpus replay (byte identity of every pre-existing key)", () => {
   it("case 10: replays the RA-724a request and all 70 corpus entries", () => {
     const fixture = loadFixture();
     expect(fixture.corpus).toHaveLength(70);
+    // EBATT-986: exactly 8 datasheet-only entries (S2-1-V0..V3, S2-6-V0..V3)
+    // and 4 mixed ones (S2-8-V0..V3). A third pattern is a finding.
+    const datasheetEntries = fixture.corpus.filter((e) =>
+      hasDatasheetNote(e.result),
+    );
+    expect(datasheetEntries).toHaveLength(12);
+    expect(datasheetEntries.filter((e) => hasEnvelopeNote(e.result))).toHaveLength(4);
 
     // The top-level request goes through the route's argument list, as captured.
     const parsed = ieee485InputSchema.parse(fixture.request);
@@ -522,10 +602,15 @@ describe("EBATT-724 — A2 corpus replay (byte identity of every pre-existing ke
         expect(Object.keys(r!), entry.id).not.toContain("capacityRatingBasis");
         continue;
       }
+      const datasheet = hasDatasheetNote(entry.result);
       const expected =
         entry.id === "matrix-06-vla-60min-25C-1.15"
           ? vlaEnvelopeOverride(entry.result)
-          : entry.result;
+          : entry.args.batteryType === "nicad"
+            ? nicadCorpusOverride(entry.result)
+            : datasheet
+              ? datasheetCorpusOverride(entry.result)
+              : entry.result;
       expect(withoutBasis(r!), entry.id).toEqual(expected);
       expect(Object.keys(r!).at(-1), entry.id).toBe("chargeVoltageCompensation");
       expect(Object.keys(r!).at(-2), entry.id).toBe("capacityRatingBasis");
@@ -534,8 +619,12 @@ describe("EBATT-724 — A2 corpus replay (byte identity of every pre-existing ke
           ...Object.keys(entry.result),
           "capacityRatingBasis",
           "chargeVoltageCompensation",
+          ...(datasheet ? ["datasheetKtApplied"] : []),
         ].sort(),
       );
+      if (!datasheet) {
+        expect(Object.keys(r!), entry.id).not.toContain("datasheetKtApplied");
+      }
     }
   });
 });

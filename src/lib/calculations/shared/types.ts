@@ -40,11 +40,16 @@ export interface DutyCyclePeriod {
   cumulativeCellSize: number;
   activeLoads: string[];
   /**
-   * EBATT-419: true when this period's `Kt` was capped by the sub-hour VRLA
-   * conservative floor rather than taken from the shipped Annex A table.
-   * EBATT-437 / ADR-015: from Sprint 3 the `Kt` in question is the one resolved
+   * EBATT-419: true when this period's `Kt` was capped by a conservative bound
+   * rather than taken from the shipped Annex A table. The bound is the class
+   * envelope for VRLA/VLA (the tier that inherited the sub-hour floor's role
+   * when EBATT-448 widened the band to 480 minutes) or, since EBATT-455 for
+   * lead-acid and EBATT-946 for NiCd, a product's own measured datasheet
+   * curve. EBATT-437 / ADR-015: the `Kt` in question is the one resolved
    * WITHIN the governing section `S*`, not at the end of the duty cycle.
    * EBATT-484: ratified by ADR-016 (ruling l.i); no longer provisional.
+   * EBATT-986: a datasheet-governed bit no longer sets the result-level
+   * `subHourFloorApplied`; it sets `datasheetKtApplied`.
    */
   ktFloorApplied: boolean;
   /**
@@ -172,11 +177,29 @@ export interface IEEE485Result {
   effectiveEfficiency: number;
   tempMarginAdjustment: number;
   /**
-   * EBATT-419: true when at least one period's `Kt` was capped by the sub-hour
-   * VRLA conservative floor. When true, `complianceNotes` carries
-   * `SUB_HOUR_FLOOR_NOTE`. Ratified by ADR-016 (ruling l.i).
+   * EBATT-419: true when at least one period of the governing section had its
+   * `Kt` capped by the conservative envelope bound — the tier that inherited
+   * the sub-hour floor's role when EBATT-448 widened the band to 480 minutes.
+   * When true, `complianceNotes` carries `SUB_HOUR_FLOOR_NOTE` (VRLA) or
+   * `VLA_ENVELOPE_NOTE` (VLA). Ratified by ADR-016 (ruling l.i) for the bound.
+   *
+   * EBATT-986: NARROWED. It is no longer "some bound bit": a period whose `Kt`
+   * came from a product's own measured datasheet curve (EBATT-455 lead-acid,
+   * EBATT-946 NiCd) does NOT set this flag; that case sets `datasheetKtApplied`
+   * instead. The pre-EBATT-986 any-bound rollup is recoverable as
+   * `subHourFloorApplied || datasheetKtApplied === true`.
    */
   subHourFloorApplied: boolean;
+  /**
+   * EBATT-986: true when at least one period of the governing section had its
+   * `Kt` capped by a product's own measured datasheet curve (the `datasheet`
+   * tier). Present ONLY when true: a result with no datasheet-governed period
+   * (table-only or envelope-only) omits the key, so every such result —
+   * including the frozen lead-acid corpus — keeps its exact byte shape.
+   * Recover the old any-bound rollup with
+   * `subHourFloorApplied || datasheetKtApplied === true`.
+   */
+  datasheetKtApplied?: boolean;
   /**
    * EBATT-445 / ADR-020 (m).3: true when at least one period of the GOVERNING
    * section had its `Kt` held at the table's last measured key. When true,

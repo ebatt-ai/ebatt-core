@@ -24,11 +24,11 @@ export const SIZE_AND_CHECK: readonly FeatureEntry[] = [
     checkedOn: "2026-12-10",
   },
   {
-    id: "nicd-sizing", name: "Nickel-cadmium sizing", section: "size",
-    what: "Offered in the sizing calculator, on a generic table.",
-    limit: "IEEE 485 does not cover NiCd, and IEEE 1115 is not built. Do not quote from it.",
+    id: "nicd-ieee1115", name: "Nickel-cadmium sizing (IEEE 1115)", section: "size",
+    what: "Sizes NiCd by the IEEE Std 1115-2025 section method, with manufacturer temperature derating by plate type and discharge time.",
+    limit: "Derating is provisional where the cell maker's own data is not held. Sintered-plate cells are not sized below 20 °C, and no NiCd is sized below -20 °C. Without matching printed rows, the rating factor is the generic table, whose source is not recorded.",
     access: "open", action: "try", tryIt: { href: "/tools/ieee-485-battery-sizing" }, gate: null,
-    checkedOn: "2026-12-08",
+    checkedOn: "2026-12-13",
   },
   {
     id: "h2-ventilation", name: "Hydrogen ventilation (EN 50272-2)", section: "size",

@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import AboutPage, { metadata } from "@/app/about/page";
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "ebatt.ai" }) }));
+
+import AboutPage, { generateMetadata } from "@/app/about/page";
 
 // EBATT-577. Plan appendix §8 as corrected by APPENDIX-CORRECTIONS-2026-10-03.md §8a and §8b, and
 // the plan's decision-D4 sentence, spelled out here on purpose: importing them from the page would
@@ -54,7 +57,8 @@ describe("/about (EBATT-577)", () => {
     expect(text).not.toMatch(/\b(?:seamless|unified|end-to-end)\b/i);
   });
 
-  it("carries the appendix title and meta description, and the canonical URL", () => {
+  it("carries the appendix title and meta description, and the canonical URL", async () => {
+    const metadata = await generateMetadata();
     expect(metadata.title).toBe("About");
     expect(metadata.description).toBe("Who builds eBatt, where, and under what company.");
     expect(metadata.alternates?.canonical).toBe("https://ebatt.ai/about");

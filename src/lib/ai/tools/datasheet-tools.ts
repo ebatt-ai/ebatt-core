@@ -7,6 +7,8 @@
 import { generateObject } from "ai";
 import { createProvider, UTILITY_MODEL } from "@/lib/ai/provider";
 import { extractedDatasheetSchema, type ExtractedDatasheet } from "@/lib/import-export/extraction-schemas";
+import { noteModelToolFailure } from "@/lib/ai/tool-failure";
+import type { ExtractionFailureCode } from "@/lib/project-documents/extraction-failure";
 
 /** Hints provided by the admin to improve extraction accuracy. */
 export interface ExtractionHints {
@@ -22,9 +24,12 @@ export interface ExtractionResult {
   data: ExtractedDatasheet;
 }
 
-/** Error from an extraction attempt. */
+/** Error from an extraction attempt. EBATT-983: `error` is eBatt's sentence, never the provider's. */
 export interface ExtractionError {
   success: false;
+  /** The provider code the failure was logged with. */
+  code: ExtractionFailureCode;
+  /** eBatt's sentence for `code`; the provider's own text is in the Worker log only. */
   error: string;
 }
 
@@ -152,8 +157,7 @@ export async function extractBatterySpecs(
 
     return { success: true, data: result.object };
   } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Unknown extraction error";
-    return { success: false, error: message };
+    const failure = noteModelToolFailure("extractBatterySpecs", err);
+    return { success: false, code: failure.code, error: failure.sentence };
   }
 }

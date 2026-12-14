@@ -3,7 +3,7 @@
  * Tests Zod schema validation, prompt builder, answer formatting,
  * tool creation, system prompt content, and error handling.
  */
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { BATTERY_ASSISTANT_PROMPT } from "../lib/ai/system-prompts";
 import {
   clarifyingQuestionsSchema,
@@ -18,6 +18,7 @@ import type {
   ClarifyingQuestion,
 } from "../lib/ai/tools/clarifying-tools";
 import type { AIEnv } from "../lib/ai/provider";
+import { failureSentence } from "../lib/project-documents/extraction-failure";
 import { TOOL_DISPLAY_NAMES } from "../components/ai/ToolResultCard";
 
 // EBATT-700 (#1842): the failure case must not call Anthropic over HTTPS. The
@@ -42,8 +43,14 @@ function createMockEnv(): AIEnv {
   };
 }
 
-/** EBATT-700 (#1842): the message the mocked provider rejects with. */
-const PROVIDER_FAILURE = "mocked provider failure";
+/** EBATT-983: the AI SDK's 401 shape; `extractionFailureCode` reads `statusCode` by shape. */
+function providerAuthError(): Error {
+  return Object.assign(new Error("invalid x-api-key"), { statusCode: 401 });
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 /** Valid clarifying questions fixture for schema tests. */
 const VALID_QUESTIONS: ClarifyingQuestionsResult = {
@@ -331,8 +338,9 @@ describe("createClarifyingTools", () => {
     expect(toolDef.inputSchema.shape).toHaveProperty("projectType");
   });
 
-  it("tool returns error object on execute failure", async () => {
-    vi.mocked(generateObject).mockReset().mockRejectedValueOnce(new Error(PROVIDER_FAILURE));
+  it("tool returns eBatt's provider_auth sentence on execute failure (EBATT-983)", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(generateObject).mockReset().mockRejectedValueOnce(providerAuthError());
     const env = createMockEnv();
     const tools = createClarifyingTools(env);
     const toolDef = tools.askClarifyingQuestions as unknown as {
@@ -344,8 +352,21 @@ describe("createClarifyingTools", () => {
       missingFields: ["voltage"],
     });
 
-    expect(result).toEqual({ error: PROVIDER_FAILURE });
+    expect(result).toEqual({ error: failureSentence("provider_auth") });
+    expect(JSON.stringify(result)).not.toContain("x-api-key");
+    expect(JSON.stringify(result)).not.toContain("authentication_error");
     expect(generateObject).toHaveBeenCalledTimes(1);
+    const lines = spy.mock.calls.map(
+      ([line]) => JSON.parse(String(line)) as Record<string, unknown>,
+    );
+    expect(lines).toContainEqual(
+      expect.objectContaining({
+        event: "ai_tool_error",
+        tool: "askClarifyingQuestions",
+        kind: "model",
+        code: "provider_auth",
+      }),
+    );
   });
 });
 

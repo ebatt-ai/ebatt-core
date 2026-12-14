@@ -5,6 +5,14 @@ import JsonLd from "@/components/seo/JsonLd";
 import { calculatorOfferDescription } from "@/lib/seo/calculator-offer";
 import { IEEE485_ACCURACY_NOTICE } from "@/lib/calculations/shared/constants-public";
 import { brandPageMetadata, getRequestTenantBrand } from "@/lib/tenant/brand";
+import { pageMetadata } from "@/lib/seo/metadata";
+import {
+  breadcrumbJsonLd,
+  organizationJsonLd,
+  softwareApplicationJsonLd,
+  structuredDataGraph,
+  websiteJsonLd,
+} from "@/lib/seo/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +20,7 @@ const PAGE_METADATA: Metadata = {
   title:
     "IEEE 485 Battery Sizing Calculator — Free Online Tool | eBatt.ai",
   description:
-    "Calculate battery capacity per IEEE 485 standard. Professional-grade sizing for substation, UPS, and telecommunications DC systems. Free for 3 uses.",
+    "Size standby batteries: lead-acid per IEEE 485, NiCd per IEEE 1115 and lithium (LFP). Professional-grade sizing for substation, UPS, and telecommunications DC systems. Free for 3 uses.",
   keywords: [
     "IEEE 485",
     "battery sizing calculator",
@@ -22,13 +30,10 @@ const PAGE_METADATA: Metadata = {
     "UPS battery sizing",
     "stationary battery",
   ],
-  alternates: {
-    canonical: "https://ebatt.ai/tools/ieee-485-battery-sizing",
-  },
   openGraph: {
     title: "IEEE 485 Battery Sizing Calculator | eBatt.ai",
     description:
-      "Calculate battery capacity per IEEE 485 standard. Professional-grade sizing for substation, UPS, and telecommunications DC systems.",
+      "Size standby batteries: lead-acid per IEEE 485, NiCd per IEEE 1115 and lithium (LFP). Professional-grade sizing for substation, UPS, and telecommunications DC systems.",
     url: "https://ebatt.ai/tools/ieee-485-battery-sizing",
     siteName: "eBatt.ai",
     type: "website",
@@ -45,25 +50,23 @@ const PAGE_METADATA: Metadata = {
     card: "summary_large_image",
     title: "IEEE 485 Battery Sizing Calculator | eBatt.ai",
     description:
-      "Calculate battery capacity per IEEE 485 standard. Professional-grade sizing for substation, UPS, and telecommunications DC systems.",
+      "Size standby batteries: lead-acid per IEEE 485, NiCd per IEEE 1115 and lithium (LFP). Professional-grade sizing for substation, UPS, and telecommunications DC systems.",
     images: ["https://ebatt.ai/images/og-ieee485.png"],
   },
 };
 
 // BS_S2 (EBATT-895): "<short title> | <site name>" on a site with brandedHome; unchanged elsewhere.
 export async function generateMetadata(): Promise<Metadata> {
-  return brandPageMetadata(PAGE_METADATA, await getRequestTenantBrand(), "IEEE 485 Battery Sizing Calculator");
+  const brand = await getRequestTenantBrand();
+  const page = { ...PAGE_METADATA, ...(await pageMetadata({ path: "/tools/ieee-485-battery-sizing" })) };
+  return brandPageMetadata(page, brand, "IEEE 485 Battery Sizing Calculator");
 }
 
-const jsonLdData = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
+const jsonLdData = softwareApplicationJsonLd({
+  path: "/tools/ieee-485-battery-sizing",
   name: "IEEE 485 Battery Sizing Calculator",
-  applicationCategory: "EngineeringApplication",
-  operatingSystem: "Web",
-  url: "https://ebatt.ai/tools/ieee-485-battery-sizing",
   description:
-    "Calculate battery capacity per IEEE 485 standard. Professional-grade sizing for substation, UPS, and telecommunications DC systems.",
+    "Size standby batteries: lead-acid per IEEE 485, NiCd per IEEE 1115 and lithium (LFP). Professional-grade sizing for substation, UPS, and telecommunications DC systems.",
   featureList: [
     "IEEE 485 compliance",
     "Multi-step duty cycle support",
@@ -77,27 +80,33 @@ const jsonLdData = {
     priceCurrency: "USD",
     description: calculatorOfferDescription(),
   },
-  creator: {
-    "@type": "Organization",
-    name: "eBatt.ai",
-    url: "https://ebatt.ai",
-  },
-};
+});
+
+const JSON_LD = structuredDataGraph([
+  organizationJsonLd(),
+  websiteJsonLd(),
+  breadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Tools", path: "/tools" },
+    { name: "Standby Battery Sizing", path: "/tools/ieee-485-battery-sizing" },
+  ]),
+  jsonLdData,
+]);
 
 export default async function IEEE485BatterySizingPage() {
   const ui = await readUiFlag();
   return (
     <>
-      <JsonLd data={jsonLdData} />
+      <JsonLd data={JSON_LD} />
       <div className="min-h-screen bg-slate-950 text-slate-100">
         <header className="border-b border-slate-800 bg-slate-900/50">
           <div className="container mx-auto px-6 py-6">
             <h1 className="text-3xl font-bold text-white mb-2">
-              IEEE 485 Battery Sizing Calculator
+              Standby Battery Sizing Calculator
             </h1>
             <p className="text-slate-400">
-              Professional battery sizing calculations following IEEE 485-2020
-              standards
+              Lead-acid per IEEE Std 485-2020, nickel-cadmium per IEEE Std
+              1115-2025, and lithium (LFP) by eBatt&apos;s standby method.
             </p>
             {/* Accuracy notice — copy lives in IEEE485_ACCURACY_NOTICE so this
                 and the PDF report cannot drift. See issues #697 and #700. */}

@@ -63,7 +63,14 @@ async function fetchPage(path: string, cookie: string | null): Promise<Page | nu
 const ok200 = (page: Page | null): page is Page => page?.status === HTTP_OK;
 const statusOf = (page: Page | null): string => (page ? `status ${page.status}` : "no response");
 
-/** Every parsed `offers` object in the page's ld+json blocks, in document order. */
+/** The block's own node, or each node of its `@graph` (EBATT-999 moved the pages onto a graph). */
+function graphNodes(data: unknown): Array<Record<string, unknown>> {
+  const root = data as Record<string, unknown> | null;
+  const graph = root?.["@graph"];
+  return Array.isArray(graph) ? (graph as Array<Record<string, unknown>>) : root ? [root] : [];
+}
+
+/** Every parsed `offers` object among the page's ld+json nodes, top-level or in `@graph`, in document order. */
 function offersOf(html: string): LdOffer[] {
   const out: LdOffer[] = [];
   const blocks = /<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g;
@@ -74,8 +81,10 @@ function offersOf(html: string): LdOffer[] {
     } catch {
       continue;
     }
-    const offers = (data as { offers?: unknown } | null)?.offers;
-    if (offers !== null && typeof offers === "object") out.push(offers as LdOffer);
+    for (const node of graphNodes(data)) {
+      const offers = node.offers;
+      if (offers !== null && typeof offers === "object") out.push(offers as LdOffer);
+    }
   }
   return out;
 }

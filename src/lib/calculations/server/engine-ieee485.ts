@@ -69,6 +69,13 @@ import {
   NICAD_IEEE1115_KT_BASIS,
   NICAD_IEEE1115_DATASHEET_NOTE,
 } from "./tables/kt-nicad-derive";
+import {
+  NICAD_SHORT_TIME_WARNING,
+  NicadSizingInputError,
+  type NicadPlateType,
+} from "../shared/nicad-method";
+import { resolveNicadDerating } from "./nicad/temperature";
+import { buildNicadComplianceNotes } from "./nicad/notes";
 import { walkSections, type ResolveTt } from "./ieee485-section-walk";
 import {
   buildVoltageWindowInputs,
@@ -596,6 +603,15 @@ export function generateComplianceNotes(
    * table (the `sizingProvenance` fallback), for callers that size nothing.
    */
   governingTiers: readonly KtTier[] = [],
+  /**
+   * EBATT-964 Sprint 5: the NiCd note block (`server/nicad/notes.ts`, spec §4.7).
+   * When present it is pushed and the method/Kt/margin/temperature pushes below
+   * are skipped, so a NiCd result prints the IEEE 1115 block instead of the
+   * out-of-scope pair. Optional and last: every non-NiCd caller and every existing
+   * test stays byte-identical. The envelope, datasheet, long-end-clamp and
+   * class-degrade pushes after it still run.
+   */
+  nicadNotes?: readonly string[],
 ): { warnings: string[]; complianceNotes: string[] } {
   const warnings: string[] = [];
   const complianceNotes: string[] = [];
@@ -641,41 +657,50 @@ export function generateComplianceNotes(
   // temperature notes drop their clause cites. A SCOPE branch, not the retracted
   // A4: no arm names an annex table. The envelope and datasheet arms cannot fire
   // for these two chemistries (envelope: vrla and vla; datasheet: vrla and vla).
-  const scoped = isIeee485Scoped(batteryType);
-  // EBATT-424 §3.3: describes the method that was run. "Sized per …" asserted
-  // conformance, which this engine cannot substantiate (two confirmed §6
-  // violations, IEEE485-SOURCES.md); the attribution itself is correct.
-  if (scoped) {
-    complianceNotes.push(IEEE485_METHOD_NOTE);
-  } else if (batteryType === "nicad" && datasheetGoverned) {
-    // EBATT-946 S3: a datasheet-governed NiCd states its IEEE 1115-2025 basis in
-    // place of the generic "not implemented yet" pair. A table-governed NiCd keeps
-    // the pair byte-identically.
-    complianceNotes.push(NICAD_IEEE1115_KT_BASIS);
+  //
+  // EBATT-964 Sprint 5: a NiCd result carries its own §4.7 block instead of the
+  // out-of-scope pair, so the four pushes below are skipped when `nicadNotes` is
+  // present. The envelope/datasheet/long-end/class-degrade pushes after it still
+  // run, so the engine keeps appending `NICAD_IEEE1115_DATASHEET_NOTE`.
+  if (nicadNotes) {
+    complianceNotes.push(...nicadNotes);
   } else {
-    complianceNotes.push(...outOfScopeChemistryNotes(batteryType));
-  }
-  // EBATT-782 (#714, ruling F; ADR-016 (j.ii)): one note naming exactly the tiers that
-  // produced the governing section's Kt values: the generic table, the class envelope or
-  // the product's own curve. It replaces the EBATT-424 catalogue attribution, which was
-  // false on the table arm. Position 2 and the arity are unchanged (A7). The two
-  // disclosures below keep their own gates; `envelopeGoverned` and `datasheetGoverned`
-  // equal `governingTiers.includes(tier)` (SPEC §2).
-  if (scoped) {
-    complianceNotes.push(ktProvenanceNote(batterySpec.name, governingTiers));
-  }
-  complianceNotes.push(
-    `Design margin of ${marginFactorToPercent(designMargin)}% applied${clauseCite(scoped, IEEE485_DESIGN_MARGIN_CLAUSE)}.`,
-  );
-  // EBATT-461 (A01) / ADR-018 (k): additionally gated on `!outsideStandard`.
-  // Below 4.4 °C the factor is a clamp, not a table read, so attributing it to
-  // §6.3.2 would assert a provenance the value does not have — the claim/effect
-  // breach class EBATT-424 and EBATT-457 exist to prevent. The below-table
-  // warning above carries the disclosure instead.
-  if (temperature !== 25 && !temperatureVerdict?.outsideStandard) {
+    const scoped = isIeee485Scoped(batteryType);
+    // EBATT-424 §3.3: describes the method that was run. "Sized per …" asserted
+    // conformance, which this engine cannot substantiate (two confirmed §6
+    // violations, IEEE485-SOURCES.md); the attribution itself is correct.
+    if (scoped) {
+      complianceNotes.push(IEEE485_METHOD_NOTE);
+    } else if (batteryType === "nicad" && datasheetGoverned) {
+      // EBATT-946 S3: a datasheet-governed NiCd states its IEEE 1115-2025 basis in
+      // place of the generic "not implemented yet" pair. A table-governed NiCd keeps
+      // the pair byte-identically.
+      complianceNotes.push(NICAD_IEEE1115_KT_BASIS);
+    } else {
+      complianceNotes.push(...outOfScopeChemistryNotes(batteryType));
+    }
+    // EBATT-782 (#714, ruling F; ADR-016 (j.ii)): one note naming exactly the tiers that
+    // produced the governing section's Kt values: the generic table, the class envelope or
+    // the product's own curve. It replaces the EBATT-424 catalogue attribution, which was
+    // false on the table arm. Position 2 and the arity are unchanged (A7). The two
+    // disclosures below keep their own gates; `envelopeGoverned` and `datasheetGoverned`
+    // equal `governingTiers.includes(tier)` (SPEC §2).
+    if (scoped) {
+      complianceNotes.push(ktProvenanceNote(batterySpec.name, governingTiers));
+    }
     complianceNotes.push(
-      `Temperature correction factor ${temperatureFactor.toFixed(3)} applied${clauseCite(scoped, IEEE485_TEMPERATURE_CLAUSE)}.`,
+      `Design margin of ${marginFactorToPercent(designMargin)}% applied${clauseCite(scoped, IEEE485_DESIGN_MARGIN_CLAUSE)}.`,
     );
+    // EBATT-461 (A01) / ADR-018 (k): additionally gated on `!outsideStandard`.
+    // Below 4.4 °C the factor is a clamp, not a table read, so attributing it to
+    // §6.3.2 would assert a provenance the value does not have — the claim/effect
+    // breach class EBATT-424 and EBATT-457 exist to prevent. The below-table
+    // warning above carries the disclosure instead.
+    if (temperature !== 25 && !temperatureVerdict?.outsideStandard) {
+      complianceNotes.push(
+        `Temperature correction factor ${temperatureFactor.toFixed(3)} applied${clauseCite(scoped, IEEE485_TEMPERATURE_CLAUSE)}.`,
+      );
+    }
   }
   // EBATT-455 (P23c): gated on `envelopeGoverned` specifically (renamed from
   // `subHourFloorApplied`) so a datasheet-governed period never emits the
@@ -797,6 +822,14 @@ export function calculateIEEE485BatterySize(
    * section method (SPEC §4.3/§5 Sprint 3); every other chemistry ignores it.
    */
   lithiumQuery?: LithiumSizingQuery,
+  /**
+   * EBATT-964 Sprint 5. The NiCd plate type resolved by the route from the loaded
+   * battery row (`resolveNicadPlateType`). Optional and last, defaulted to
+   * `"unknown"`, so every existing caller is byte-compatible and the AI tool and
+   * workflow step (which pass no plate type) size on the most cautious pocket
+   * curve. Non-NiCd calls never read it.
+   */
+  nicadPlateType: NicadPlateType = "unknown",
 ): IEEE485Result | null {
   if (loads.length === 0) return null;
 
@@ -871,7 +904,7 @@ export function calculateIEEE485BatterySize(
     };
   }
 
-  const { periods, totalDuration } = buildDutyCyclePeriods(
+  const { periods: builtPeriods, totalDuration } = buildDutyCyclePeriods(
     loads,
     batteryType,
     voltage,
@@ -884,24 +917,79 @@ export function calculateIEEE485BatterySize(
   // `requiredCellCapacity`. It reads only `loadAtStart` / `loadAtEnd` /
   // `duration`, none of which the section walk below mutates, so its values
   // (and the peak-to-average warning) are identical at this earlier point.
-  const loadAnalytics = calculateLoadAnalytics(periods, totalDuration);
+  const loadAnalytics = calculateLoadAnalytics(builtPeriods, totalDuration);
 
-  const { maxCumulativeCellSize, worstCasePeriod } =
-    calculateCellSizeContributions(
-      periods,
+  // EBATT-964 Sprint 5: the NiCd derating resolver is resolved ONCE, before any
+  // walk. It throws the two refusals and the non-finite refusal; every non-NiCd
+  // call never evaluates it. At and above 20 °C it is `undefined`, so the NiCd
+  // arithmetic below is the plain walk.
+  const nicadDerating =
+    batteryType === "nicad"
+      ? resolveNicadDerating(temp, nicadPlateType)
+      : undefined;
+
+  // EBATT-964 Sprint 5 / spec §2.5: `calculateCellSizeContributions` MUTATES the
+  // period array it is given, so each walk runs on its own copy and `periods` is
+  // reassigned to the array of the walk that actually sized the battery. Every
+  // downstream read (`sourceAt`, `governingTiers`, `longEndClampApplied`, DOD,
+  // notes, the returned result) then sees the winning walk's section-scoped
+  // periods.
+  let periods: DutyCyclePeriod[];
+  let maxCumulativeCellSize: number;
+  let worstCasePeriod: number;
+  let deratedCellSize: number | undefined;
+  let nicadHeldAt20 = false;
+
+  if (nicadDerating) {
+    const deratedPeriods = builtPeriods.map((p) => ({ ...p }));
+    const derated = calculateCellSizeContributions(
+      deratedPeriods,
+      batteryType,
+      constructionClass,
+      datasheetCurve,
+      nicadDerating.resolveTt,
+    );
+    // F_0: the governing section's sum before Tt. A non-positive or non-finite
+    // section sum is not a battery; refuse rather than return a number.
+    const f0 = derated.maxCumulativeCellSize;
+    if (!Number.isFinite(f0) || f0 <= 0) {
+      throw new NicadSizingInputError(
+        "NiCd sizing needs a positive finite section sum; check the duty cycle.",
+      );
+    }
+    const fT = derated.deratedCellSize ?? f0;
+    const plainPeriods = builtPeriods.map((p) => ({ ...p }));
+    const plain = calculateCellSizeContributions(
+      plainPeriods,
       batteryType,
       constructionClass,
       datasheetCurve,
     );
-
-  // EBATT-419: disclose the provisional floor whenever it bit on any period.
-  // EBATT-455 (P23c) / C-4: this rollup's VALUE and MEANING are UNCHANGED —
-  // "some bound bit", source-agnostic. It remains on the result surface
-  // (`IEEE485Result.subHourFloorApplied`, `shared/types.ts:140`) read by 20
-  // consumers including 8 runtime probes. Typed provenance on the result
-  // surface is P24's lane (SPEC §2.3); the two rollups below are
-  // note-channel-local only and are never added to the result.
-  const subHourFloorApplied = periods.some((p) => p.ktFloorApplied);
+    // §2.5 item 5: cold cannot add capacity. When the derated sum is below the
+    // plain 20 °C sum, use the plain walk WHOLE — its section, its periods with
+    // no Tt on any of them, F_20 as the size and temperatureFactor 1.
+    if (fT < plain.maxCumulativeCellSize) {
+      periods = plainPeriods;
+      maxCumulativeCellSize = plain.maxCumulativeCellSize;
+      worstCasePeriod = plain.worstCasePeriod;
+      nicadHeldAt20 = true;
+    } else {
+      periods = deratedPeriods;
+      maxCumulativeCellSize = f0;
+      worstCasePeriod = derated.worstCasePeriod;
+      deratedCellSize = fT;
+    }
+  } else {
+    const plain = calculateCellSizeContributions(
+      builtPeriods,
+      batteryType,
+      constructionClass,
+      datasheetCurve,
+    );
+    periods = builtPeriods;
+    maxCumulativeCellSize = plain.maxCumulativeCellSize;
+    worstCasePeriod = plain.worstCasePeriod;
+  }
 
   // EBATT-455 (P23c) / SPEC §2.3: split "some bound bit" into "which tier's
   // bound bit", through the SAME chokepoint (`resolveKtAt`) rather than a new
@@ -921,6 +1009,11 @@ export function calculateIEEE485BatterySize(
   const datasheetGoverned = periods.some(
     (p) => p.ktFloorApplied && sourceAt(p) === "datasheet",
   );
+  // EBATT-986 (#3251): this flag reports the envelope tier only; a
+  // datasheet-governed period sets `datasheetKtApplied`. The pre-EBATT-986
+  // any-bound rollup is recoverable as
+  // `subHourFloorApplied || datasheetKtApplied === true`.
+  const subHourFloorApplied = envelopeGoverned;
   // EBATT-782: the governing section's tiers, read once. The Kt note and
   // `capacityRatingBasis` both take this array; inside `S*` `timeToEnd > 0`.
   const governingTiers = periods.slice(0, worstCasePeriod).map(sourceAt);
@@ -938,8 +1031,22 @@ export function calculateIEEE485BatterySize(
   // number-only accessor, retained per spec §4.3; the line above was its last
   // production call site, so it now has none and is referenced only by the
   // characterization fixtures.
-  const temperatureVerdict = evaluateTemperatureCorrection(temp);
-  const temperatureFactor = temperatureVerdict.factor;
+  //
+  // EBATT-964 Sprint 5: a NiCd result NEVER calls `evaluateTemperatureCorrection`
+  // — its clamp and below-table warning are the lead-acid method's, and a cold
+  // NiCd answer is governed by the manufacturer derating already applied inside
+  // each section term. `temperatureFactor` reports the effective ratio
+  // F_T ÷ F_0 (1 when no derating governs or the 20 °C size was held).
+  let temperatureVerdict: TemperatureCorrectionVerdict | undefined;
+  let temperatureFactor: number;
+  if (batteryType === "nicad") {
+    temperatureVerdict = undefined;
+    temperatureFactor =
+      deratedCellSize !== undefined ? deratedCellSize / uncorrectedCellSize : 1;
+  } else {
+    temperatureVerdict = evaluateTemperatureCorrection(temp);
+    temperatureFactor = temperatureVerdict.factor;
+  }
   // #638: aging factor scales required capacity LINEARLY (see the multiply
   // below), so a user who deliberately enters 1.5 for a long-service or
   // high-temperature installation and is silently given VRLA's 1.25 receives a
@@ -949,12 +1056,17 @@ export function calculateIEEE485BatterySize(
   // "use the chemistry default".
   const agingFactor = agingFactorOverride ?? batterySpec.agingFactor;
 
-  const ampereHourFigure =
-    uncorrectedCellSize * temperatureFactor * agingFactor * margin;
-  // EBATT-912 Sprint 3: G0's lithium current guard is deleted. Lithium never
-  // reaches this body — the early branch above sizes it through L1's current
-  // check — so the ampere-hour figure is the required capacity here.
-  const requiredCellCapacity = ampereHourFigure;
+  // EBATT-964 Sprint 5 / spec §2.5: a NiCd result's capacity base is F_T when
+  // the derated walk governs, or F_20 when the 20 °C size was held. The
+  // reported ratio must NOT be multiplied in again — it is F_T ÷ F_0, and F_T
+  // is already the base. Every other chemistry keeps today's arithmetic exactly.
+  const capacityBeforeAgeing =
+    batteryType === "nicad"
+      ? deratedCellSize ?? uncorrectedCellSize
+      : uncorrectedCellSize * temperatureFactor;
+  const requiredCellCapacity = Math.ceil(
+    capacityBeforeAgeing * agingFactor * margin,
+  );
 
   // EBATT-441 / ADR-017 (i) / ADR-019 (c). This block sits BELOW
   // `requiredCellCapacity` deliberately: the re-base must not be able to reach
@@ -1052,6 +1164,29 @@ export function calculateIEEE485BatterySize(
     batteryType,
   );
 
+  // EBATT-964 Sprint 5 / spec §4.7: the NiCd note block, built once after
+  // `datasheetGoverned` is known, replaces the out-of-scope method/margin/
+  // temperature pushes inside `generateComplianceNotes`. At and above 20 °C
+  // `nicadDerating` is undefined, so no temperature/source/held note is added.
+  const nicadNotes =
+    batteryType === "nicad"
+      ? buildNicadComplianceNotes({
+          datasheetGoverned,
+          designMargin: margin,
+          ageingFactor: agingFactor,
+          ageingEntered: agingFactorOverride !== undefined,
+          ...(nicadDerating
+            ? {
+                derating: {
+                  plate: nicadDerating.plate,
+                  effectiveFactor: temperatureFactor,
+                  heldAt20: nicadHeldAt20,
+                },
+              }
+            : {}),
+        })
+      : undefined;
+
   const { warnings, complianceNotes } = generateComplianceNotes(
     loadAnalytics.peakToAverageRatio,
     temp,
@@ -1065,7 +1200,20 @@ export function calculateIEEE485BatterySize(
     dod,
     temperatureVerdict,
     governingTiers,
+    nicadNotes,
   );
+
+  // EBATT-964 Sprint 5 / spec §4.8 item 5: warn ONCE when a period inside the
+  // governing section is shorter than the plate type's fastest published
+  // curve. Never on a held-at-20 result: no published factor was used there, so
+  // "the lowest published factor was used" would be false (Claim ↔ Effect).
+  const nicadShortTime =
+    nicadDerating !== undefined &&
+    !nicadHeldAt20 &&
+    periods
+      .slice(0, worstCasePeriod)
+      .some((p) => nicadDerating.beyondFastestCurve(p.timeToEnd));
+  if (nicadShortTime) warnings.push(NICAD_SHORT_TIME_WARNING);
 
   // EBATT-787 / ADR-019 (b.2): reported, never fed back. `cellsInSeries` above is final;
   // temperature reaches it only through the end voltage (ruling G).
@@ -1110,6 +1258,10 @@ export function calculateIEEE485BatterySize(
     longEndClampApplied,
     constructionClassBasis,
     sizingProvenance,
+    // EBATT-986: present ONLY when true. Emitting a false/undefined key on
+    // every result would change `Object.keys` and the canonical hash of the
+    // frozen lead-acid corpus (`ieee485-frozen-lead-acid.test.ts:675-699`).
+    ...(datasheetGoverned ? { datasheetKtApplied: true } : {}),
     // EBATT-724 / DV-13: APPEND-ONLY, after every pre-existing key, and read-only:
     // it takes values computed above and the same `sourceAt` chokepoint, and moves
     // no number. `periods.slice(0, worstCasePeriod)` is the governing section,

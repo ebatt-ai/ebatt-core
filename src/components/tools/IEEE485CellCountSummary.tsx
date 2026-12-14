@@ -29,13 +29,20 @@ export const NO_WINDOW_BASIS =
   "Nominal division: system voltage ÷ nominal cell voltage, rounded up. This is not " +
   "IEEE 485 §6.2.2 rule 1: enter a maximum charge voltage and an equalizing voltage to apply it.";
 
+/** EBATT-993: the NiCd nominal arm — the same arithmetic, no IEEE 485 clause. */
+export const NO_WINDOW_BASIS_NICAD =
+  "Nominal division: system voltage ÷ nominal cell voltage, rounded up.";
+
 /**
  * #839: state the count the result was sized with and how it was obtained.
  * `voltageWindow` is optional on stored results (types.ts:84-97), so `undefined`
  * reads as "no window". The nominal arm's `reason` is the engine's own disclosure,
  * shown verbatim rather than paraphrased.
  */
-export function describeCellCount(result: CellCountSource): CellCountDescription | null {
+export function describeCellCount(
+  result: CellCountSource,
+  attributeIeee485 = true,
+): CellCountDescription | null {
   if (!Number.isFinite(result.cellsInSeries)) return null;
   if (result.lithiumSizing != null) {
     return {
@@ -47,16 +54,25 @@ export function describeCellCount(result: CellCountSource): CellCountDescription
   const vw = result.voltageWindow ?? null;
   const suggestion =
     vw?.suggestedCellCount != null
-      ? `Suggested cell count ${vw.suggestedCellCount} (IEEE 485 §6.2.2 rule 3): reported, not applied.`
+      ? attributeIeee485
+        ? `Suggested cell count ${vw.suggestedCellCount} (IEEE 485 §6.2.2 rule 3): reported, not applied.`
+        : `Suggested cell count ${vw.suggestedCellCount}: reported, not applied.`
       : null;
   if (vw === null) {
-    return { cells: result.cellsInSeries, basis: NO_WINDOW_BASIS, suggestion };
+    return {
+      cells: result.cellsInSeries,
+      basis: attributeIeee485 ? NO_WINDOW_BASIS : NO_WINDOW_BASIS_NICAD,
+      suggestion,
+    };
   }
   const b = vw.basis;
   const basis =
     b.kind === "equalizing"
-      ? `IEEE 485 §6.2.2 rule 1: ${b.maxChargeVoltage} V maximum charge voltage ÷ ` +
-        `${b.equalizeVoltage} V/cell equalizing voltage, rounded down.`
+      ? attributeIeee485
+        ? `IEEE 485 §6.2.2 rule 1: ${b.maxChargeVoltage} V maximum charge voltage ÷ ` +
+          `${b.equalizeVoltage} V/cell equalizing voltage, rounded down.`
+        : `Voltage window: ${b.maxChargeVoltage} V maximum charge voltage ÷ ` +
+          `${b.equalizeVoltage} V/cell equalizing voltage, rounded down.`
       : b.reason;
   return { cells: result.cellsInSeries, basis, suggestion };
 }
@@ -77,14 +93,20 @@ const TEXT_CLASSES: Record<CellCountVariant, { label: string; value: string; not
 export interface IEEE485CellCountSummaryProps {
   result: CellCountSource;
   variant: CellCountVariant;
+  /**
+   * Default true. The calculators pass false for a NiCd result: the voltage
+   * window is reported, but not as an IEEE 485 §6.2.2 rule.
+   */
+  attributeIeee485?: boolean;
 }
 
 /** Results block shared by the Cosmic and Legacy IEEE 485 calculators (#839). */
 export function IEEE485CellCountSummary({
   result,
   variant,
+  attributeIeee485,
 }: IEEE485CellCountSummaryProps): React.JSX.Element | null {
-  const d = describeCellCount(result);
+  const d = describeCellCount(result, attributeIeee485);
   if (d === null) return null;
   const c = TEXT_CLASSES[variant];
   const body = (

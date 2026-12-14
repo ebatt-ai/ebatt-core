@@ -128,6 +128,63 @@ describe("ordered key-to-unit map", () => {
   });
 });
 
+describe("EBATT-3361 override triples", () => {
+  it("9 — reads both figures of a PendingOverride with the unit from `key`", () => {
+    const quantities = quantitiesFromUnknown({
+      overrides: [{ key: "autonomyMinutes", project: 480, proposed: 360 }],
+    });
+    expect(quantities).toContainEqual({ value: 480, unit: "min" });
+    expect(quantities).toContainEqual({ value: 360, unit: "min" });
+  });
+
+  it("10 — reads both figures of a ProjectBasis.overridden entry", () => {
+    const quantities = quantitiesFromUnknown({
+      overridden: [{ key: "systemVoltage", project: 108, used: 110 }],
+    });
+    expect(quantities).toContainEqual({ value: 108, unit: "V" });
+    expect(quantities).toContainEqual({ value: 110, unit: "V" });
+  });
+
+  it("11 — a dimensionless override key yields no quantity", () => {
+    expect(quantitiesFromUnknown({ key: "agingFactor", project: 1.25, proposed: 1.1 })).toEqual([]);
+  });
+
+  it("12 — an object with `key` but no own `project` is walked as today", () => {
+    expect(
+      quantitiesFromUnknown({ key: "autonomyMinutes", proposed: 360, systemVoltage: 108 }),
+    ).toEqual([{ value: 108, unit: "V" }]);
+  });
+
+  it("13 — the override triple sources the earlier figure; an unknown figure is still flagged", () => {
+    const toolResults: ReplyCheckToolResult[] = [
+      {
+        toolName: "calculateIEEE485",
+        input: {},
+        output: {
+          needsConfirmation: true,
+          overrides: [{ key: "autonomyMinutes", project: 480, proposed: 360 }],
+          message: "",
+        },
+      },
+    ];
+    const clean = checkReply({
+      text: "Backup time was 8 h before the change and is 6 h now.",
+      toolResults,
+      userText: "",
+    });
+    expect(clean.violations).toEqual([]);
+
+    const unsourced = checkReply({
+      text: "Backup time was 9 h before the change.",
+      toolResults,
+      userText: "",
+    });
+    expect(unsourced.violations).toHaveLength(1);
+    expect(unsourced.violations[0]?.kind).toBe("unsourced_number");
+    expect(unsourced.violations[0]?.match).toBe("540 min");
+  });
+});
+
 describe("T1 draft reply against the T1 tool results", () => {
   it("7 — restating 8 h, 15–30 °C, 23.15 A, 1.85 V/cell is fully sourced", () => {
     const result: ReplyCheckResult = checkReply({ text: T1_TEXT, toolResults: T1_TOOL_RESULTS });

@@ -14,6 +14,10 @@ import { buildLapseStatements } from "@/lib/catalogue-review/lapse";
 import { DISCHARGE_RATES_SET } from "@/lib/catalogue-review/descriptors/batteries";
 import { setEqualSql } from "@/lib/catalogue-review/review-write";
 import { checkCuratedSeriesProvenance } from "@/lib/atlas/curated-rate-guards";
+import {
+  assessCatalogueRateQuality,
+  CATALOGUE_RATE_EXCEEDS_RATED_CAPACITY,
+} from "./catalogue-rate-quality";
 
 export interface DischargeRateWrite {
   end_voltage_vpc: number;
@@ -57,7 +61,50 @@ export function syntheticSeriesRejection(rates: readonly DischargeRateWrite[]): 
   );
 }
 
-/** Replace battery `id`'s discharge table in one batch: refuse C/t fill-in, lapse on a real change, DELETE, INSERT each rate. */
+/** Appended to every catalogue refusal and user warning; the PRD's required cause. */
+export const CATALOGUE_RATE_WATTS_CAUSE =
+  "The likely cause is the datasheet's watts per cell stored in the amps column";
+
+/** Thrown by `replaceDischargeRates` when a series implies >1.2x the battery's rated capacity. */
+export class CatalogueRateQualityError extends Error {
+  readonly code = CATALOGUE_RATE_EXCEEDS_RATED_CAPACITY;
+  constructor(message: string) {
+    super(message);
+    this.name = "CatalogueRateQualityError";
+  }
+}
+
+/** `Battery '<model>': <predicate detail>` or null; callers append their own consequence. */
+export function catalogueRateQualityFinding(
+  battery: { model_name: string; chemistry: string; nominal_capacity_ah: number },
+  rates: readonly DischargeRateWrite[],
+): string | null {
+  if (battery.chemistry !== "VRLA" && battery.chemistry !== "VLA") return null;
+  const map: Record<string, Record<string, number>> = {};
+  for (const rate of rates) {
+    const byDuration = map[String(rate.end_voltage_vpc)] ?? {};
+    byDuration[String(rate.duration_minutes)] = rate.amps;
+    map[String(rate.end_voltage_vpc)] = byDuration;
+  }
+  const quality = assessCatalogueRateQuality(
+    { chemistry: battery.chemistry, nominal_capacity_ah: battery.nominal_capacity_ah },
+    map,
+  );
+  return quality ? `Battery '${battery.model_name}': ${quality.detail}` : null;
+}
+
+/** The catalogue-writer refusal message, or null when the series is plausible. */
+export function catalogueRateQualityRejection(
+  battery: { model_name: string; chemistry: string; nominal_capacity_ah: number },
+  rates: readonly DischargeRateWrite[],
+): string | null {
+  const finding = catalogueRateQualityFinding(battery, rates);
+  return finding
+    ? `${finding} ${CATALOGUE_RATE_WATTS_CAUSE}; the series was not written.`
+    : null;
+}
+
+/** Replace battery `id`'s discharge table in one batch: refuse C/t fill-in, refuse an implausible series, lapse on a real change, DELETE, INSERT each rate. */
 export async function replaceDischargeRates(
   db: D1Database,
   id: number,
@@ -65,6 +112,14 @@ export async function replaceDischargeRates(
 ): Promise<void> {
   const rejection = syntheticSeriesRejection(rates);
   if (rejection) throw new SyntheticDischargeSeriesError(rejection);
+  const battery = await db
+    .prepare("SELECT model_name, chemistry, nominal_capacity_ah FROM batteries WHERE id = ?")
+    .bind(id)
+    .first<{ model_name: string; chemistry: string; nominal_capacity_ah: number }>();
+  if (battery) {
+    const quality = catalogueRateQualityRejection(battery, rates);
+    if (quality) throw new CatalogueRateQualityError(quality);
+  }
   await db.batch([
     ...dischargeLapseStatements(db, id, rates),
     db.prepare("DELETE FROM discharge_rates WHERE battery_id = ?").bind(id),

@@ -13,6 +13,7 @@ const mocks = vi.hoisted(() => ({
   ui: "cosmic" as "cosmic" | "legacy",
 }));
 
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/tenant/brand", () => ({ getRequestTenantBrand: async () => mocks.brand }));
 vi.mock("@/lib/flags/ui-flag", () => ({ readUiFlag: async () => mocks.ui }));
 vi.mock("@/app/CosmicHomePage", () => ({ default: function CosmicHomePage() { return null; } }));

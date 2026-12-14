@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactElement } from "react";
 import { MarketingPage, MarketingSection } from "@/components/marketing/MarketingPage";
 import { MarketingProse, MarketingTable } from "@/components/marketing/MarketingProse";
+import { pageMetadata } from "@/lib/seo/metadata";
 import {
   CASES_INTRO,
   CASES_NOTE,
@@ -32,13 +33,12 @@ import {
  *
  * Server component, no "use client": the page ships as HTML with no data fetch and no engine import.
  */
-const CANONICAL = "https://ebatt.ai/trust/en-50272-2";
-
-export const metadata: Metadata = {
-  title: PAGE_TITLE,
-  alternates: { canonical: CANONICAL },
-  robots: { index: false, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    ...(await pageMetadata({ path: "/trust/en-50272-2", index: false, follow: true })),
+    title: PAGE_TITLE,
+  };
+}
 
 const clauseRows = CLAUSE_MAP.map((row) => [row.element, row.clause, row.status]);
 const caseRows = WORKED_CASES.map((c) => [

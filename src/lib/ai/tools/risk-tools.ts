@@ -9,6 +9,7 @@ import { tool, generateObject } from 'ai';
 import { z } from 'zod';
 import type { AIEnv } from '../provider';
 import { createProvider, UTILITY_MODEL } from '../provider';
+import { noteModelToolFailure } from '@/lib/ai/tool-failure';
 
 const RISK_CHEMISTRIES = [
   'VRLA', 'VLA', 'LiFePO4', 'NiCd',
@@ -161,9 +162,7 @@ export function createRiskTools(env: AIEnv) {
 
           return result.object;
         } catch (err) {
-          return {
-            error: err instanceof Error ? err.message : 'Risk assessment failed',
-          };
+          return { error: noteModelToolFailure('assessDesignRisk', err).sentence };
         }
       },
     }),

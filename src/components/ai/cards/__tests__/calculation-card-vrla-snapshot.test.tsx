@@ -10,6 +10,10 @@ import type { CalcResult } from "../calculation-cards";
  * is extracted. This golden is captured while `calculation-cards.tsx` is
  * unmodified; after the extraction the VRLA render must still match it byte for
  * byte. A diff here is a defect in the extraction, not a snapshot to update.
+ *
+ * EBATT-993 Sprint 4 re-pinned this golden for exactly one sentence: the shared
+ * `IEEE485_ACCURACY_NOTICE` NiCd clause (owner-approved 2026-12-14). No other
+ * byte of the card markup moved.
  */
 /** Rich enough to render every lead-acid row variant, the notice, the metric and the pill. */
 const VRLA: CalcResult = {

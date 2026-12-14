@@ -8,6 +8,7 @@ import { createQuoteStatusTools } from "../lib/ai/tools/quote-status-tools";
 import { createQuoteTools } from "../lib/ai/tools/quote-tools";
 import type { AIEnv } from "../lib/ai/provider";
 import { testActor } from "@/__tests__/ai/tools/support/test-actor";
+import { TOOL_DATA_FAILURE_SENTENCE } from "@/lib/ai/tool-failure";
 
 // Mock D1 database
 function createMockDb(overrides?: {
@@ -26,6 +27,19 @@ function createMockDb(overrides?: {
   };
   return {
     prepare: vi.fn().mockReturnValue(mockStmt),
+    batch: vi.fn(),
+    dump: vi.fn(),
+    exec: vi.fn(),
+  } as unknown as AIEnv["DB"];
+}
+
+/** EBATT-983: a data layer that throws an APICallError-shaped object on first use. */
+function createThrowingDb(): AIEnv["DB"] {
+  const throwOnPrepare = (): never => {
+    throw Object.assign(new Error("invalid x-api-key"), { statusCode: 401 });
+  };
+  return {
+    prepare: vi.fn(throwOnPrepare),
     batch: vi.fn(),
     dump: vi.fn(),
     exec: vi.fn(),
@@ -187,6 +201,64 @@ describe("createQuoteStatusTools", () => {
 
     expect(result).toHaveProperty("quotes");
     expect(result).toHaveProperty("message");
+  });
+});
+
+// --- EBATT-983: data failures return eBatt's sentence ---
+
+describe("quote tools data failures", () => {
+  it("generateQuoteRequest returns the data sentence and logs data_operation", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const tools = createQuoteTools(
+        { ANTHROPIC_API_KEY: "test-key", DB: createThrowingDb() },
+        testActor("user-1"),
+      );
+      const result = await tools.generateQuoteRequest.execute!(
+        { sourceType: "manual", sourceData: { calculationType: "manual" } },
+        { toolCallId: "ra983f", messages: [], abortSignal: new AbortController().signal },
+      );
+
+      expect(result).toEqual({ error: TOOL_DATA_FAILURE_SENTENCE });
+      expect(JSON.stringify(result)).not.toContain("x-api-key");
+      const lines = spy.mock.calls.map(([line]) => JSON.parse(String(line)) as Record<string, unknown>);
+      expect(lines).toContainEqual({
+        event: "ai_tool_error",
+        tool: "generateQuoteRequest",
+        kind: "data",
+        code: "data_operation",
+        detail: "invalid x-api-key",
+      });
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("matchManufacturers returns the data sentence and logs data_operation", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const tools = createQuoteTools(
+        { ANTHROPIC_API_KEY: "test-key", DB: createThrowingDb() },
+        testActor("user-1"),
+      );
+      const result = await tools.matchManufacturers.execute!(
+        { chemistry: "VRLA" },
+        { toolCallId: "ra983g", messages: [], abortSignal: new AbortController().signal },
+      );
+
+      expect(result).toEqual({ error: TOOL_DATA_FAILURE_SENTENCE });
+      expect(JSON.stringify(result)).not.toContain("x-api-key");
+      const lines = spy.mock.calls.map(([line]) => JSON.parse(String(line)) as Record<string, unknown>);
+      expect(lines).toContainEqual({
+        event: "ai_tool_error",
+        tool: "matchManufacturers",
+        kind: "data",
+        code: "data_operation",
+        detail: "invalid x-api-key",
+      });
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
 

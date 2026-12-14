@@ -78,7 +78,7 @@
  * Run:
  *   BASE_URL=http://localhost:8788 npm run verify -- ebatt-513-doc-write-ownership-runtime
  */
-import { execFileSync } from "node:child_process";
+import { runProbeCommand } from "./lib/probe-command";
 
 import {
   transitionDocStatus,
@@ -246,11 +246,12 @@ function inline({ sql, params }: Captured): string {
 
 /** One statement per call: `--json` returns one result object PER statement. */
 function runSql(command: string): Array<Record<string, unknown>> {
-  const out = execFileSync(
-    "npx",
-    ["wrangler", "d1", "execute", D1_NAME, "--local", "--config", WRANGLER_CONFIG, "--json", "--command", command],
-    { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
-  );
+  const out = runProbeCommand({
+    label: "wrangler d1 execute DB",
+    file: "npx",
+    args: ["wrangler", "d1", "execute", D1_NAME, "--local", "--config", WRANGLER_CONFIG, "--json", "--command", command],
+    redact: [command],
+  }).toString("utf8");
   const parsed: unknown = JSON.parse(out);
   if (Array.isArray(parsed)) {
     return (parsed[0] as { results?: Array<Record<string, unknown>> })?.results ?? [];

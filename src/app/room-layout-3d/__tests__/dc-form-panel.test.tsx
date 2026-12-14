@@ -107,8 +107,8 @@ afterEach(() => {
 });
 
 describe("DesignFormPanel dc mode (EBATT-306 Sprint 5)", () => {
-  it("P6a: payload held + designMode dc — third segment + summary render, DC gating hides strictly more than rack mode; leaving via a segment keeps the payload held", () => {
-    const { getByRole, getByText, queryByRole, queryByText } = render(
+  it("P6a: payload held + designMode dc — third segment + summary render, DC gating hides strictly more than rack mode; leaving via a segment keeps the payload held", async () => {
+    const { getByRole, getByText, queryByRole, queryByText, findByText } = render(
       <Harness initialForm={DC_FORM} dcSend={SEND} onClearDcSystem={vi.fn()} />,
     );
     // Third segment present and the summary renders the payload verbatim.
@@ -116,7 +116,8 @@ describe("DesignFormPanel dc mode (EBATT-306 Sprint 5)", () => {
     expect(getByText("Eaton")).toBeInTheDocument();
     expect(getByText("GEN-108V-750AH")).toBeInTheDocument();
     // EBATT-709: the stored pick is 2019-2020, so its price is withheld at read time.
-    expect(getByText("Price on request · 2019-2020")).toBeInTheDocument();
+    // EBATT-989 Sprint 2: the price line is a lazy chunk, so it is awaited.
+    await findByText("Price on request · 2019-2020");
     expect(queryByText("40,425")).toBeNull();
     expect(queryByText("AUD")).toBeNull();
     expect(queryByText("INDICATIVE · 2019-2020")).toBeNull();
@@ -168,20 +169,23 @@ describe("DesignFormPanel dc mode (EBATT-306 Sprint 5)", () => {
     expect(getByText("Layout Preview")).toBeInTheDocument();
   });
 
-  it("P6d: a current-vintage stored pick keeps its amount, currency and INDICATIVE pill (EBATT-709 A2)", () => {
-    const { getByText } = render(
+  it("P6d: a current-vintage stored pick keeps its amount, currency and INDICATIVE pill (EBATT-709 A2)", async () => {
+    const { getByText, findByText } = render(
       <Harness initialForm={DC_FORM} dcSend={SEND_FRESH} onClearDcSystem={vi.fn()} />,
     );
+    // EBATT-989 Sprint 2: the price line loads lazily.
+    await findByText("40,425");
     expect(getByText("40,425")).toBeInTheDocument();
     expect(getByText("AUD")).toBeInTheDocument();
     expect(getByText("INDICATIVE · 2026")).toBeInTheDocument();
   });
 
-  it("P6e: an unpriced stored pick renders price on request with no number and the review-status row (EBATT-709 case 6)", () => {
-    const { container, getByRole, getByText } = render(
+  it("P6e: an unpriced stored pick renders price on request with no number and the review-status row (EBATT-709 case 6)", async () => {
+    const { container, getByRole, getByText, findByText } = render(
       <Harness initialForm={DC_FORM} dcSend={SEND_UNPRICED} onClearDcSystem={vi.fn()} />,
     );
-    expect(getByText("Price on request · 2019-2020")).toBeInTheDocument();
+    // EBATT-989 Sprint 2: the price line loads lazily.
+    await findByText("Price on request · 2019-2020");
     expect(getByText("unreviewed")).toBeInTheDocument();
     expect(getByRole("button", { name: "Remove DC system" })).toBeInTheDocument();
     // No amount and no derived price figure; the vintage is the only digit run.

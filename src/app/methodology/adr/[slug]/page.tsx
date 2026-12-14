@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { MarketingPage } from "@/components/marketing/MarketingPage";
 import { MarketingProse } from "@/components/marketing/MarketingProse";
 import { ADR_BODIES, type AdrBody } from "@/lib/marketing/generated-adr-content";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 /**
  * /methodology/adr/[slug] (SITE-04, EBATT-578). One record, as published, keyed by its filename
@@ -12,7 +13,8 @@ import { ADR_BODIES, type AdrBody } from "@/lib/marketing/generated-adr-content"
  * (scripts/lib/adr-render.ts); HTML comments in the source were removed there and are never
  * rendered (APPENDIX-CORRECTIONS-2026-10-03 §6b), and COMMENTS_NOTE says so on every record. No
  * generateStaticParams, no fs, no runtime markdown: anything outside ADR_BODIES is notFound().
- * Server component. No link to the record's source file: the repository is private until REL-05.
+ * Server component. No link to the record's source file: the records are also published in
+ * github.com/ebatt-ai/ebatt-core (REL-05, 13 December 2026), but a per-record link is not built.
  */
 const DESCRIPTION = "Every contested reading of a standard in eBatt, with its reasoning, published in full.";
 /** Corrections §6b item 2, as corrected 3 October 2026. Short-form; ships byte for byte. */
@@ -36,9 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!body) return {};
   const url = `https://ebatt.ai/methodology/adr/${slug}`;
   return {
-    title: body.heading,
-    description: DESCRIPTION,
-    alternates: { canonical: url },
+    ...(await pageMetadata({ path: `/methodology/adr/${slug}`, title: body.heading, description: DESCRIPTION })),
     openGraph: { title: body.heading, description: DESCRIPTION, url, siteName: "eBatt.ai", type: "article" },
   };
 }

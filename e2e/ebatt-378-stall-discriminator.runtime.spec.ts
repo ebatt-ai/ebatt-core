@@ -130,9 +130,9 @@ test("[PAINT_DRIFT] Rule D stall discriminator — L_p95 on /tools/ieee-485-batt
   await page.goto(NON_3D_URL);
   // `.first()` is LOAD-BEARING, and this is the EBATT-358 trap in a new place:
   // the page shell renders this exact h1 text
-  // (src/app/tools/ieee-485-battery-sizing/page.tsx:87-89) AND the calculator
+  // (src/app/tools/ieee-485-battery-sizing/page.tsx:95-97) AND the calculator
   // component below it renders the SAME text in its own h1 (whichever of
-  // CosmicIEEE485SizingCalculator.tsx:900 / LegacyIEEE485SizingCalculator.tsx:695
+  // CosmicIEEE485SizingCalculator.tsx:1245 / LegacyIEEE485SizingCalculator.tsx:752
   // the `ui` flag selects). The bare locator therefore resolves to 2 elements and
   // throws in strict mode. `.first()` is the server-rendered shell heading, which
   // is present regardless of the flag and needs no hydration — the cheapest
@@ -140,7 +140,7 @@ test("[PAINT_DRIFT] Rule D stall discriminator — L_p95 on /tools/ieee-485-batt
   const anchor = page
     .getByRole("heading", {
       level: 1,
-      name: "IEEE 485 Battery Sizing Calculator",
+      name: "Standby Battery Sizing Calculator",
     })
     .first();
   await expect(anchor).toBeVisible({ timeout: 30_000 });

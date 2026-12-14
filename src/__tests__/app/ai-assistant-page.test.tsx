@@ -91,12 +91,14 @@ describe("/ai-assistant page (EBATT-683 Sprint 1)", () => {
     const meta = await generateMetadata();
     expect(meta.title).toBe("Kereru Power Standby DC Power System Configurator Assistant | Kereru Power");
     expect(meta.description).toBe("Ask battery engineering questions and get AI-powered answers with real data.");
+    expect(meta.alternates).toBeUndefined();
   });
 
   it("should keep today's title for the default tenant (T1-7)", async () => {
     mocks.brand = EBATT_BRAND;
     const meta = await generateMetadata();
     expect(meta.title).toBe("AI Battery Assistant | eBatt.ai");
+    expect(meta.alternates?.canonical).toBe("https://ebatt.ai/ai-assistant");
   });
 
   it("should seed the anonymous state for a request without a session cookie so the chat shell is server-rendered (EBATT-864)", async () => {

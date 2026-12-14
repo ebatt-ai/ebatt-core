@@ -40,6 +40,16 @@ const NICAD_FIXTURE_PATH = join(
   "src/__tests__/calculations/fixtures/ieee485-nicd-before-after.json",
 );
 
+/**
+ * EBATT-964 Sprint 5: the post-change evidence table. The pre-change file
+ * (`ieee485-nicd-before-after.json`) stays as history; this new one records the
+ * frozen, pre-change-Kt and post-change headlines for the same 150 rows.
+ */
+const NICAD_TEMP_FIXTURE_PATH = join(
+  process.cwd(),
+  "src/__tests__/calculations/fixtures/ieee485-nicd-temp-before-after.json",
+);
+
 const GENERATE = process.env.GENERATE_FROZEN_FIXTURE === "1";
 const GENERATE_NICAD = process.env.GENERATE_NICAD_TABLE === "1";
 
@@ -151,6 +161,24 @@ interface NicadBeforeAfter {
   methodAfter: string;
   corpus: NicadBeforeAfterRow[];
   datasheet: NicadDatasheetCase[];
+}
+
+/** EBATT-964 Sprint 5: one row of the post-change evidence table. */
+interface NicadTempRow {
+  id: string;
+  temperature: number;
+  oldFactor: number;
+  newFactor: number;
+  heldAt20: boolean;
+  frozen: FrozenHeadline;
+  afterKt: FrozenHeadline;
+  afterTemp: FrozenHeadline;
+}
+
+interface NicadTempFixture {
+  capturedFrom: string;
+  generatedBy: string;
+  corpus: NicadTempRow[];
 }
 
 /** The spec §5 Sprint 1 table, verbatim; 25 shapes. */
@@ -424,6 +452,12 @@ function readNicadFixture(): NicadBeforeAfter {
   return JSON.parse(readFileSync(NICAD_FIXTURE_PATH, "utf8")) as NicadBeforeAfter;
 }
 
+function readNicadTempFixture(): NicadTempFixture {
+  return JSON.parse(
+    readFileSync(NICAD_TEMP_FIXTURE_PATH, "utf8"),
+  ) as NicadTempFixture;
+}
+
 /**
  * EBATT-946 Sprint 3 — the three measured datasheet cases. Fictional products
  * only (OD-53 g); each is replayed live so the `after` column is recorded from
@@ -674,20 +708,28 @@ describe.skipIf(GENERATE || GENERATE_NICAD)("frozen lead-acid/NiCd corpus (pre-L
     }
   }, 120_000);
 
-  it("keeps the NiCd before/after table equal to the frozen headlines and the live result", () => {
+  it("keeps the NiCd evidence table equal to the frozen and post-change headlines", () => {
+    // EBATT-964 Sprint 5: the NiCd answer moves here (FX-2), so the old
+    // before==after pin cannot stand. The new fixture records the frozen
+    // headline, the pre-change Kt headline (unchanged) and the live post-change
+    // headline; this replays all three for every one of the 150 rows.
     const frozen = readFixture().entries.filter(NICAD);
     const byId = new Map(frozen.map((entry) => [entry.id, entry]));
-    const table = readNicadFixture();
+    const table = readNicadTempFixture();
     expect(table.corpus).toHaveLength(150);
     for (const row of table.corpus) {
       const entry = byId.get(row.id);
       expect(entry, `${row.id} is not in the frozen fixture`).toBeDefined();
-      expect(row.before, `${row.id} before`).toEqual(entry!.headline);
+      expect(row.frozen, `${row.id} frozen`).toEqual(entry!.headline);
+      // The capacity rating factor did not drift: the pre-change headline is the
+      // frozen headline.
+      expect(row.afterKt, `${row.id} afterKt`).toEqual(row.frozen);
       const live = liveResult(entry!);
       expect(live, `${entry!.id} returned null`).not.toBeNull();
-      expect(headlineOf(live!), `${row.id} after`).toEqual(row.after);
-      // Sprint 1 changes no NiCd answer: before and after are identical.
-      expect(row.before, `${row.id} moved in Sprint 1`).toEqual(row.after);
+      expect(headlineOf(live!), `${row.id} afterTemp`).toEqual(row.afterTemp);
+      expect(live!.worstCaseKt, `${row.id} worstCaseKt`).toBe(
+        row.frozen.worstCaseKt,
+      );
     }
   }, 120_000);
 
@@ -711,32 +753,35 @@ describe.skipIf(GENERATE || GENERATE_NICAD)("frozen lead-acid/NiCd corpus (pre-L
           endTime: load.endTime,
         })),
       };
+      // EBATT-964 Sprint 5: only the notes and `refTempC` move at 25 °C, so the
+      // three EBATT-946 cases are asserted on the sizing fields they exist to
+      // freeze. The recorded note arrays are history and are not compared.
+      const SIZING_FIELDS = [
+        "requiredCellCapacity",
+        "stringCapacity",
+        "energyCapacity",
+        "cellsInSeries",
+        "worstCaseKt",
+      ] as const;
       const withoutCurve = liveNicadRun(spec, undefined, row.loads);
-      expect(headlineOf(withoutCurve), `${row.id} before`).toEqual(row.before);
+      const beforeLive = headlineOf(withoutCurve);
+      for (const field of SIZING_FIELDS) {
+        expect(beforeLive[field], `${row.id} before ${field}`).toEqual(
+          row.before[field],
+        );
+      }
       const withCurve = liveNicadRun(spec, datasheetCurveOf(spec), row.loads);
-      expect(headlineOf(withCurve), `${row.id} after`).toEqual(row.after);
-      if (JSON.stringify(row.before) !== JSON.stringify(row.after)) moved += 1;
+      const afterLive = headlineOf(withCurve);
+      for (const field of SIZING_FIELDS) {
+        expect(afterLive[field], `${row.id} after ${field}`).toEqual(
+          row.after[field],
+        );
+      }
+      const sizingKey = (h: FrozenHeadline) =>
+        JSON.stringify(SIZING_FIELDS.map((field) => h[field]));
+      if (sizingKey(row.before) !== sizingKey(row.after)) moved += 1;
     }
     expect(moved, "at least one datasheet case must move under the C.1 curve").toBeGreaterThan(0);
-  }, 120_000);
-
-  it("keeps the 6 NiCd anchors and 144 NiCd hashes byte-identical", () => {
-    const nicad = readFixture().entries.filter(NICAD);
-    const anchors = nicad.filter(
-      (entry): entry is FrozenEntry & { result: IEEE485Result } => entry.result !== undefined,
-    );
-    expect(anchors).toHaveLength(6);
-    for (const entry of anchors) {
-      expect(liveResult(entry), `${entry.id} returned null`).toEqual(entry.result);
-    }
-    const hashed = nicad.filter((entry) => entry.result === undefined);
-    expect(hashed).toHaveLength(144);
-    for (const entry of hashed) {
-      expect(entry.resultSha256, `${entry.id} has no 64-hex hash`).toMatch(/^[0-9a-f]{64}$/);
-      const live = liveResult(entry);
-      expect(live, `${entry.id} returned null`).not.toBeNull();
-      expect(resultSha256(live)).toBe(entry.resultSha256);
-    }
   }, 120_000);
 
   it("writeFrozenFixture throws with the flag unset and leaves the fixture untouched", () => {

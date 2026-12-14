@@ -33,7 +33,8 @@ const EQUIPMENT_RACK_SOURCE = "equipment_rack";
 const BUYER_IDENTITY_NOTICE =
   "Recipients may see your name and company. We do not show them your email, phone or address unless you accept their quote.";
 
-type SubmittedData = { quote: unknown; matchResults: unknown; routing: unknown };
+/** The submit 200's fields this panel forwards; each is read narrowly, never rendered raw. */
+export type SubmittedData = { quote: unknown; matchResults: unknown; routing: unknown };
 type FilingState = "idle" | "filing" | "failed";
 
 /** The submit 200's quote is typed unknown; read only its sourceType. */
@@ -51,6 +52,13 @@ function hasProject(quote: unknown): boolean {
 interface QuoteSubmitSectionProps {
   quoteId: string;
   onSubmitted: (data: SubmittedData) => void;
+  /**
+   * EBATT-984: the submit 200 was accepted and the browser is about to file documents. Fired
+   * before the first filing step so the page can show the request as sent while this section
+   * stays mounted for the filing status, the failure sentence and Retry. Never fired on a submit
+   * error, on Retry filing, or on the no-document path (which goes straight to onSubmitted).
+   */
+  onSent?: (data: SubmittedData) => void;
   routing?: RfqRoutingBlock | null;
 }
 
@@ -91,6 +99,7 @@ function FilingStatus({
 export default function QuoteSubmitSection({
   quoteId,
   onSubmitted,
+  onSent,
   routing,
 }: QuoteSubmitSectionProps): React.ReactElement {
   const [submitting, setSubmitting] = useState(false);
@@ -199,6 +208,8 @@ export default function QuoteSubmitSection({
     }
     if (hasProject(submitted.quote) || isEquipmentSubmit(submitted.quote)) {
       setStored(submitted);
+      // EBATT-984: the request is stored as submitted; the page may show it before the filer runs.
+      onSent?.(submitted);
       await fileDocuments(submitted);
     } else {
       onSubmitted(submitted);

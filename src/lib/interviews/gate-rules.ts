@@ -30,7 +30,7 @@ export interface InterviewGateState extends InterviewGateVersions {
   confirmation: InterviewGateConfirmation | null;
 }
 
-/** The guide's current checklist (PRD §9.2 draft; every @1 version). */
+/** The guide's current checklist (PRD §9.2 draft; A1 and A2 at @2, every other guide at @1). */
 export function currentGateChecklist(guideId: InterviewGuideId): InterviewGateChecklist {
   return INTERVIEW_GATE_CHECKLISTS[guideId];
 }

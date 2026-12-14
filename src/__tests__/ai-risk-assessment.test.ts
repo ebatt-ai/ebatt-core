@@ -3,7 +3,7 @@
  * Tests buildRiskPrompt, Zod schema validation, card helper functions,
  * system prompt content, tool creation, and error handling.
  */
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { BATTERY_ASSISTANT_PROMPT } from "../lib/ai/system-prompts";
 import {
   buildRiskPrompt,
@@ -12,12 +12,31 @@ import {
 } from "../lib/ai/tools/risk-tools";
 import type { RiskAssessmentResult } from "../lib/ai/tools/risk-tools";
 import type { AIEnv } from "../lib/ai/provider";
+import { failureSentence } from "../lib/project-documents/extraction-failure";
 import {
   getRiskLevelColor,
   getComplianceStatusColor,
   getComplianceStatusLabel,
   getCategoryColor,
 } from "../components/ai/cards/risk-cards";
+
+// EBATT-983: the failure case must not call Anthropic. The spread keeps the real
+// `tool()` so the definition cases still read the real tool.
+vi.mock("ai", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("ai")>()),
+  generateObject: vi.fn(),
+}));
+
+import { generateObject } from "ai";
+
+/** The AI SDK's 401 shape; `extractionFailureCode` reads `statusCode` by shape. */
+function providerAuthError(): Error {
+  return Object.assign(new Error("invalid x-api-key"), { statusCode: 401 });
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 function createMockEnv(): AIEnv {
   return {
@@ -350,5 +369,37 @@ describe("createRiskTools", () => {
     const tools = createRiskTools(env);
     const riskTool = tools.assessDesignRisk;
     expect(riskTool).toBeDefined();
+  });
+
+  it("returns eBatt's provider_auth sentence on a 401 failure (EBATT-983)", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(generateObject).mockReset().mockRejectedValueOnce(providerAuthError());
+    const env = createMockEnv();
+    const tools = createRiskTools(env);
+    const toolDef = tools.assessDesignRisk as unknown as {
+      execute: (params: Record<string, unknown>) => Promise<Record<string, unknown>>;
+    };
+
+    const result = await toolDef.execute({
+      chemistry: "VRLA",
+      systemVoltage: 125,
+      capacityAh: 400,
+    });
+
+    expect(result).toEqual({ error: failureSentence("provider_auth") });
+    expect(JSON.stringify(result)).not.toContain("x-api-key");
+    expect(JSON.stringify(result)).not.toContain("authentication_error");
+    expect(generateObject).toHaveBeenCalledTimes(1);
+    const lines = spy.mock.calls.map(
+      ([line]) => JSON.parse(String(line)) as Record<string, unknown>,
+    );
+    expect(lines).toContainEqual(
+      expect.objectContaining({
+        event: "ai_tool_error",
+        tool: "assessDesignRisk",
+        kind: "model",
+        code: "provider_auth",
+      }),
+    );
   });
 });

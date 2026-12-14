@@ -18,7 +18,11 @@ import * as XLSX from "xlsx";
 import { writeFileSync, mkdirSync, existsSync, readFileSync } from "fs";
 import { resolve, dirname } from "path";
 import { fileURLToPath } from "url";
-import { syntheticSeriesRejection, type DischargeRateWrite } from "../src/lib/batteries/discharge-writer";
+import {
+  syntheticSeriesRejection,
+  catalogueRateQualityRejection,
+  type DischargeRateWrite,
+} from "../src/lib/batteries/discharge-writer";
 
 // --- Constants ---
 
@@ -348,6 +352,19 @@ export function generateSql(
     const rejection = syntheticSeriesRejection(kept);
     if (rejection) {
       rejected.push(`${model}: ${rejection}`);
+      continue;
+    }
+    // EBATT-994: refuse a series whose rows imply >1.2x the battery's rated capacity (the
+    // EBATT-408 watts-as-amps defect). The `b` binding above is scoped to the battery loop.
+    const battery = batteries.get(model);
+    const quality = battery
+      ? catalogueRateQualityRejection(
+          { model_name: model, chemistry: battery.chemistry, nominal_capacity_ah: battery.ah },
+          kept,
+        )
+      : null;
+    if (quality) {
+      rejected.push(quality);
       continue;
     }
     for (const r of kept) {

@@ -79,11 +79,11 @@ describe('getImportDutyRate — duty rate by HS code + country', () => {
   });
 
   it('should return 0 for unknown country', () => {
-    expect(getImportDutyRate('8507.10', 'ZZ')).toBe(0);
+    expect(getImportDutyRate('8507.10', 'ZZ')).toBeNull();
   });
 
   it('should return 0 for unknown HS code', () => {
-    expect(getImportDutyRate('9999.99', 'US')).toBe(0);
+    expect(getImportDutyRate('9999.99', 'US')).toBeNull();
   });
 });
 
@@ -115,7 +115,7 @@ describe('getVatGstRate — tax rate by destination country', () => {
   });
 
   it('should return 0 for unknown country', () => {
-    expect(getVatGstRate('ZZ')).toBe(0);
+    expect(getVatGstRate('ZZ')).toBeNull();
   });
 });
 
@@ -275,16 +275,16 @@ describe('calculateLandedCost — full cost breakdown', () => {
     expect(result.hsCode).toBe('8507.20');
   });
 
-  it('should charge US duty of 3.4% on the FOB goods value (EBATT-809)', () => {
+  it('should charge US duty of 3.5% on the FOB goods value (EBATT-809)', () => {
     const result = calculateLandedCost(baseInput);
-    expect(result.dutyRatePercent).toBe(3.4);
-    // CIF 50000 less freight 3000, fuel 450 and insurance 175 = goods 46375; duty 3.4% of 46375.
+    expect(result.dutyRatePercent).toBe(3.5);
+    // CIF 50000 less freight 3000, fuel 450 and insurance 175 = goods 46375; duty 3.5% of 46375.
     const goodsItem = result.lineItems.find(li => li.component === 'Goods Value');
     expect(goodsItem!.amount).toBe(46375);
     const dutyItem = result.lineItems.find(li => li.component === 'Import Duty');
     expect(dutyItem).toBeDefined();
-    expect(dutyItem!.amount).toBe(1576.75);
-    expect(dutyItem!.description).toBe('3.4% (indicative) on FOB value (HS 8507.20, US)');
+    expect(dutyItem!.amount).toBe(1623.13);
+    expect(dutyItem!.description).toBe('3.5% (indicative) on FOB value (HS 8507.20, US)');
   });
 
   it('should apply 0% VAT for US destination, still described on CIF + duty', () => {
@@ -420,7 +420,7 @@ describe('calculateLandedCost — edge cases', () => {
     expect(result.totalLandedCostUsd).toBeGreaterThan(0); // Other charges still apply
   });
 
-  it('should return 0% duty and 0% tax for unknown destination country', () => {
+  it('should leave duty and tax unavailable for an unknown destination country', () => {
     const input: LandedCostInput = {
       baseFreightUsd: 2000,
       cifValueUsd: 30000,
@@ -431,12 +431,18 @@ describe('calculateLandedCost — edge cases', () => {
       hazmatClass: '8',
     };
     const result = calculateLandedCost(input);
+    // The numeric fields record 0; every display surface decides "not available" from the country.
     expect(result.dutyRatePercent).toBe(0);
     expect(result.taxRatePercent).toBe(0);
     const dutyItem = result.lineItems.find(li => li.component === 'Import Duty');
-    expect(dutyItem!.amount).toBe(0);
-    expect(dutyItem!.description).toContain('not available');
+    expect(dutyItem!.amount).toBeNull();
+    expect(dutyItem!.description).toContain('Not available');
     expect(dutyItem!.description).not.toContain('basis indicative');
+    const vatItem = result.lineItems.find(li => li.component === 'VAT/GST');
+    expect(vatItem!.amount).toBeNull();
+    expect(vatItem!.description).toContain('Not available');
+    expect(result.totalLandedCostUsd).toBeNull();
+    expect(Number.isFinite(result.estimatedSubtotalUsd)).toBe(true);
   });
 
   it('should handle very high CIF value without overflow', () => {
@@ -522,8 +528,8 @@ describe('calculateLandedCost — total includes goods value (#2376)', () => {
 
   it('should total CIF plus duty, VAT/GST, terminal handling, customs and hazmat', () => {
     const result = calculateLandedCost(input);
-    // 100000 CIF + 3075.30 duty (3.4% of goods 90450) + 0 VAT + 800 THC + 150 customs + 150 hazmat
-    expect(result.totalLandedCostUsd).toBe(104175.3);
+    // 100000 CIF + 3165.75 duty (3.5% of goods 90450) + 0 VAT + 800 THC + 150 customs + 150 hazmat
+    expect(result.totalLandedCostUsd).toBe(104265.75);
     expect(result.totalLandedCostUsd).toBe(
       input.cifValueUsd! + sumOf(result.lineItems, CHARGES_ON_TOP_OF_CIF)
     );
@@ -624,11 +630,11 @@ describe('calculateLandedCost — per-country valuation basis (EBATT-809)', () =
         byName('Fuel Surcharge').amount! +
         byName('Marine Insurance').amount!
     ).toBe(100000);
-    expect(byName('Import Duty').amount).toBe(3075.3);
+    expect(byName('Import Duty').amount).toBe(3165.75);
     expect(byName('Import Duty').description).toBe(
-      '3.4% (indicative) on FOB value (HS 8507.20, US)'
+      '3.5% (indicative) on FOB value (HS 8507.20, US)'
     );
-    expect(result.totalLandedCostUsd).toBe(104175.3);
+    expect(result.totalLandedCostUsd).toBe(104265.75);
   });
 
   it('should charge EU duty on the derived CIF, so the bases differ by freight + fuel + insurance', () => {
@@ -642,9 +648,9 @@ describe('calculateLandedCost — per-country valuation basis (EBATT-809)', () =
     };
     const us = landed({ ...common, destinationCountry: 'US' });
     const eu = landed({ ...common, destinationCountry: 'EU' });
-    expect(eu.byName('Import Duty').amount).toBe(2700);
+    expect(eu.byName('Import Duty').amount).toBe(3700);
     expect(eu.byName('Import Duty').description).toBe(
-      '2.7% (indicative) on CIF value (HS 8507.20, EU) (basis indicative)'
+      '3.7% (indicative) on CIF value (HS 8507.20, EU) (basis indicative)'
     );
     const derivedBase = (amount: number, ratePercent: number): number =>
       Math.round((amount / (ratePercent / 100)) * 100) / 100;

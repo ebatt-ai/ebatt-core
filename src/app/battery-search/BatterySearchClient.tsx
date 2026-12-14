@@ -47,11 +47,10 @@ const CRITICALITY_OPTIONS = [
   { value: "standard", label: "Standard" },
 ] as const;
 
-const CHEMISTRY_OPTIONS = [
+export const CHEMISTRY_OPTIONS = [
   { value: "VRLA", label: "VRLA (Sealed Lead-Acid)" },
   { value: "VLA", label: "VLA (Flooded Lead-Acid)" },
   { value: "LiFePO4", label: "LiFePO4 (Lithium)" },
-  { value: "NiCd", label: "NiCd (Nickel-Cadmium)" },
 ] as const;
 
 interface FormState {
@@ -700,6 +699,9 @@ export default function BatterySearchClient(): React.ReactElement {
                     {CHEMISTRY_OPTIONS.map((c) => (
                       <option key={c.value} value={c.value}>{c.label}</option>
                     ))}
+                    {form.chemistry === "NiCd" && (
+                      <option value="NiCd" disabled>NiCd (no longer offered)</option>
+                    )}
                   </select>
                 </div>
                 <div className="grid grid-cols-2 gap-3">

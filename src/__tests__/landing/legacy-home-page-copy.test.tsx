@@ -3,6 +3,9 @@
  * EBATT-796 Sprint 1, case 9: the rendered legacy home page no longer promises a company logo on
  * reports, still renders its Engineer-Ready Output card, and serves the shared offer sentence from
  * the real JsonLd component. Only the client effects and next/link are mocked; JsonLd is not.
+ *
+ * EBATT-999 Sprint 2: the page now renders one `@graph` block, so the application node is found
+ * inside it; the one-block count and the expected offer are unchanged.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -35,6 +38,11 @@ interface ServedOffer {
   price?: unknown;
 }
 
+interface ServedNode {
+  "@type"?: unknown;
+  offers?: ServedOffer;
+}
+
 describe("LegacyHomePage — Engineer-Ready Output card and JSON-LD (case 9)", () => {
   afterEach(() => {
     cleanup();
@@ -53,8 +61,11 @@ describe("LegacyHomePage — Engineer-Ready Output card and JSON-LD (case 9)", (
     render(React.createElement(LegacyHomePage));
     const scripts = document.querySelectorAll('script[type="application/ld+json"]');
     expect(scripts).toHaveLength(1);
-    const data = JSON.parse(scripts[0].textContent ?? "") as { offers?: ServedOffer };
-    expect(data.offers?.description).toBe(calculatorOfferDescription());
-    expect(data.offers?.price).toBe("0");
+    const data = JSON.parse(scripts[0].textContent ?? "") as { "@graph"?: ServedNode[] };
+    const application = (data["@graph"] ?? []).find(
+      (node) => node["@type"] === "SoftwareApplication",
+    );
+    expect(application?.offers?.description).toBe(calculatorOfferDescription());
+    expect(application?.offers?.price).toBe("0");
   });
 });

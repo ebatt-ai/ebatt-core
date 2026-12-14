@@ -16,6 +16,9 @@ const mocks = vi.hoisted(() => ({
   redirectCalls: [] as string[],
 }));
 
+// EBATT-995 Sprint 5: generateMetadata calls @/lib/seo/metadata, which imports "server-only".
+vi.mock("server-only", () => ({}));
+
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (_name: string) =>
@@ -36,7 +39,7 @@ vi.mock("@/components/orgs/OrgMembersClient", () => ({
   default: () => React.createElement("div", { "data-testid": "org-members-client-stub" }),
 }));
 
-import OrgPage, { dynamic, metadata } from "@/app/org/page";
+import OrgPage, { dynamic, generateMetadata } from "@/app/org/page";
 
 beforeEach(() => {
   mocks.cookieValue = undefined;
@@ -61,9 +64,12 @@ describe("/org page wrapper (EBATT-669 Sprint 6)", () => {
     expect(mocks.redirectCalls).toEqual([]);
   });
 
-  it("is force-dynamic and carries the organisation metadata", () => {
+  it("is force-dynamic and carries the organisation metadata", async () => {
+    const metadata = await generateMetadata();
     expect(dynamic).toBe("force-dynamic");
     expect(metadata.title).toBe("Organisation | eBatt.ai");
     expect(metadata.description).toBe("Members and invitations of your organisation.");
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.alternates).toBeUndefined();
   });
 });

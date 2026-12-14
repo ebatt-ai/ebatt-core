@@ -34,13 +34,13 @@ export interface ContainerizationOutput {
 
 export interface LandedCostLineItemOutput {
   component: string;
-  amount: number;
+  amount: number | null;
   description: string;
 }
 
 export interface LandedCostOutput {
   lineItems: LandedCostLineItemOutput[];
-  totalLandedCostUsd: number;
+  totalLandedCostUsd: number | null;
   currency: string;
   hsCode: string;
   dutyRatePercent: number;
@@ -84,7 +84,9 @@ function UtilizationBar({ label, percent }: { label: string; percent: number }):
   );
 }
 
-function formatUsd(amount: number): string {
+/** USD to the cent; an em dash for a line the engine could not estimate (matches the PDF). */
+function formatUsd(amount: number | null): string {
+  if (amount == null) return '—';
   return `$${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 

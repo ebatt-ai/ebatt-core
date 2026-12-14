@@ -6,6 +6,13 @@ import JsonLd from "@/components/seo/JsonLd";
 import InterviewWaitingPrompt from "@/components/interview/InterviewWaitingPrompt";
 import NeedsSurveyCard from "@/components/interview/NeedsSurveyCard";
 import { brandPageMetadata, getRequestTenantBrand } from "@/lib/tenant/brand";
+import { pageMetadata } from "@/lib/seo/metadata";
+import {
+  breadcrumbJsonLd,
+  organizationJsonLd,
+  structuredDataGraph,
+  websiteJsonLd,
+} from "@/lib/seo/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -14,9 +21,6 @@ const PAGE_METADATA: Metadata = {
     "Battery Engineering Calculators — IEEE 485 & H2 Venting | eBatt.ai",
   description:
     "Professional battery engineering calculators. IEEE 485 battery sizing and EN 50272-2 hydrogen venting calculations for industrial applications.",
-  alternates: {
-    canonical: "https://ebatt.ai/tools",
-  },
   openGraph: {
     title: "Battery Engineering Calculators | eBatt.ai",
     description:
@@ -29,12 +33,14 @@ const PAGE_METADATA: Metadata = {
 
 // BS_S2 (EBATT-895): "<short title> | <site name>" on a site with brandedHome; unchanged elsewhere.
 export async function generateMetadata(): Promise<Metadata> {
-  return brandPageMetadata(PAGE_METADATA, await getRequestTenantBrand(), "Battery Engineering Calculators");
+  const brand = await getRequestTenantBrand();
+  const page = { ...PAGE_METADATA, ...(await pageMetadata({ path: "/tools" })) };
+  return brandPageMetadata(page, brand, "Battery Engineering Calculators");
 }
 
 const jsonLdData = {
-  "@context": "https://schema.org",
   "@type": "CollectionPage",
+  "@id": "https://ebatt.ai/tools#webpage",
   name: "Battery Engineering Calculators",
   description:
     "Professional battery engineering calculators for industrial applications",
@@ -76,10 +82,20 @@ const jsonLdData = {
   },
 };
 
+const TOOLS_JSON_LD = structuredDataGraph([
+  organizationJsonLd(),
+  websiteJsonLd(),
+  breadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Tools", path: "/tools" },
+  ]),
+  jsonLdData,
+]);
+
 export default function ToolsPage() {
   return (
     <>
-      <JsonLd data={jsonLdData} />
+      <JsonLd data={TOOLS_JSON_LD} />
       <div className="min-h-screen bg-slate-950 text-slate-100">
         <header className="border-b border-slate-800 bg-slate-900/50">
           <div className="container mx-auto px-6 py-6">
@@ -112,17 +128,19 @@ export default function ToolsPage() {
                 </div>
                 <div className="flex-1">
                   <h2 className="text-xl font-semibold text-slate-100 mb-3 group-hover:text-blue-400 transition-colors">
-                    IEEE 485 Battery Sizing
+                    Standby Battery Sizing
                   </h2>
                   <p className="text-slate-400 mb-4">
-                    Calculate battery capacity per IEEE 485 standard.
-                    Professional-grade sizing for substation, UPS, and
-                    telecommunications DC systems.
+                    Size a standby battery for substation, UPS and
+                    telecommunications DC systems: lead-acid by IEEE Std
+                    485-2020, nickel-cadmium by IEEE Std 1115-2025, and lithium
+                    (LFP) by eBatt&apos;s standby method.
                   </p>
                   <ul className="text-sm text-slate-500 space-y-1 mb-4">
-                    <li>IEEE 485-2020 compliant calculations</li>
-                    <li>Temperature correction factors</li>
-                    <li>Multi-step duty cycle support</li>
+                    <li>Lead-acid (VRLA, VLA) per IEEE Std 485-2020</li>
+                    <li>Nickel-cadmium per IEEE Std 1115-2025</li>
+                    <li>Lithium (LFP) standby sizing</li>
+                    <li>Multi-step duty cycles and temperature correction</li>
                     <li>Professional PDF reports</li>
                   </ul>
                   <span className="inline-flex items-center gap-1 text-blue-400 text-sm font-medium group-hover:gap-2 transition-all">

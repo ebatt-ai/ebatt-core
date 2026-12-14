@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { MarketingPage, MarketingSection } from "@/components/marketing/MarketingPage";
 import { MarketingProse } from "@/components/marketing/MarketingProse";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 /**
  * /about (SITE-06, EBATT-577). Every visible string is plan appendix §8 byte for byte, as corrected
@@ -13,20 +14,23 @@ import { MarketingProse } from "@/components/marketing/MarketingProse";
 
 const TITLE = "About";
 const DESCRIPTION = "Who builds eBatt, where, and under what company.";
-const CANONICAL = "https://ebatt.ai/about";
+const PAGE_URL = "https://ebatt.ai/about";
 
-export const metadata: Metadata = {
+const PAGE_METADATA: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: CANONICAL },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
-    url: CANONICAL,
+    url: PAGE_URL,
     siteName: "eBatt.ai",
     type: "website",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...PAGE_METADATA, ...(await pageMetadata({ path: "/about" })) };
+}
 
 export default function AboutPage() {
   return (

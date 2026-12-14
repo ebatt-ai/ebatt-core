@@ -120,6 +120,7 @@ export async function POST(request: NextRequest): Promise<Response> {
     }
 
     // Save batteries + discharge rates
+    const warnings: string[] = [];
     const batteryIds = await saveUserBatteries(
       env.DB,
       auth.context.userId,
@@ -128,6 +129,7 @@ export async function POST(request: NextRequest): Promise<Response> {
       batteries,
       dischargeRates,
       extraction.r2_key,
+      warnings,
     );
 
     // Update extraction status to 'confirmed'
@@ -140,6 +142,7 @@ export async function POST(request: NextRequest): Promise<Response> {
         savedCount: batteryIds.length,
         batteryIds,
         extractionId,
+        ...(warnings.length > 0 ? { warnings } : {}),
       },
       { standard: "EBATT-048", requestId },
     );

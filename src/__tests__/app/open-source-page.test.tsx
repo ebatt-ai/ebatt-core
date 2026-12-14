@@ -1,10 +1,13 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { PUBLIC_REPOSITORY_URL } from "@/lib/marketing/public-repository";
-import OpenSourcePage, { metadata } from "@/app/open-source/page";
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "ebatt.ai" }) }));
+
+import OpenSourcePage, { generateMetadata } from "@/app/open-source/page";
 import {
   CANONICAL, CAPTION, CAPTIONS, DESCRIPTION, HEADINGS, IMAGES, LINKS, LIST_ITEMS, NARROW_IMAGES, PARAGRAPHS, TABLE,
   TITLE,
@@ -79,6 +82,7 @@ describe("/open-source (EBATT-574, #3381)", () => {
       ["IEEE", "Institute of Electrical and Electronics Engineers (IEEE)"],
       ["ee/", "enterprise edition directory, ee/"],
       ["IWO-DBOS", "IWO-DBOS, the orchestrator"],
+      ["PRD", "Product Requirements Document (PRD)"],
       ["OEMs", "original equipment manufacturers (OEMs)"],
     ]) {
       expect(text.toLowerCase(), short).toContain(long.toLowerCase());
@@ -96,7 +100,8 @@ describe("/open-source (EBATT-574, #3381)", () => {
     expect(text).not.toMatch(/\b(?:seamless|unified|end-to-end)\b/i);
   });
 
-  it("carries the ruled title, meta description and canonical URL", () => {
+  it("carries the ruled title, meta description and canonical URL", async () => {
+    const metadata = await generateMetadata();
     expect(metadata.title).toBe(TITLE);
     expect(metadata.description).toBe(DESCRIPTION);
     expect(metadata.alternates?.canonical).toBe(CANONICAL);

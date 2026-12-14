@@ -20,8 +20,15 @@ import { clearanceWarningProps, renderedMode, type StudioGates } from "./studio-
 import LayoutPreview from "./LayoutPreview";
 import ComparisonPanel from "./ComparisonPanel";
 import { Button } from "@/components/ui/Button";
-import { DcPickPrice } from "@/components/tools/DcPickPrice";
+import { createLazyPanel } from "./StudioLazyPanel";
 import type { DcSendToStudioPayload } from "@/lib/dc-systems/send-to-studio";
+
+// EBATT-989 Sprint 2: the price line is not needed for the summary's first paint,
+// so its chunk loads on demand. Named export: map it to the loader's default.
+const LazyDcPickPrice = createLazyPanel(
+  async () => ({ default: (await import("@/components/tools/DcPickPrice")).DcPickPrice }),
+  "price line",
+);
 
 /**
  * EBATT-301 §2.4b dark gate — the rack-mode UI shipped dark in Sprint 4 and
@@ -436,7 +443,7 @@ function DcSummarySection({
         <p className="text-sm text-slate-200">{sys.vendorDescription}</p>
         <p className="font-mono text-xs text-slate-500">{rec.genericSystemId}</p>
       </div>
-      <DcPickPrice rec={rec} tone="studio" asOf={new Date()} />
+      <LazyDcPickPrice rec={rec} tone="studio" asOf={new Date()} />
       <div className="space-y-1 text-xs">
         <DcSummaryRow label="Charger enclosure" value={dims(sys.chargerEnclosureHeightMm, sys.chargerEnclosureWidthMm, sys.chargerEnclosureDepthMm)} />
         <DcSummaryRow label="Battery enclosure" value={batteryEnclosure} />

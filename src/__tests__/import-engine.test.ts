@@ -343,6 +343,36 @@ describe("importDischargeRates", () => {
     expect(result.errors[0].message).toBe("D1 error");
   });
 
+  it("should record an EBATT-994 catalogue-rate refusal per submitted row and import nothing", async () => {
+    // The writer module is mocked here, so this pins the engine's catch contract: whatever the
+    // replace throws becomes one errors[] entry per row of that model. discharge-writer-sqlite.test.ts
+    // proves the real refusal through the real writer.
+    mockReplaceDischargeRates.mockRejectedValue(
+      new Error(
+        "Battery 'T12V100A': Published discharge data implies up to 190.0 Ah from a 100 Ah battery " +
+          "(1.90× rated) at 600 min. The likely cause is the datasheet's watts per cell stored in the " +
+          "amps column; the series was not written.",
+      ),
+    );
+
+    const csv = [
+      "model_name,end_voltage_vpc,duration_minutes,amps",
+      "T12V100A,1.8,60,30",
+      "T12V100A,1.8,600,19",
+      "",
+    ].join("\n");
+
+    const result = await importDischargeRates(mockDb, csv, 'ebatt');
+
+    expect(result.type).toBe("discharge_rates");
+    expect(result.totalRows).toBe(2);
+    expect(result.imported).toBe(0);
+    expect(result.updated).toBe(0);
+    expect(result.skipped).toBe(2);
+    expect(result.errors.map((e) => e.row)).toEqual([2, 3]);
+    expect(result.errors.every((e) => e.message.includes("watts per cell"))).toBe(true);
+  });
+
   it("should validate discharge rate values", async () => {
     const csv = [
       "model_name,end_voltage_vpc,duration_minutes,amps",

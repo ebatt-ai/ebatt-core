@@ -55,6 +55,8 @@ export interface RecommendBatterySummary {
   nominal_voltage: number;
   nominal_capacity_ah: number;
   manufacturer: string;
+  /** EBATT-990: present only for a non-10-hour printed rating. */
+  rating_note?: string;
 }
 
 /** Score breakdown from selection engine. */
@@ -182,6 +184,9 @@ function RankedBatteryRow({ item, compact }: { item: RankedBatteryResult; compac
         {item.configuration.totalWeightKg !== null && ` · ${item.configuration.totalWeightKg.toFixed(0)}kg`}
         {" · +"}{item.configuration.capacityMarginPercent.toFixed(0)}% margin
       </div>
+      {item.battery.rating_note && (
+        <div className="mt-1 text-[--ink-2]">{item.battery.rating_note}</div>
+      )}
       {item.dataQuality && (
         <div className="mt-1 text-[--warn]">
           Discharge rate not confirmed: catalogue data under review

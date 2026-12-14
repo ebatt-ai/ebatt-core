@@ -20,8 +20,30 @@ import type {
 import * as userBatteryToolsMod from "../lib/ai/tools/user-battery-tools";
 import { BATTERY_ASSISTANT_PROMPT } from "../lib/ai/system-prompts";
 import { TOOL_DISPLAY_NAMES, getToolCard } from "../components/ai/ToolResultCard";
+import { TOOL_DATA_FAILURE_SENTENCE } from "../lib/ai/tool-failure";
+import { failureSentence } from "../lib/project-documents/extraction-failure";
+
+// EBATT-983: the engine is mocked so the tool's own failure branches can be
+// driven without a model turn. The default keeps t1-t10 on their existing path.
+const mockExtractBatterySpecs = vi.hoisted(() => vi.fn());
+
+vi.mock("@/lib/ai/tools/datasheet-tools", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/ai/tools/datasheet-tools")>()),
+  extractBatterySpecs: mockExtractBatterySpecs,
+}));
 
 const { createUserBatteryTools } = userBatteryToolsMod;
+
+mockExtractBatterySpecs.mockResolvedValue({
+  success: false,
+  code: "unknown",
+  error: "unavailable",
+});
+
+/** The AI SDK's 401 shape; `extractionFailureCode` reads `statusCode` by shape. */
+function providerAuthError(): Error {
+  return Object.assign(new Error("invalid x-api-key"), { statusCode: 401 });
+}
 
 // --- Card helper function tests ---
 
@@ -303,6 +325,7 @@ describe("extractUserBatteryData R2 fetch (EBATT-063)", () => {
           return {
             bind: vi.fn().mockReturnValue({
               first: vi.fn().mockResolvedValue({ "COUNT(*)": 0 }),
+              run: vi.fn().mockResolvedValue({}),
             }),
           };
         }
@@ -310,6 +333,7 @@ describe("extractUserBatteryData R2 fetch (EBATT-063)", () => {
         return {
           bind: vi.fn().mockReturnValue({
             first: vi.fn().mockResolvedValue(uploadRow),
+            run: vi.fn().mockResolvedValue({}),
           }),
         };
       }),
@@ -449,5 +473,74 @@ describe("extractUserBatteryData R2 fetch (EBATT-063)", () => {
     );
     expect(result).toEqual({ error: "Upload not found or access denied." });
     expect(mockR2Bucket.get).not.toHaveBeenCalled();
+  });
+
+  it("returns eBatt's sentence for the engine's code, not its error text (EBATT-983)", async () => {
+    mockExtractBatterySpecs.mockResolvedValueOnce({
+      success: false,
+      code: "provider_auth",
+      error: "invalid x-api-key",
+    });
+    const { env } = createMockEnv();
+    const tools = createUserBatteryTools(env, uniqueUserId());
+
+    const result = await executeExtract(tools, { uploadId: "upload-1" }, "t11");
+
+    expect(result).toEqual({ error: failureSentence("provider_auth") });
+    expect(JSON.stringify(result)).not.toContain("x-api-key");
+  });
+
+  it("returns the data sentence when the engine throws (EBATT-983)", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    mockExtractBatterySpecs.mockRejectedValueOnce(providerAuthError());
+    const { env } = createMockEnv();
+    const tools = createUserBatteryTools(env, uniqueUserId());
+
+    const result = await executeExtract(tools, { uploadId: "upload-1" }, "t12");
+
+    expect(result).toEqual({ error: TOOL_DATA_FAILURE_SENTENCE });
+    expect(JSON.stringify(result)).not.toContain("x-api-key");
+    const lines = spy.mock.calls.map(
+      ([line]) => JSON.parse(String(line)) as Record<string, unknown>,
+    );
+    expect(lines).toContainEqual(
+      expect.objectContaining({
+        event: "ai_tool_error",
+        tool: "extractUserBatteryData",
+        kind: "data",
+        code: "data_operation",
+      }),
+    );
+    spy.mockRestore();
+  });
+
+  it("returns the data sentence when listUserBatteries hits a D1 error (EBATT-983)", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const env = {
+      ANTHROPIC_API_KEY: "test-key",
+      DB: {
+        prepare: vi.fn(() => {
+          throw providerAuthError();
+        }),
+      },
+    } as any;
+    const tools = createUserBatteryTools(env, uniqueUserId()) as any;
+
+    const result = await tools.listUserBatteries.execute({});
+
+    expect(result).toEqual({ error: TOOL_DATA_FAILURE_SENTENCE });
+    expect(JSON.stringify(result)).not.toContain("x-api-key");
+    const lines = spy.mock.calls.map(
+      ([line]) => JSON.parse(String(line)) as Record<string, unknown>,
+    );
+    expect(lines).toContainEqual(
+      expect.objectContaining({
+        event: "ai_tool_error",
+        tool: "listUserBatteries",
+        kind: "data",
+        code: "data_operation",
+      }),
+    );
+    spy.mockRestore();
   });
 });

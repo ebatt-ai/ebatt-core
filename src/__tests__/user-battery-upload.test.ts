@@ -462,6 +462,71 @@ describe("saveUserBatteries", () => {
     }
   });
 
+  it("should warn about a watts series, save the battery and its rows anyway", async () => {
+    const { db, mockFirst, mockRun } = createMockDb();
+    mockFirst.mockResolvedValue({ id: PERSONAL_ORG_ID });
+    mockRun.mockResolvedValue({ success: true, meta: { last_row_id: 1 } });
+
+    const { saveUserBatteries } = await import("../lib/user-batteries/queries");
+    const warnings: string[] = [];
+    const ids = await saveUserBatteries(
+      db as any,
+      TEST_USER_ID,
+      TEST_EXTRACTION_ID,
+      null,
+      [makeValidBattery()],
+      [makeValidDischargeRate({ duration_minutes: 600, amps: 19 })],
+      null,
+      warnings,
+    );
+
+    expect(ids).toHaveLength(1);
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toContain("EV 12V100");
+    expect(warnings[0]).toContain("190.0 Ah");
+    expect(warnings[0]).toContain("100 Ah");
+    expect(warnings[0]).toContain("watts per cell");
+
+    // Rows are still written: 1 battery + 1 discharge rate.
+    const insertCalls = db.prepare.mock.calls.filter(
+      (call: string[]) => typeof call[0] === "string" && call[0].includes("INSERT INTO"),
+    );
+    expect(insertCalls.length).toBe(2);
+  });
+
+  it("should warn nothing for a clean VRLA series or a NiCd series, and still write both", async () => {
+    const { db, mockFirst, mockRun } = createMockDb();
+    mockFirst.mockResolvedValue({ id: PERSONAL_ORG_ID });
+    mockRun.mockResolvedValue({ success: true, meta: { last_row_id: 1 } });
+
+    const { saveUserBatteries } = await import("../lib/user-batteries/queries");
+    const cleanWarnings: string[] = [];
+    await saveUserBatteries(
+      db as any,
+      TEST_USER_ID,
+      TEST_EXTRACTION_ID,
+      null,
+      [makeValidBattery()],
+      [makeValidDischargeRate({ duration_minutes: 600, amps: 11.5 })],
+      null,
+      cleanWarnings,
+    );
+    expect(cleanWarnings).toHaveLength(0);
+
+    const nicdWarnings: string[] = [];
+    await saveUserBatteries(
+      db as any,
+      TEST_USER_ID,
+      TEST_EXTRACTION_ID,
+      null,
+      [makeValidBattery({ model_name: "NICD 100", chemistry: "NiCd" })],
+      [makeValidDischargeRate({ model_name: "NICD 100", duration_minutes: 600, amps: 20 })],
+      null,
+      nicdWarnings,
+    );
+    expect(nicdWarnings).toHaveLength(0);
+  });
+
   it("should look the org up once per call, not once per battery, across saves", async () => {
     const { db, mockFirst, mockRun, mockBind } = createMockDb();
     mockFirst.mockResolvedValue({ id: PERSONAL_ORG_ID });

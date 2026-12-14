@@ -300,7 +300,7 @@ const EXPECTED_SKIPPED = [
   "src/lib/quotes/letter-release.ts:146:join-or-alias",
   "src/lib/quotes/queries.ts:699:non-identifier-projection",
   "src/lib/quotes/queries.ts:706:non-identifier-projection",
-  "src/lib/quotes/response-queries.ts:283:join-or-alias",
+  "src/lib/quotes/response-queries.ts:285:join-or-alias",
   "src/lib/quotes/rfq-recipients.ts:65:join-or-alias",
   // EBATT-967 Sprint 1 — the operator list LEFT JOINs users for the author email (u.email alias).
   "src/lib/testimonials/operator.ts:112:join-or-alias",

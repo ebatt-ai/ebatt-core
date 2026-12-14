@@ -50,11 +50,11 @@ const CONSENT =
 const SUBMIT = "Send for review";
 
 const CLAIM_MARK_CLASSES: Record<string, string> = {
-  compliance: "bg-red-500/40 text-transparent",
-  safety: "bg-orange-500/40 text-transparent",
-  savings: "bg-yellow-500/40 text-transparent",
-  superlatives: "bg-purple-500/40 text-transparent",
-  names: "bg-pink-500/40 text-transparent",
+  compliance: "bg-red-500/40 text-white",
+  safety: "bg-orange-500/40 text-white",
+  savings: "bg-yellow-500/40 text-white",
+  superlatives: "bg-purple-500/40 text-white",
+  names: "bg-pink-500/40 text-white",
 };
 
 /** The byline the server will store, from the same three inputs (TM_S2 §4.4). */
@@ -98,7 +98,7 @@ export function TestimonialForm({
     [body],
   );
   const matches =
-    serverRefusal !== null && serverRefusal.body === body.trim()
+    serverRefusal !== null && serverRefusal.body === body
       ? serverRefusal.matches
       : liveMatches;
   const segments = claimSegments(body, matches);

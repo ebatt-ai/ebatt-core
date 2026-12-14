@@ -83,8 +83,8 @@ describe('calculateLogistics — full pipeline', () => {
     const goods = result.landedCost!.lineItems.find((li) => li.component === 'Goods Value');
     expect(goods?.amount).toBe(90450);
     const duty = result.landedCost!.lineItems.find((li) => li.component === 'Import Duty');
-    // 3.4% of the goods value: the US valuation basis is FOB.
-    expect(duty?.amount).toBe(3075.3);
+    // 3.5% of the goods value: the US valuation basis is FOB.
+    expect(duty?.amount).toBe(3165.75);
   });
 });
 
@@ -274,7 +274,7 @@ describe('calculateLogistics — goods anchor without freight (EBATT-814)', () =
     expect(result.landedCost).toBeDefined();
     expect(result.landedCost!.estimateComplete).toBe(false);
     expect(result.landedCost!.totalLandedCostUsd).toBeNull();
-    expect(result.landedCost!.estimatedSubtotalUsd).toBe(3168);
+    expect(result.landedCost!.estimatedSubtotalUsd).toBe(3170);
 
     const goods = result.landedCost!.lineItems.find((li) => li.component === 'Goods Value');
     expect(goods?.amount).toBe(2000);

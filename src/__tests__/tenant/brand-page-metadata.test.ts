@@ -15,7 +15,7 @@ vi.mock("@/lib/cloudflare-env", () => ({ getCloudflareEnv: vi.fn() }));
 import { brandPageMetadata, type RequestTenantBrand } from "@/lib/tenant/brand";
 
 const OG_DESCRIPTION =
-  "Calculate battery capacity per IEEE 485 standard. Professional-grade sizing for substation, UPS, and telecommunications DC systems.";
+  "Size standby batteries: lead-acid per IEEE 485, NiCd per IEEE 1115 and lithium (LFP). Professional-grade sizing for substation, UPS, and telecommunications DC systems.";
 
 const DEFAULT_BRAND: TenantBrand = {
   tenantId: "ebatt",

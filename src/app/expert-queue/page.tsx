@@ -7,20 +7,25 @@
  *
  * force-dynamic avoids opennextjs-cloudflare CDN 1-year caching of auth-gated pages.
  */
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { D1Database } from "@/lib/cloudflare-types";
 import { getSession } from "@/lib/auth/session";
 import { SESSION_CONFIG } from "@/lib/auth/types";
 import { isExpertQueueRole } from "@/lib/api/authorization";
+import { pageMetadata } from "@/lib/seo/metadata";
 import ExpertQueueClient from "./ExpertQueueClient";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Expert Queue | eBatt.ai",
-  description: "Consultant dashboard.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    title: "Expert Queue | eBatt.ai",
+    description: "Consultant dashboard.",
+    index: false,
+  });
+}
 
 export default async function ExpertQueuePage(): Promise<React.ReactElement> {
   const cookieStore = await cookies();

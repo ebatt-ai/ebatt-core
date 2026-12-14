@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MarketingSection } from "@/components/marketing/MarketingPage";
@@ -14,8 +15,14 @@ import { DEFAULT_SITE_SETTINGS } from "@/lib/tenant/site-settings";
 import { isLetterOfIntentEnabled } from "@/lib/quotes/letter-switch";
 import { isVendorStatementsEnabled } from "@/lib/statements/switch";
 import { getDesignReviewOffer } from "@/lib/design-review/offer";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
+
+// The page declares its canonical; title and description stay on ./layout.tsx.
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({ path: "/features" });
+}
 
 const LINK = "text-[color:var(--accent-light)] underline underline-offset-2";
 const CLOSING_LINKS = [

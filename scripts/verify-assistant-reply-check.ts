@@ -24,6 +24,7 @@
  *   RA-924clean   POST { messageId } on the clean turn → 200 with no violation.
  *   RA-924method  POST { messageId } on the lithium turn → 200 method_misnamed.
  *   RA-924forbid  the same POST as NONADMIN → 403; with no cookie → 401; no violation body.
+ *   RA-3361       dry-run override triple sources "8 h"/"6 h"; "9 h" is still unsourced_number.
  *   RA-924z       cleanup leaves none of the probe's rows behind.
  *
  * Fixture note: ai_threads carries UNIQUE(user_id, project_context_id) WHERE status='active'
@@ -99,6 +100,12 @@ const EXCLUDED_OUTPUT = {
 const LITHIUM_OUTPUT = {
   requiredCapacityAh: 227,
   lithiumSizing: { methodVersion: "LFP-1" },
+};
+// EBATT-3361: the override question carries both figures under one named key.
+const OVERRIDE_OUTPUT = {
+  needsConfirmation: true,
+  overrides: [{ key: "autonomyMinutes", project: 480, proposed: 360 }],
+  message: "",
 };
 
 interface TurnFixture {
@@ -369,6 +376,28 @@ async function legForbid(): Promise<LegVerdict> {
   return null;
 }
 
+/** EBATT-3361: the override triple sources the restated earlier figure; an unknown figure is still flagged. */
+async function leg3361(): Promise<LegVerdict> {
+  const sourced = await call({
+    text: "Backup time was 8 h before the change and is 6 h now.",
+    toolResults: [{ toolName: "calculateIEEE485", input: {}, output: OVERRIDE_OUTPUT }],
+  }, OP_OPERATOR.sessionId);
+  if (sourced.status !== 200) return `dry run as OP_OPERATOR status ${sourced.status}: ${sourced.raw.slice(0, 200)}`;
+  const sourcedViolations = violationsOf(sourced);
+  if (sourcedViolations.length !== 0) return `sourced reply violations ${JSON.stringify(sourcedViolations)}`;
+
+  const unsourced = await call({
+    text: "Backup time was 9 h before the change.",
+    toolResults: [{ toolName: "calculateIEEE485", input: {}, output: OVERRIDE_OUTPUT }],
+  }, OP_OPERATOR.sessionId);
+  if (unsourced.status !== 200) return `dry run as OP_OPERATOR status ${unsourced.status}: ${unsourced.raw.slice(0, 200)}`;
+  const unsourcedViolations = violationsOf(unsourced);
+  const flagged = unsourcedViolations.filter((v) => v.kind === "unsourced_number");
+  return unsourcedViolations.length === 1 && flagged.length === 1
+    ? null
+    : `unsourced reply violations ${JSON.stringify(unsourcedViolations)}`;
+}
+
 /** How many of the probe's own rows remain (0 after cleanup). */
 function leftoverRows(): number {
   return (
@@ -448,6 +477,7 @@ async function main(): Promise<void> {
     await probe.leg("924clean", legClean);
     await probe.leg("924method", legMethod);
     await probe.leg("924forbid", legForbid);
+    await probe.leg("3361", leg3361);
   } finally {
     if (seeded) {
       try {

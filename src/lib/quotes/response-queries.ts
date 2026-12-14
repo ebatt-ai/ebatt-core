@@ -35,6 +35,8 @@ interface BatteryDbRow {
   width_mm: number;
   height_mm: number;
   design_life_years: number | null;
+  /** Selected by the by-model lookup only; the snapshot SELECT does not read it. */
+  deactivated_at?: number | null;
   manufacturer_name: string;
 }
 
@@ -90,7 +92,7 @@ export async function lookupBatteryByModelName(
       `SELECT b.id, b.model_name, b.chemistry, b.nominal_voltage,
               b.nominal_capacity_ah, b.weight_kg,
               b.length_mm, b.width_mm, b.height_mm,
-              b.design_life_years, m.name as manufacturer_name
+              b.design_life_years, b.deactivated_at, m.name as manufacturer_name
        FROM batteries b
        JOIN manufacturers m ON b.manufacturer_id = m.id
        WHERE b.model_name = ?

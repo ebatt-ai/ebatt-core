@@ -83,6 +83,15 @@ const OPZV_2000_AT_175: Record<string, number> = {
 };
 
 const RATES_1000: DischargeRateMap = { "1.75": OPZV_1000_AT_175 };
+/**
+ * EBATT-994: the same 1000 Ah battery with a watts-shaped 60-minute row (1250 A
+ * implies 1250 Ah, 1.25x rated). After the 1.2x recalibration `RATES_1000`
+ * (1118 A) no longer fires the catalogue-rate flag, so the data-quality test
+ * uses this fixture.
+ */
+const RATES_1000_WATTS: DischargeRateMap = {
+  "1.75": { ...OPZV_1000_AT_175, "60": 1250 },
+};
 const RATES_1200: DischargeRateMap = { "1.75": OPZV_1200_AT_175 };
 const RATES_2000: DischargeRateMap = { "1.75": OPZV_2000_AT_175 };
 /** Published data exists, but only at another end voltage. */
@@ -94,8 +103,9 @@ const RATES_NONE: DischargeRateMap = {};
  * EBATT-976: the same 1000 Ah battery with every 600-minute-or-shorter row
  * implying at most 1050 Ah (1.05x rated), so the catalogue-rate data-quality
  * predicate does NOT fire. The old "Discharge rate meets" / "not tabulated" /
- * "not evaluated" assertions live on this forced input; `RATES_1000` (1118 Ah at
- * 60 min = 1.118x) now carries the data-quality line instead.
+ * "not evaluated" assertions live on this forced input. `RATES_1000` (1118 Ah at
+ * 60 min = 1.118x) is below EBATT-994's 1.2x limit, so the data-quality line is
+ * carried by `RATES_1000_WATTS` (1250 Ah at 60 min = 1.25x).
  */
 const RATES_1000_CLEAN: DischargeRateMap = {
   "1.75": {
@@ -587,7 +597,7 @@ describe("A7 — every returned candidate carries a discharge statement", () => 
   });
 
   it("replaces that sentence and carries the flag for a battery whose published currents exceed its capacity (EBATT-976)", async () => {
-    stubCatalogue([{ battery: BAT_1000, rates: RATES_1000 }]);
+    stubCatalogue([{ battery: BAT_1000, rates: RATES_1000_WATTS }]);
 
     const result = await select({ peakCurrentA: 1000 });
     const recommended = result.recommendation!;
@@ -746,8 +756,9 @@ describe("D3 — a non-tabulated duration is gated on the published lower bound"
     expect(returnedModels(result)).toEqual(["10 OPzV 1000"]);
     expect(result.excluded).toHaveLength(0);
 
-    // EBATT-976: the flagged row's discharge disclosure is deliberately replaced,
-    // so the "not tabulated" assertion moves to a clean forced input.
+    // EBATT-976: a flagged row's discharge disclosure is deliberately replaced,
+    // so the "not tabulated" assertion moves to a clean forced input. Since
+    // EBATT-994's 1.2x limit `RATES_1000` itself is no longer flagged.
     stubCatalogue([{ battery: BAT_1000, rates: RATES_1000_CLEAN }]);
     const clean = await select({ dischargeTimeMinutes: 45, peakCurrentA: 1000 });
     expect(returnedModels(clean)).toEqual(["10 OPzV 1000"]);

@@ -139,7 +139,7 @@ const SPRINT3_PAGES: readonly PageCase[] = [
     load: hybridMetadata,
     short: "Hybrid Energy Calculator",
     today: "Hybrid Energy Calculator | eBatt.ai",
-    canonicalPath: null,
+    canonicalPath: "/hybrid-calculator",
     hasImages: false,
     openGraph: false,
   },
@@ -181,6 +181,7 @@ const SPRINT3_PAGES: readonly PageCase[] = [
     canonicalPath: null,
     hasImages: false,
     openGraph: false,
+    robots: NOINDEX,
   },
 ];
 

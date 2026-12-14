@@ -76,7 +76,17 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers(mocks.host === undefined ? {} : { host: mocks.host }),
 }));
 
+// EBATT-995 Sprint 5: both pages' generateMetadata calls @/lib/seo/metadata, which imports
+// "server-only" and, transitively through @/lib/tenant/brand, four more named exports of
+// @/lib/api/tenant. Those exports must exist for the module graph to link; the pages pass
+// `index: false` with no path, so pageMetadata never calls them.
+vi.mock("server-only", () => ({}));
+
 vi.mock("@/lib/api/tenant", () => ({
+  DEFAULT_TENANT_ID: "ebatt",
+  isSafeLogoUrl: () => false,
+  tenantBrandFields: () => ({}),
+  tenantSiteSettings: () => ({}),
   resolveTenantFromHost: (...args: unknown[]) => mocks.resolveTenantFromHost(...args),
 }));
 
@@ -105,8 +115,8 @@ vi.mock("@/app/admin-atlas-7/AtlasReviewClient", () => ({
 
 import AdminDashboardClientMock from "@/app/admin-13/AdminDashboardClient";
 import AtlasReviewClientMock from "@/app/admin-atlas-7/AtlasReviewClient";
-import AdminPage from "@/app/admin-13/page";
-import AtlasReviewPage from "@/app/admin-atlas-7/page";
+import AdminPage, { generateMetadata as adminMetadata } from "@/app/admin-13/page";
+import AtlasReviewPage, { generateMetadata as atlasMetadata } from "@/app/admin-atlas-7/page";
 
 /** EBATT-657: the neutral operator ActorContext the page's guard reads. */
 const OPERATOR_ACTOR = {
@@ -315,5 +325,18 @@ describe("EBATT-657 /admin-atlas-7 — operator-org gate (D2/A7)", () => {
       tenantId: "t",
     });
     await expect(AtlasReviewPage()).rejects.toThrow(NOT_FOUND_DIGEST);
+  });
+});
+
+describe.each([
+  { name: "/admin-13", load: adminMetadata, title: "Admin Dashboard | eBatt.ai", description: "User management and administration." },
+  { name: "/admin-atlas-7", load: atlasMetadata, title: "Atlas Review | eBatt.ai", description: "Super-admin review queue for Atlas manufacturers under review." },
+])("EBATT-995 Sprint 5 $name generateMetadata", ({ load, title, description }) => {
+  it("should keep today's title/description and declare noindex, nofollow with no canonical", async () => {
+    const metadata = await load();
+    expect(metadata.title).toBe(title);
+    expect(metadata.description).toBe(description);
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.alternates).toBeUndefined();
   });
 });

@@ -6,7 +6,7 @@
  * Safe for client-side import.
  */
 
-import type { LfpMethodVersion } from "./lithium-sizing-types";
+import { LFP_METHOD_VERSION, type LfpMethodVersion } from "./lithium-sizing-types";
 
 // ============== IEEE 485 BATTERY TYPES (Display Data Only) ==============
 
@@ -248,9 +248,11 @@ export const VENTILATION_TYPES = [
  * characterization baselines were re-pinned to the corrected values (C2 954→1002,
  * D2 84→77).
  *
- * RESIDUAL, and why this notice still exists: for NiCd the factor is still a
- * generic table not validated against manufacturer data (tracked in #924), and
- * NiCd is outside IEEE 485's scope entirely. Lithium left that residual when
+ * RESIDUAL, and why this notice still exists: for NiCd the factor is the selected
+ * product's own printed discharge rows where eBatt holds them, capped at a generic
+ * table not validated against manufacturer data (tracked in #924), and NiCd is
+ * sized by the IEEE Std 1115-2025 method, outside IEEE 485's scope entirely.
+ * Lithium left that residual when
  * ADR-077 / LFP-1 replaced the Kt table for lithium (EBATT-912), so the body no
  * longer names it (EBATT-913). EBATT-804
  * removed VLA from that residual: VLA sizing now resolves a conservative
@@ -270,10 +272,11 @@ export const IEEE485_ACCURACY_NOTICE = {
     "VRLA and VLA sizing uses a conservative capacity rating factor derived from " +
     "measured manufacturer discharge data in the eBatt catalogue (for VLA, a single " +
     "manufacturer's OPzS range), or the selected product's own datasheet where its " +
-    "measured range covers the duty. For NiCd the factor is a generic " +
-    "table not validated against manufacturer data; NiCd is outside the " +
-    "scope of IEEE 485. Have results independently verified before relying on them " +
-    "for procurement.",
+    "measured range covers the duty. " +
+    "For NiCd the factor is the selected product's own printed discharge table where " +
+    "eBatt holds it, capped at a generic table that is not validated against manufacturer " +
+    "data; NiCd is sized by the IEEE Std 1115-2025 method, outside the scope of IEEE 485. " +
+    "Have results independently verified before relying on them for procurement.",
 } as const;
 
 // ============== LFP-1 RESULT LABELS (ADR-077) ==============
@@ -329,6 +332,22 @@ export const LFP1_ACCURACY_NOTICE = {
 /** EBATT-938 — the standard label of the version a result was actually sized by. */
 export function lfpStandardLabel(version: LfpMethodVersion): string {
   return `${version} (eBatt method, ADR-077)`;
+}
+
+/**
+ * The standard tag for the battery type currently selected. VRLA/VLA are sized
+ * by IEEE 485; NiCd by IEEE Std 1115-2025 (ADR-081); lithium by the LFP method
+ * (ADR-077), labelled with `lfpVersion` (the version the engine will write,
+ * `LFP_METHOD_VERSION`, unless a caller passes a result's own version).
+ */
+export function standardTagForBatteryType(
+  batteryType: string,
+  lfpVersion: LfpMethodVersion = LFP_METHOD_VERSION,
+): string {
+  const type = batteryType.trim().toLowerCase();
+  if (type === "nicad") return "IEEE 1115-2025";
+  if (type === "lithium") return lfpStandardLabel(lfpVersion);
+  return "IEEE 485-2020";
 }
 
 /** EBATT-938 — the calculator/AI-card kicker of the result's own method version. */

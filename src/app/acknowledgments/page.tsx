@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+const PAGE_METADATA: Metadata = {
   title: "Acknowledgments — eBatt.ai",
   description:
     "The story of how eBatt came to exist and the manufacturers who shaped its early thinking. A company narrative, firewalled from the product: it does not influence any badge, ranking, or confidence score.",
-  alternates: {
-    canonical: "https://ebatt.ai/acknowledgments",
-  },
   openGraph: {
     title: "Acknowledgments — eBatt.ai",
     description:
@@ -16,6 +14,10 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...PAGE_METADATA, ...(await pageMetadata({ path: "/acknowledgments" })) };
+}
 
 export default function AcknowledgmentsPage() {
   return (

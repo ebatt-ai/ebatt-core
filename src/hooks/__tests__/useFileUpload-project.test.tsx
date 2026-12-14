@@ -223,3 +223,53 @@ describe("EBATT-544 a failed extraction", () => {
     expect(fetchMock.mock.calls[1][0]).toBe(STATUS_URL);
   });
 });
+
+describe("EBATT-981 one pick uploads once", () => {
+  it("T-981-14 ignores a second pick while the first upload is in flight, then uploads normally", async () => {
+    window.history.replaceState({}, "", "/ai-assistant");
+    let releaseHeld: (value: unknown) => void = () => {};
+    const held = new Promise<unknown>((resolve) => {
+      releaseHeld = resolve;
+    });
+    fetchMock.mockImplementationOnce(() => held);
+
+    const onSuccess = vi.fn();
+    const { result } = renderHook(() => useFileUpload(onSuccess));
+    const changeEvent = (file: File) =>
+      ({ target: { files: [file] } }) as unknown as React.ChangeEvent<HTMLInputElement>;
+
+    const fileA = new File(["A"], "a.pdf", { type: "application/pdf" });
+    const fileB = new File(["B"], "b.pdf", { type: "application/pdf" });
+
+    let first!: Promise<void>;
+    await act(async () => {
+      first = result.current.handleFileChange(changeEvent(fileA));
+      await result.current.handleFileChange(changeEvent(fileB));
+    });
+    // The second change event never reached fetch while the first was held.
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      releaseHeld({
+        ok: true,
+        json: async () => ({
+          success: true,
+          result: { uploadId: "uA", filename: "a.pdf", fileType: "pdf", status: "pending" },
+        }),
+      });
+      await first;
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(onSuccess).toHaveBeenCalledTimes(1);
+    const body = (fetchMock.mock.calls[0][1] as RequestInit).body as FormData;
+    expect((body.get("file") as File).name).toBe("a.pdf");
+
+    // After it settles, a third pick uploads normally.
+    const fileC = new File(["C"], "c.pdf", { type: "application/pdf" });
+    await act(() => result.current.handleFileChange(changeEvent(fileC)));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(onSuccess).toHaveBeenCalledTimes(2);
+    const secondBody = (fetchMock.mock.calls[1][1] as RequestInit).body as FormData;
+    expect((secondBody.get("file") as File).name).toBe("c.pdf");
+  });
+});

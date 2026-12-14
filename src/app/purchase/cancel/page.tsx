@@ -1,10 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { XCircle, ArrowLeft, HelpCircle } from "lucide-react";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata = {
-  title: "Payment Cancelled | eBatt.ai",
-  description: "Your payment was cancelled. No charge was made.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    title: "Payment Cancelled | eBatt.ai",
+    description: "Your payment was cancelled. No charge was made.",
+    index: false,
+  });
+}
 
 export default function CancelPage() {
   return (

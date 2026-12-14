@@ -55,7 +55,7 @@ export function createCalculationTools(env: AIEnv, ctx: ToolActor) {
   return {
     calculateIEEE485: tool({
       description:
-        `Run a standby battery sizing calculation. Lead-acid, VLA and NiCd use IEEE 485-2020; lithium (LiFePO4/LFP) uses the ${LFP_METHOD_VERSION} method from ADR-077. For lithium, ask for the cell count, the warranty end-of-life figure, the capacity at the coldest cell temperature, and the BMS continuous and short-time ratings. For lithium, also ask for the minimum operating voltage and the cable drop; never assume either. For lithium, also ask for the bus float voltage and the cell charge maximum, cut-off and float-window limits per cell; never assume them. For lithium, also ask for the recharge time, the charge current limit per module and the charge temperature window; never assume any of them. Omit designMargin to use the chemistry default (10 % lithium, 15 % lead-acid/NiCd).`,
+        `Run a standby battery sizing calculation. Lead-acid (VRLA, VLA) uses IEEE 485-2020; NiCd uses IEEE Std 1115-2025 (6.5.3 section method, 20 °C rating basis with manufacturer derating, 6.3.2), so quote the result's own complianceNotes for the NiCd method; lithium (LiFePO4/LFP) uses the ${LFP_METHOD_VERSION} method from ADR-077. For lithium, ask for the cell count, the warranty end-of-life figure, the capacity at the coldest cell temperature, and the BMS continuous and short-time ratings. For lithium, also ask for the minimum operating voltage and the cable drop; never assume either. For lithium, also ask for the bus float voltage and the cell charge maximum, cut-off and float-window limits per cell; never assume them. For lithium, also ask for the recharge time, the charge current limit per module and the charge temperature window; never assume any of them. Omit designMargin to use the chemistry default (10 % lithium, 15 % lead-acid/NiCd).`,
       inputSchema: z.object({
         totalLoadWatts: z.number().positive().optional().describe(
           "Continuous load power in watts, carried for the full autonomy period. Omit when loadProfileSteps supplies the saved profile.",
@@ -79,7 +79,7 @@ export function createCalculationTools(env: AIEnv, ctx: ToolActor) {
         temperature: z
           .number()
           .default(25)
-          .describe("Lowest expected electrolyte temperature in Celsius (default 25). IEEE 485 Table 1 is referenced to 25 °C."),
+          .describe("Lowest expected electrolyte temperature in Celsius (default 25). Lead-acid correction (IEEE 485 Table 1) is referenced to 25 °C; NiCd is rated on a 20 °C basis, with no credit above 20 °C (IEEE Std 1115-2025 6.3.2)."),
         designMargin: z
           .number()
           .min(1.0)

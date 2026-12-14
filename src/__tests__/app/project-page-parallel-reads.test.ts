@@ -86,6 +86,8 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
+vi.mock("server-only", () => ({}));
+
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (_name: string) =>

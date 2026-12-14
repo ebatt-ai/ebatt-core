@@ -15,6 +15,7 @@ import {
   describeCellCount,
   IEEE485CellCountSummary,
   NO_WINDOW_BASIS,
+  NO_WINDOW_BASIS_NICAD,
 } from "@/components/tools/IEEE485CellCountSummary";
 import {
   evaluateVoltageWindow,
@@ -237,5 +238,72 @@ describe("IEEE485CellCountSummary", () => {
       />,
     );
     expect(screen.getByTestId("ieee485-cell-count-basis").textContent).toBe(NO_WINDOW_BASIS);
+  });
+});
+
+describe("EBATT-993 NiCd attribution (S3 case 5)", () => {
+  const windowed = {
+    cellsInSeries: 23,
+    voltageWindow: makeVerdict({
+      basis: { kind: "equalizing", cells: 23, maxChargeVoltage: 56, equalizeVoltage: 2.4 },
+      suggestedCellCount: 25,
+    }),
+  };
+
+  it("drops the IEEE 485 clauses when attributeIeee485 is false", () => {
+    const d = describeCellCount(windowed, false);
+    expect(d?.basis).toBe(
+      "Voltage window: 56 V maximum charge voltage ÷ 2.4 V/cell equalizing voltage, rounded down.",
+    );
+    expect(d?.suggestion).toBe("Suggested cell count 25: reported, not applied.");
+    expect(d?.basis).not.toContain("§6.2.2");
+    expect(d?.suggestion).not.toContain("§6.2.2");
+  });
+
+  it("uses NO_WINDOW_BASIS_NICAD when there is no window", () => {
+    const d = describeCellCount({ cellsInSeries: 24, voltageWindow: null }, false);
+    expect(d?.basis).toBe(NO_WINDOW_BASIS_NICAD);
+    expect(d?.basis).not.toContain("IEEE 485");
+  });
+
+  it("keeps the default true text byte-for-byte", () => {
+    const d = describeCellCount(windowed);
+    expect(d?.basis).toBe(
+      "IEEE 485 §6.2.2 rule 1: 56 V maximum charge voltage ÷ 2.4 V/cell equalizing voltage, rounded down.",
+    );
+    expect(d?.suggestion).toBe(
+      "Suggested cell count 25 (IEEE 485 §6.2.2 rule 3): reported, not applied.",
+    );
+  });
+
+  it("keeps the lithium early return unchanged for both flag values", () => {
+    const stringDesign = {
+      cellsInSeries: 15,
+      options: { minCells: 16, maxCells: 16 },
+      recommendedCells: 16,
+      checks: [],
+      warnings: [],
+    };
+    for (const attributeIeee485 of [true, false]) {
+      expect(
+        describeCellCount(
+          { cellsInSeries: 15, lithiumSizing: { stringDesign } },
+          attributeIeee485,
+        ),
+      ).toEqual({ cells: 15, basis: "Sized with 15 cells in series.", suggestion: null });
+    }
+  });
+
+  it("renders the NiCd copy through the component prop", () => {
+    render(
+      <IEEE485CellCountSummary variant="cosmic" result={windowed} attributeIeee485={false} />,
+    );
+    const basis = screen.getByTestId("ieee485-cell-count-basis");
+    expect(basis.textContent).toBe(
+      "Voltage window: 56 V maximum charge voltage ÷ 2.4 V/cell equalizing voltage, rounded down.",
+    );
+    expect(screen.getByTestId("ieee485-cell-count-suggestion").textContent).toBe(
+      "Suggested cell count 25: reported, not applied.",
+    );
   });
 });

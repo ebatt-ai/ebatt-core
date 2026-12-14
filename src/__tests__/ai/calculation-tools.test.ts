@@ -45,6 +45,7 @@ vi.mock("ai", () => ({
 }));
 
 import { createCalculationTools } from "@/lib/ai/tools/calculation-tools";
+import { NicadSizingInputError } from "@/lib/calculations/shared/nicad-method";
 import { projectStepsToCalculatorLoads } from "@/lib/project-context/calculator-hydrate";
 import type { AIEnv } from "@/lib/ai/provider";
 import { testActor } from "@/__tests__/ai/tools/support/test-actor";
@@ -286,6 +287,23 @@ describe("calculateIEEE485 tool", () => {
     );
 
     expect(result).toHaveProperty("error", "Invalid battery type");
+  });
+
+  it("should surface a NicadSizingInputError and pass no plate type", async () => {
+    // EBATT-964 Sprint 5: the AI tool has no battery row, so it passes no plate
+    // type (the engine's "unknown" default) and the refusal reaches the caller
+    // as a message, never a swallowed failure.
+    mockCalculate.mockImplementation(() => {
+      throw new NicadSizingInputError("sintered plate test message");
+    });
+
+    const result = await tools.calculateIEEE485.execute!(
+      { ...SAMPLE_INPUT, batteryType: "NiCd" },
+      { toolCallId: "test", messages: [], abortSignal: undefined as any },
+    );
+
+    expect(result).toHaveProperty("error", "sintered plate test message");
+    expect(mockCalculate.mock.calls[0][11]).toBeUndefined();
   });
 
   it.each([

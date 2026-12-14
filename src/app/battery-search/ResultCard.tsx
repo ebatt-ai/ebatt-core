@@ -8,6 +8,7 @@
 import React from "react";
 import { scoreColor, ScoreBar } from "@/components/shared/ScoreBar";
 import { bankCapacityText } from "./search-form";
+import { offReferenceRatingNote } from "@/lib/batteries/selection-reasoning";
 import type { RatingBasis } from "@/lib/batteries/schemas";
 import type { ReviewStatus } from "@/lib/catalogue-review/types";
 
@@ -97,6 +98,9 @@ export function ResultCard({
   // not the served row's printed `nominal_capacity_ah`, or the equation is false.
   const unitCapacityAh =
     item.configuration.providedCapacityAh / item.configuration.stringsInParallel;
+  // EBATT-990: one disclosure sentence for a non-10-hour printed rating, so a
+  // 20-hour capacity is never silently compared with a 10-hour requirement.
+  const ratingNote = offReferenceRatingNote(item.battery);
 
   return (
     <div className={`rounded-lg border p-3 ${isTop ? scoreBg : "border-slate-600 bg-slate-800"}`}>
@@ -134,6 +138,11 @@ export function ResultCard({
               refTempC: item.battery.rating_basis?.capacity_ref_temp_c,
             })}
         </div>
+        {ratingNote !== null && (
+          <div className="col-span-2 text-xs text-slate-400" data-testid="off-reference-rating-note">
+            {ratingNote}
+          </div>
+        )}
         <div className="text-slate-400">Capacity margin</div>
         <div className="text-slate-200">+{item.configuration.capacityMarginPercent.toFixed(1)}%</div>
         {item.configuration.totalWeightKg !== null && (

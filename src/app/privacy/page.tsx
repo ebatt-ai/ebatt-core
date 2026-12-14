@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { MarketingPage, MarketingSection } from "@/components/marketing/MarketingPage";
 import { MarketingProse, MarketingTable } from "@/components/marketing/MarketingProse";
 import { PRIVACY_LAST_UPDATED, PUBLIC_ISSUES_NOTICE_DATE } from "@/lib/legal/versions";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 /**
  * /privacy (programme legal-pages-2026-12, EBATT-865). Every visible string is the owner-approved
@@ -17,14 +18,16 @@ import { PRIVACY_LAST_UPDATED, PUBLIC_ISSUES_NOTICE_DATE } from "@/lib/legal/ver
 const TITLE = "Privacy Policy";
 const DESCRIPTION =
   "What personal information eBatt.ai collects, why, who it goes to, and the rights you have over it.";
-const CANONICAL = "https://ebatt.ai/privacy";
+const PAGE_URL = "https://ebatt.ai/privacy";
 
-export const metadata: Metadata = {
+const PAGE_METADATA: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: CANONICAL },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: CANONICAL, siteName: "eBatt.ai", type: "website" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: PAGE_URL, siteName: "eBatt.ai", type: "website" },
 };
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...PAGE_METADATA, ...(await pageMetadata({ path: "/privacy" })) };
+}
 
 const COOKIE_COLUMNS = ["Cookie", "What it does", "Lasts"];
 const COOKIE_ROWS = [

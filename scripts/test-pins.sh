@@ -31,6 +31,9 @@ PINS=(
   # peakDurationMinutes, but the scoped list omitted the EBATT-923 readiness
   # contract-parity suites, so the gap only surfaced in CI's full run. Pin them.
   src/lib/ai/readiness/__tests__/
+  # EBATT-BUGFIX-3441: the prompt-cap assertion (P8, system-prompts.ts <= 657
+  # lines) lives here, and only the full run caught it. Pin it to the pre-handoff.
+  src/__tests__/ai/ieee485-prompt-contract.test.ts
 )
 
 exec npx vitest run "${PINS[@]}" "$@"

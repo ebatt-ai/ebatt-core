@@ -32,6 +32,12 @@ import {
   validateCurrentSteps,
   validateSteps,
 } from "@/lib/calculations/server/lithium/step-validation";
+import { evaluateCurrentMap } from "./current-map";
+import {
+  CURRENT_MAP_PARTIAL_STAMP,
+  type LithiumCurrentMapCheck,
+  type LithiumCurrentMapInput,
+} from "@/lib/calculations/shared/ieee485-lithium-result";
 
 export {
   COLD_PROVISIONAL_THRESHOLD_C,
@@ -148,8 +154,15 @@ export function sizeLithiumAmpereHours(
   };
 }
 
+export type LithiumSizingWithCurrentMap = LithiumSizingResult & {
+  currentMap?: LithiumCurrentMapCheck;
+};
+
 /** The only entry point L2 needs: the whole LFP-1 method (spec §4.3). */
-export function sizeLithiumStandby(input: LithiumSizingInput): LithiumSizingResult {
+export function sizeLithiumStandby(
+  input: LithiumSizingInput,
+  currentMap?: LithiumCurrentMapInput | null,
+): LithiumSizingWithCurrentMap {
   const rating = resolveCurrentRating(input);
   validateLithiumSizingInput(input, rating.continuousC);
   const starting = resolveStartingCharge(input);
@@ -171,16 +184,39 @@ export function sizeLithiumStandby(input: LithiumSizingInput): LithiumSizingResu
     ...(input.currentSteps === undefined ? {} : { steps: input.currentSteps }),
   };
   const current = sizeLithiumCurrents(currentInput);
-  const sizedSoFar = Math.max(ampereHours.ratedAh, current.ratedAh);
-  const lowCharge = evaluateLowCharge(input, sizedSoFar, cold.coldFraction);
+  const sizedBeforeMap = Math.max(ampereHours.ratedAh, current.ratedAh);
+  const readMap = (ratedAhSoFar: number): LithiumCurrentMapCheck | null =>
+    currentMap === undefined || currentMap === null
+      ? null
+      : evaluateCurrentMap({
+          map: currentMap.cells,
+          moduleAh: currentMap.moduleAh,
+          steps: input.steps,
+          currentSteps: input.currentSteps ?? input.steps,
+          designTemperatureC: input.temperatureC,
+          startingCharge: starting.value,
+          endOfLifeFraction: factorsForCurrent.endOfLifeFraction.value,
+          coldFraction: cold.coldFraction,
+          designMargin: factorsForCurrent.designMargin.value,
+          ratedAhSoFar,
+          recoverySeconds: factorsForCurrent.recoverySeconds.value,
+        });
+  const firstRead = readMap(sizedBeforeMap);
+  const sizedBeforeLow = firstRead?.requiredAh ?? sizedBeforeMap;
+  const lowCharge = evaluateLowCharge(input, sizedBeforeLow, cold.coldFraction);
   const candidate = lowCharge.candidateAh;
-  const lowChargeGoverns = candidate !== null && candidate > sizedSoFar + EPSILON;
-  const ratedAh = lowChargeGoverns ? candidate : sizedSoFar;
-  const governedBy: LithiumGoverningCheck = lowChargeGoverns
-    ? "low-charge"
-    : current.ratedAh > ampereHours.ratedAh + EPSILON
-      ? "current"
-      : "ampere-hours";
+  const lowChargeGrows = candidate !== null && candidate > sizedBeforeLow + EPSILON;
+  // Low charge grew the battery: read the map again so its evidence is the final size's.
+  const mapCheck = lowChargeGrows ? readMap(candidate) : firstRead;
+  const sizedWithoutMap = lowChargeGrows ? candidate : sizedBeforeMap;
+  const ratedAh = mapCheck?.requiredAh ?? sizedWithoutMap;
+  const governedBy: LithiumGoverningCheck = mapCheck?.governed
+    ? "current"
+    : lowChargeGrows
+      ? "low-charge"
+      : current.ratedAh > ampereHours.ratedAh + EPSILON
+        ? "current"
+        : "ampere-hours";
   const factors: LithiumSizingFactors = {
     ...factorsForCurrent,
     coldCapacityFraction: { value: cold.coldFraction, source: cold.coldSource },
@@ -194,6 +230,13 @@ export function sizeLithiumStandby(input: LithiumSizingInput): LithiumSizingResu
           currentRatingAppliedAtC: { value: rating.appliedAtC, source: "entered" as const },
         }),
   };
+  const provisional = resolveProvisional(input.temperatureC, cold.provisional, rating.source);
+  const provisionalWithMap =
+    mapCheck?.status === "partial"
+      ? provisional === null
+        ? CURRENT_MAP_PARTIAL_STAMP
+        : `${provisional}; ${CURRENT_MAP_PARTIAL_STAMP}`
+      : provisional;
   const base: Omit<LithiumSizingResult, "working"> = {
     methodVersion: LFP_METHOD_VERSION,
     cellsInSeries: input.cellsInSeries,
@@ -220,7 +263,11 @@ export function sizeLithiumStandby(input: LithiumSizingInput): LithiumSizingResu
       starting.value,
     ),
     warnings: lowCharge.warning === null ? [] : [lowCharge.warning],
-    provisional: resolveProvisional(input.temperatureC, cold.provisional, rating.source),
+    provisional: provisionalWithMap,
   };
-  return { ...base, working: buildWorkingLines(base, input.currentSteps ?? input.steps) };
+  return {
+    ...base,
+    working: buildWorkingLines(base, input.currentSteps ?? input.steps),
+    ...(mapCheck === null ? {} : { currentMap: mapCheck }),
+  };
 }

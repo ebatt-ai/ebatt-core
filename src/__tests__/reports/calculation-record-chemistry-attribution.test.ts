@@ -8,23 +8,41 @@
  * on the strip list: amendment 1 removes it from the lithium/NiCd badge, so the
  * oracle must see it if it comes back.
  */
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
+
+// The datasheet-Kt note module lives under `server/`; the record render does not
+// need it, but the fixture's notes are the engine's own sentences.
+vi.mock('server-only', () => ({}));
+
 import {
   IEEE485_ACCURACY_NOTICE,
   IEEE485_ENGINE_VERSION,
 } from '@/lib/calculations/shared/constants-public';
 import { SIZING_PROVENANCE_COPY } from '@/lib/calculations/shared/sizing-provenance';
-import type { IEEE485BatteryType } from '@/lib/calculations/shared/types';
+import type { CapacityRatingBasis, IEEE485BatteryType } from '@/lib/calculations/shared/types';
 import {
   GENERIC_ESTIMATE_LABEL,
   GENERIC_ESTIMATE_RECORD_TITLE,
   GENERIC_METHOD_ITEMS,
-  NICAD_IEEE1115_NOTE,
   engineVersionLabel,
   isIeee485Scoped,
   outOfScopeChemistryNotes,
   reportCarriesIeee485Attribution,
 } from '@/lib/calculations/shared/ieee485-chemistry-scope';
+import {
+  NICAD_METHOD_NOTE_DATASHEET,
+  NICAD_METHOD_NOTE_TABLE,
+  NICAD_STATE_OF_CHARGE_NOTE,
+  nicadAgeingNote,
+} from '@/lib/calculations/shared/nicad-method';
+import {
+  NICAD_METHOD_ITEMS,
+  nicadRecordTitle,
+} from '@/lib/calculations/shared/nicad-surfaces';
+import {
+  NICAD_IEEE1115_DATASHEET_NOTE,
+  NICAD_IEEE1115_KT_BASIS,
+} from '@/lib/calculations/server/tables/kt-nicad-derive';
 import {
   METHOD_ITEMS,
   formatDesignMarginNote,
@@ -47,7 +65,6 @@ const CLAUSE = /§\s*\d/;
 
 const ALLOWLIST: readonly string[] = [
   GENERIC_ESTIMATE_LABEL,
-  NICAD_IEEE1115_NOTE,
   IEEE485_ACCURACY_NOTICE.heading,
   IEEE485_ACCURACY_NOTICE.body,
   SIZING_PROVENANCE_COPY['out-of-scope-chemistry'],
@@ -95,11 +112,42 @@ function outOfScopeProps(chemistry: OutOfScope): IEEE485ComplianceCertProps {
   };
 }
 
-describe('EBATT-763 Calculation Record — out-of-scope chemistries', () => {
-  it.each<OutOfScope>(['lithium', 'nicad'])(
-    'should print no IEEE 485 or clause cite outside the disclaimers for %s',
-    async (chemistry) => {
-      const text = await renderText(calculationRecord(outOfScopeProps(chemistry)));
+const BASIS_5_20: CapacityRatingBasis = {
+  rateHours: 5,
+  refTempC: 20,
+  endCellVoltage: 1,
+  endVoltageAppliedToCapacity: true,
+};
+const BASIS_8_20: CapacityRatingBasis = {
+  rateHours: 8,
+  refTempC: 20,
+  endCellVoltage: null,
+  endVoltageAppliedToCapacity: false,
+};
+
+/** A live NiCd result in the engine's own note order, gated by the method note. */
+function nicadProps(
+  notes: string[],
+  basis: CapacityRatingBasis | undefined,
+): IEEE485ComplianceCertProps {
+  const base = makeCertProps();
+  return {
+    ...base,
+    batterySpecs: { ...base.batterySpecs, type: 'nicad', typeName: TYPE_NAMES.nicad },
+    ieee485Result: {
+      ...makeResult(),
+      complianceNotes: notes,
+      sizingProvenance: 'out-of-scope-chemistry',
+      capacityRatingBasis: basis,
+    },
+  };
+}
+
+describe('EBATT-763/993 Calculation Record — out-of-scope chemistries', () => {
+  it(
+    'should print no IEEE 485 or clause cite outside the disclaimers for lithium',
+    async () => {
+      const text = await renderText(calculationRecord(outOfScopeProps('lithium')));
 
       // NON-VACUITY FIRST.
       for (const needle of [
@@ -108,7 +156,7 @@ describe('EBATT-763 Calculation Record — out-of-scope chemistries', () => {
         'Assumptions and Basis',
         'Method',
       ]) {
-        expect(text, `the ${chemistry} record did not render "${needle}"`).toContain(needle);
+        expect(text, `the lithium record did not render "${needle}"`).toContain(needle);
       }
       for (const item of GENERIC_METHOD_ITEMS) {
         expect(tolerant(item).test(text), `Method item missing: ${item}`).toBe(true);
@@ -122,6 +170,111 @@ describe('EBATT-763 Calculation Record — out-of-scope chemistries', () => {
       const rest = stripDisclaimers(text);
       expect(ATTRIBUTION.test(rest), around(rest, ATTRIBUTION)).toBe(false);
       expect(CLAUSE.test(rest), around(rest, CLAUSE)).toBe(false);
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    'should state the NiCd IEEE 1115 method on a live result, with no 485 attribution',
+    async () => {
+      const text = await renderText(
+        calculationRecord(
+          nicadProps(
+            [
+              NICAD_IEEE1115_KT_BASIS,
+              NICAD_METHOD_NOTE_DATASHEET,
+              'Design margin of 15% applied.',
+              nicadAgeingNote(1.2, false),
+              NICAD_STATE_OF_CHARGE_NOTE,
+              NICAD_IEEE1115_DATASHEET_NOTE,
+            ],
+            BASIS_5_20,
+          ),
+        ),
+      );
+
+      // NON-VACUITY FIRST.
+      for (const needle of [
+        nicadRecordTitle(),
+        'System Parameters',
+        'Assumptions and Basis',
+        'Method',
+        'C5, 20 °C',
+        '6.5.3',
+        '6.3.3.2',
+        '6.3.3.4',
+      ]) {
+        expect(text, `the NiCd record did not render "${needle}"`).toContain(needle);
+      }
+      for (const item of NICAD_METHOD_ITEMS) {
+        expect(tolerant(item).test(text), `NiCd Method item missing: ${item}`).toBe(true);
+      }
+      expect(text).toContain('Effective Efficiency (reference only)');
+
+      expect(text).not.toContain(GENERIC_ESTIMATE_RECORD_TITLE);
+      expect(text).not.toContain(GENERIC_ESTIMATE_LABEL);
+      expect(text).not.toContain('lead-acid correction table');
+      for (const item of GENERIC_METHOD_ITEMS) {
+        expect(tolerant(item).test(text), `generic Method item returned: ${item}`).toBe(false);
+      }
+
+      const rest = stripDisclaimers(text);
+      expect(ATTRIBUTION.test(rest), around(rest, ATTRIBUTION)).toBe(false);
+      expect(CLAUSE.test(rest), around(rest, CLAUSE)).toBe(false);
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    'should print the table-governed NiCd basis without ever claiming C5',
+    async () => {
+      const text = await renderText(
+        calculationRecord(
+          nicadProps(
+            [
+              GENERIC_ESTIMATE_LABEL,
+              NICAD_METHOD_NOTE_TABLE,
+              'Design margin of 15% applied.',
+              nicadAgeingNote(1.2, false),
+              NICAD_STATE_OF_CHARGE_NOTE,
+              'No correction for prolonged float charging applied.',
+            ],
+            BASIS_8_20,
+          ),
+        ),
+      );
+      expect(text).toContain('8-hour rate at 20 °C');
+      expect(text).toContain('the shipped generic NiCd table, whose source is not recorded');
+      expect(text).not.toContain('C5, 20 °C');
+    },
+    RENDER_TIMEOUT_MS,
+  );
+
+  it(
+    'should keep the generic record for a stored pre-964 NiCd result',
+    async () => {
+      const text = await renderText(
+        calculationRecord(
+          nicadProps(
+            [
+              GENERIC_ESTIMATE_LABEL,
+              'NiCd sizing belongs to IEEE Std 1115, which eBatt does not implement yet.',
+            ],
+            undefined,
+          ),
+        ),
+      );
+      // The generic layout the result was produced with is kept verbatim.
+      expect(text).toContain(GENERIC_ESTIMATE_RECORD_TITLE);
+      expect(text).toContain(GENERIC_ESTIMATE_LABEL);
+      expect(text).toContain('lead-acid correction table');
+      for (const item of GENERIC_METHOD_ITEMS) {
+        expect(tolerant(item).test(text), `generic Method item missing: ${item}`).toBe(true);
+      }
+      expect(text).not.toContain(nicadRecordTitle());
+      for (const item of NICAD_METHOD_ITEMS) {
+        expect(tolerant(item).test(text), `NiCd Method item leaked: ${item}`).toBe(false);
+      }
     },
     RENDER_TIMEOUT_MS,
   );
@@ -166,9 +319,10 @@ describe('EBATT-763 scope gate and copy helpers (case 5)', () => {
     expect(engineVersionLabel(true)).toBe(IEEE485_ENGINE_VERSION);
   });
 
-  it('should return METHOD_ITEMS for a scoped record and the generic items otherwise', () => {
+  it('should return METHOD_ITEMS for a scoped record, NiCd items for NiCd, generic otherwise', () => {
     expect(methodItemsFor(true)).toBe(METHOD_ITEMS);
     expect(methodItemsFor(false)).toBe(GENERIC_METHOD_ITEMS);
+    expect(methodItemsFor(false, true)).toBe(NICAD_METHOD_ITEMS);
   });
 
   it('should drop the clause from the design-margin note only when not scoped', () => {

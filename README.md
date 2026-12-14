@@ -60,7 +60,7 @@ Without an explicit `--port`, Wrangler binds 8787, which is why the command abov
 
 Tests that need the withheld modules and data are not included in this repository.
 
-Excluded tests: 85 files that read withheld documents, catalogue data or private CI files.
+Excluded tests: 91 files that read withheld documents, catalogue data or private CI files.
 
 - `src/__tests__/app/features-page.test.tsx`
 - `src/__tests__/app/features-states.test.tsx`
@@ -147,6 +147,12 @@ Excluded tests: 85 files that read withheld documents, catalogue data or private
 - `src/lib/batteries/__tests__/vrla-correction-seed-integrity.test.ts`
 - `src/__tests__/migrations/0134-everexceed-vrla-correction.test.ts`
 - `src/__tests__/scripts/vrla-sizing-impact.test.ts`
+- `src/__tests__/docs/ebatt-408-ruling-record.test.ts`
+- `src/__tests__/migrations/0135-restore-declared-foreign-keys.test.ts`
+- `src/__tests__/migrations/0136-everexceed-ranges.test.ts`
+- `src/__tests__/migrations/0137-everexceed-nicd-withdrawal.test.ts`
+- `src/lib/batteries/__tests__/catalogue-rate-calibration-data.test.ts`
+- `src/lib/batteries/__tests__/everexceed-range-seed-integrity.test.ts`
 
 ## Contributing
 

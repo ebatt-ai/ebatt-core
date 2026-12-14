@@ -40,6 +40,19 @@ describe('parseLoadSchedule — loadScheduleSummary period format', () => {
       status: 'ok',
       skippedCount: 2,
       steps: [step(1, 43.75, '0-1min', { startMinute: 0 })],
+      skipped: [
+        { entry: '5-5min: 100A', reason: 'invalid_period' },
+        { entry: '10-3min: 50A', reason: 'invalid_period' },
+      ],
+    });
+  });
+
+  it('T-981-10: a period with end > start and zero amps is zero_or_negative, not invalid_period', () => {
+    expect(parseLoadSchedule('0-5min: 0A', 125)).toEqual({
+      status: 'ok',
+      steps: [],
+      skippedCount: 1,
+      skipped: [{ entry: '0-5min: 0A', reason: 'zero_or_negative' }],
     });
   });
 
@@ -90,6 +103,23 @@ describe('parseLoadSchedule — loadSummary name/type/rating format', () => {
     });
   });
 
+  it('T-981-8: mixed entries yield the parsed step and each skip with its reason', () => {
+    expect(
+      parseLoadSchedule(
+        'Standing load, continuous, 2500W, 8h; CT, continuous, 5A; UPS, continuous, 5kVA, 60min',
+        110,
+      ),
+    ).toEqual({
+      status: 'ok',
+      skippedCount: 2,
+      steps: [step(480, 2.5, 'Standing load', { kind: 'continuous' })],
+      skipped: [
+        { entry: 'CT, continuous, 5A', reason: 'no_duration' },
+        { entry: 'UPS, continuous, 5kVA, 60min', reason: 'unparseable' },
+      ],
+    });
+  });
+
   it('keeps a stated start minute and the entry kind', () => {
     expect(
       parseLoadSchedule(
@@ -113,6 +143,7 @@ describe('parseLoadSchedule — loadSummary name/type/rating format', () => {
         status: 'ok',
         steps: [],
         skippedCount: 1,
+        skipped: [{ entry: `CB tripping, momentary, 50A, 1min, ${token}`, reason: 'invalid_start' }],
       });
     },
   );
@@ -122,6 +153,7 @@ describe('parseLoadSchedule — loadSummary name/type/rating format', () => {
       status: 'ok',
       steps: [],
       skippedCount: 1,
+      skipped: [{ entry: 'Protection relays, continuous, 5A', reason: 'no_duration' }],
     });
   });
 
@@ -132,6 +164,7 @@ describe('parseLoadSchedule — loadSummary name/type/rating format', () => {
       status: 'ok',
       skippedCount: 1,
       steps: [step(0.1, 25, 'CB tripping', { kind: 'momentary' })],
+      skipped: [{ entry: 'Protection relays, continuous, 5A', reason: 'no_duration' }],
     });
   });
 });
@@ -176,6 +209,10 @@ describe('parseLoadSchedule — empty and garbage input', () => {
       status: 'ok',
       steps: [],
       skippedCount: 2,
+      skipped: [
+        { entry: 'hello world', reason: 'unparseable' },
+        { entry: '### not a load ###', reason: 'unparseable' },
+      ],
     });
   });
 
@@ -185,6 +222,15 @@ describe('parseLoadSchedule — empty and garbage input', () => {
         'UPS, continuous, 5kVA, 60min; Heater, continuous, 0kW, 60min; , continuous, 2kW, 60min',
         125,
       ),
-    ).toEqual({ status: 'ok', steps: [], skippedCount: 3 });
+    ).toEqual({
+      status: 'ok',
+      steps: [],
+      skippedCount: 3,
+      skipped: [
+        { entry: 'UPS, continuous, 5kVA, 60min', reason: 'unparseable' },
+        { entry: 'Heater, continuous, 0kW, 60min', reason: 'zero_or_negative' },
+        { entry: ', continuous, 2kW, 60min', reason: 'unparseable' },
+      ],
+    });
   });
 });

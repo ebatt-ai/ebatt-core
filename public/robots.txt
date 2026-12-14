@@ -1,8 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin-13/
-Disallow: /auth/
-Disallow: /api/
-Disallow: /purchase/
-Disallow: /offline
-Sitemap: https://ebatt.ai/sitemap.xml

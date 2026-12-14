@@ -1,9 +1,10 @@
 /**
- * EBATT-981 §8.A Runtime Acceptance (Sprint 1 of 2) — a second document's merge result
+ * EBATT-981 §8.A Runtime Acceptance (Sprint 2 of 2, final) — a second document's merge result
  * attributes the existing value to "previous extraction", keeps one copy of each normalised
- * standard, drops carried conflicts whose sources are equal after normalising, and shows no
- * conflict for a re-upload of the same document. Browser-free, same-origin, local-D1 backed.
- * No Anthropic key and no model call.
+ * standard, drops carried conflicts whose sources are equal after normalising, shows no
+ * conflict for a re-upload of the same document, and lists each skipped load entry with the
+ * check that failed. Browser-free, same-origin, local-D1 backed. No Anthropic key and no model
+ * call.
  *
  *   npx wrangler d1 migrations apply DB --local --config wrangler.jsonc
  *   npx opennextjs-cloudflare build
@@ -23,6 +24,7 @@
  *   RA-981merge    upload A alone is not a merge; B merges with a "previous extraction" source and
  *                  one normalised standard, and drops the stale equal-after-normalising conflict.
  *   RA-981same     re-uploading A into a context holding A's own params shows no conflicts.
+ *   RA-981skip     the merged upload-B preview lists each skipped entry with the check that failed.
  *   RA-981z        cleanup leaves none of the probe's ra981 rows; tenants and org_ebatt survive.
  */
 import { request } from "node:http";
@@ -48,6 +50,7 @@ const HTTP_UNKNOWN = 0;
 
 const probe = createProbe("EBATT-981");
 let seeded = false;
+let mergedResult: Record<string, unknown> | null = null;
 
 const OP = {
   id: "ra981-op",
@@ -270,6 +273,7 @@ async function mergeLeg(): Promise<LegVerdict> {
   );
   if (mergedRes.status !== 200) return `POST upload B status ${mergedRes.status}: ${mergedRes.raw.slice(0, 300)}`;
   const result = resultOf(mergedRes);
+  mergedResult = result; // RA-981skip reads the same upload-B response.
   if (result.merged !== true) return `merged ${JSON.stringify(result.merged)}, expected true`;
   const mergedParams = (result.mergedParams ?? {}) as Record<string, unknown>;
   if (mergedParams.systemVoltage !== 110) {
@@ -303,6 +307,25 @@ async function mergeLeg(): Promise<LegVerdict> {
         return `conflict ${conflict.field} keeps a null value`;
       }
     }
+  }
+  return null;
+}
+
+/** RA-981skip: the merged upload-B preview lists each skipped entry with the check that failed. */
+async function skipLeg(): Promise<LegVerdict> {
+  if (mergedResult === null) return "no merged upload-B result from RA-981merge";
+  const loadSteps = mergedResult.loadSteps as Record<string, unknown> | undefined;
+  if (!loadSteps) return "the merged upload-B result carries no loadSteps";
+  if (loadSteps.status !== "ok") return `loadSteps.status ${JSON.stringify(loadSteps.status)}, expected "ok"`;
+  const steps = Array.isArray(loadSteps.steps) ? loadSteps.steps : [];
+  if (steps.length !== 1) return `loadSteps.steps ${JSON.stringify(steps)}, expected exactly one step`;
+  if (loadSteps.skippedCount !== 2) return `loadSteps.skippedCount ${JSON.stringify(loadSteps.skippedCount)}, expected 2`;
+  const expected = [
+    { entry: "CT, continuous, 5A", reason: "no_duration" },
+    { entry: "UPS, continuous, 5kVA, 60min", reason: "unparseable" },
+  ];
+  if (JSON.stringify(loadSteps.skipped) !== JSON.stringify(expected)) {
+    return `loadSteps.skipped ${JSON.stringify(loadSteps.skipped)}, expected ${JSON.stringify(expected)}`;
   }
   return null;
 }
@@ -419,6 +442,7 @@ async function main(): Promise<void> {
 
   try {
     await probe.leg("981merge", mergeLeg);
+    await probe.leg("981skip", skipLeg);
     await probe.leg("981same", sameLeg);
   } finally {
     safeCleanup();

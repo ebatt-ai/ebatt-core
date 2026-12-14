@@ -7,6 +7,7 @@
  * force-dynamic avoids opennextjs-cloudflare CDN 1-year caching of auth-gated pages.
  * Non-owner access returns notFound() (404) — no information leak.
  */
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import type { D1Database } from "@/lib/cloudflare-types";
@@ -17,15 +18,19 @@ import {
   getPackageItems,
   getPackageOwnerUserId,
 } from "@/lib/design-package/package-queries";
+import { pageMetadata } from "@/lib/seo/metadata";
 import DesignPackageDetailClient from "./DesignPackageDetailClient";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Design Package | eBatt.ai",
-  description:
-    "Design document package detail — download and refresh generated reports.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    title: "Design Package | eBatt.ai",
+    description:
+      "Design document package detail — download and refresh generated reports.",
+    index: false,
+  });
+}
 
 export default async function DesignPackageDetailPage(props: {
   params: Promise<{ packageId: string }>;

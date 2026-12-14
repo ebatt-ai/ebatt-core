@@ -604,3 +604,100 @@ describe("GET /api/v1/admin/extractions", () => {
     );
   });
 });
+
+describe("POST /api/v1/admin/extract-datasheet/[id]/approve — EBATT-994 catalogue-rate pre-check", () => {
+  let POST: (request: NextRequest, ctx: any) => Promise<Response>;
+  const MODEL = "EV 12V100";
+  const BATTERY = {
+    model_name: MODEL,
+    chemistry: "VRLA",
+    nominal_voltage: 12,
+    cell_count: 6,
+    nominal_capacity_ah: 100,
+    length_mm: 330,
+    width_mm: 173,
+    height_mm: 220,
+  };
+
+  function approveRequest(rate: { amps: number; duration_minutes: number }, battery = BATTERY): NextRequest {
+    return new NextRequest("http://localhost/api/v1/admin/extract-datasheet/1/approve", {
+      method: "POST",
+      body: JSON.stringify({
+        batteries: [battery],
+        dischargeRates: [{ model_name: MODEL, end_voltage_vpc: 1.8, ...rate }],
+      }),
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  beforeEach(async () => {
+    const mod = await import("@/app/api/v1/admin/extract-datasheet/[id]/approve/route");
+    POST = mod.POST;
+    mockAuth.mockResolvedValue(authSuccess("admin"));
+    mockGetExtractionById.mockResolvedValue({
+      id: 1,
+      manufacturer_id: 1,
+      status: "review",
+      r2_key: "datasheets/2026-12/ebatt/test.pdf",
+    });
+    mockUpsertBattery.mockResolvedValue({ created: true, id: 10 });
+  });
+
+  it("test 7: should refuse a 1.9x submitted series with 400 before any write", async () => {
+    const response = await POST(approveRequest({ duration_minutes: 600, amps: 19 }), {
+      params: Promise.resolve({ id: "1" }),
+    });
+
+    expect(response.status).toBe(400);
+    const body = await response.json();
+    expect(body.success).toBe(false);
+    expect(body.error.type).toBe("validation_error");
+    expect(body.error.details.code).toBe("catalogue_rate_exceeds_rated_capacity");
+    for (const fragment of [MODEL, "190.0 Ah", "100 Ah", "600 min", "watts per cell"]) {
+      expect(body.error.message).toContain(fragment);
+    }
+    expect(mockUpsertBattery).not.toHaveBeenCalled();
+    expect(mockReplaceDischargeRates).not.toHaveBeenCalled();
+    expect(mockUpdateExtractionStatus).not.toHaveBeenCalled();
+  });
+
+  it("test 8: should accept a 1.15x series and hand it to the replace", async () => {
+    const response = await POST(approveRequest({ duration_minutes: 600, amps: 11.5 }), {
+      params: Promise.resolve({ id: "1" }),
+    });
+
+    expect(response.status).toBe(200);
+    expect(mockReplaceDischargeRates).toHaveBeenCalledTimes(1);
+  });
+
+  it("test 9: should check an existing battery absent from the body through one stored-row SELECT", async () => {
+    const first = vi.fn().mockResolvedValue({ chemistry: "VRLA", nominal_capacity_ah: 100 });
+    mockDb.prepare.mockReturnValueOnce({
+      bind: vi.fn().mockReturnThis(),
+      first,
+      run: vi.fn().mockResolvedValue({ success: true }),
+      all: vi.fn().mockResolvedValue({ results: [] }),
+    });
+    const other = { ...BATTERY, model_name: "EV 12V200", nominal_capacity_ah: 200 };
+
+    const response = await POST(approveRequest({ duration_minutes: 600, amps: 19 }, other), {
+      params: Promise.resolve({ id: "1" }),
+    });
+
+    expect(response.status).toBe(400);
+    const body = await response.json();
+    expect(body.error.details.code).toBe("catalogue_rate_exceeds_rated_capacity");
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(mockReplaceDischargeRates).not.toHaveBeenCalled();
+  });
+
+  it("test 10: should pass a NiCd series to the replace", async () => {
+    const nickel = { ...BATTERY, chemistry: "NiCd" };
+    const response = await POST(approveRequest({ duration_minutes: 600, amps: 20 }, nickel), {
+      params: Promise.resolve({ id: "1" }),
+    });
+
+    expect(response.status).toBe(200);
+    expect(mockReplaceDischargeRates).toHaveBeenCalledTimes(1);
+  });
+});

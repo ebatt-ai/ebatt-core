@@ -2,15 +2,17 @@
 
 /**
  * Slide-out feedback panel (right edge, 420px).
- * The panel frame: auth check, the issue tab bar and the shared chrome. The Bug Report /
- * Suggestion form lives in FeedbackIssueForm; the success view and the signed-out prompt have
- * their own modules. The Testimonial tab arrives in a later sprint.
+ * The panel frame: the auth check, the tab bar (Bug Report, Suggestion and, when the
+ * testimonials switch is on, Testimonial) and the shared chrome. The issue form and the
+ * testimonial panel both stay mounted while the panel is open, with the inactive one hidden,
+ * so a tab switch never discards a draft.
  */
 import { useState, useEffect, useRef } from "react";
 import { useFeedback } from "./FeedbackProvider";
 import { FEEDBACK_TYPES, type FeedbackType } from "@/lib/feedback/schemas";
 import FeedbackIssueForm from "./FeedbackIssueForm";
 import FeedbackSignInPrompt from "./FeedbackSignInPrompt";
+import { TestimonialPanel, type MineResult } from "./TestimonialPanel";
 
 type PanelTab = FeedbackType | "testimonial";
 
@@ -23,6 +25,8 @@ export default function FeedbackPanel(): React.ReactElement {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [activeTab, setActiveTab] = useState<PanelTab>(defaultType);
   const [issueSuccess, setIssueSuccess] = useState(false);
+  const [mine, setMine] = useState<MineResult | null>(null);
+  const [testimonialOpened, setTestimonialOpened] = useState(false);
 
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -35,11 +39,47 @@ export default function FeedbackPanel(): React.ReactElement {
   }, [isOpen]);
 
   // Reset the tab and the success state on every open (and when the requested default changes).
+  // On close, also drop the selected tab and the testimonial latch: otherwise the next open's
+  // first commit still carries `activeTab === "testimonial"` and the old `mine`, and the latch
+  // effect below would mount the testimonial panel before the author selected it.
   useEffect(() => {
-    if (!isOpen) return;
     setActiveTab(defaultType);
+    if (!isOpen) {
+      setTestimonialOpened(false);
+      return;
+    }
     setIssueSuccess(false);
   }, [isOpen, defaultType]);
+
+  // The third tab exists only when the route says so. setMine(null) lives here, not in the
+  // reset effect: a second open("suggestion", …) while the panel is open must keep the fetched
+  // record (A12). A 401/404/non-200/unparseable answer is "no tab", never an error message.
+  useEffect(() => {
+    if (!isOpen || isAuthenticated !== true) return;
+    let cancelled = false;
+    setMine(null);
+    fetch("/api/v1/testimonials/mine", { cache: "no-store", credentials: "same-origin" })
+      .then(async (res) => {
+        if (!res.ok) return null;
+        const data = (await res.json()) as { result?: { enabled?: boolean } };
+        return data.result?.enabled === true ? (data.result as MineResult) : null;
+      })
+      .then((value) => {
+        if (!cancelled) setMine(value);
+      })
+      .catch(() => {
+        if (!cancelled) setMine(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, isAuthenticated]);
+
+  // The testimonial panel mounts the first time its tab is selected and stays mounted until
+  // the panel closes, so an author who never opens it causes no second `mine` request.
+  useEffect(() => {
+    if (activeTab === "testimonial" && mine !== null) setTestimonialOpened(true);
+  }, [activeTab, mine]);
 
   if (!isOpen) return <></>;
 
@@ -63,17 +103,24 @@ export default function FeedbackPanel(): React.ReactElement {
     );
   }
 
+  const active: PanelTab =
+    activeTab === "testimonial" && mine === null ? defaultType : activeTab;
+  const tabs: ReadonlyArray<{ id: PanelTab; label: string }> = [
+    ...ISSUE_TABS,
+    ...(mine !== null ? [{ id: "testimonial" as const, label: "Testimonial" }] : []),
+  ];
+
   return (
     <PanelShell onClose={close} panelRef={panelRef}>
-      {!issueSuccess && (
+      {(!issueSuccess || active === "testimonial") && (
         <div className="mb-4 flex rounded-lg bg-slate-800 p-1">
-          {ISSUE_TABS.map((tab) => (
+          {tabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
               className={`flex-1 rounded-md py-1.5 text-sm font-medium transition-colors ${
-                activeTab === tab.id
+                active === tab.id
                   ? "bg-blue-600 text-white"
                   : "text-slate-400 hover:text-white"
               }`}
@@ -83,16 +130,23 @@ export default function FeedbackPanel(): React.ReactElement {
           ))}
         </div>
       )}
-      <FeedbackIssueForm
-        type={activeTab === "testimonial" ? defaultType : activeTab}
-        defaultTitle={defaultTitle}
-        onSuccessChange={setIssueSuccess}
-      />
+      <div hidden={active === "testimonial"}>
+        <FeedbackIssueForm
+          type={active === "testimonial" ? defaultType : active}
+          defaultTitle={defaultTitle}
+          onSuccessChange={setIssueSuccess}
+        />
+      </div>
+      {testimonialOpened && mine !== null && (
+        <div hidden={active !== "testimonial"}>
+          <TestimonialPanel initial={mine} />
+        </div>
+      )}
     </PanelShell>
   );
 }
 
-/** Shared panel chrome: backdrop, slide-out container, header, close button. */
+/** Shared panel chrome: backdrop, slide-out container, header, close button. Unchanged. */
 function PanelShell({
   children,
   onClose,

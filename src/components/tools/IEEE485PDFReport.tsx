@@ -64,9 +64,24 @@ import {
   GENERIC_ESTIMATE_LABEL,
   GENERIC_ESTIMATE_REPORT_TITLE,
   GENERIC_TEMPERATURE_BASIS,
-  NICAD_IEEE1115_NOTE,
   reportCarriesIeee485Attribution,
 } from "@/lib/calculations/shared/ieee485-chemistry-scope";
+// EBATT-993: the NiCd report copy and selectors. Client-safe (§7).
+import {
+  NICAD_COMPLIANCE_HEADING,
+  NICAD_ENGINEERING_NOTES,
+  NICAD_METHOD_HEADING,
+  NICAD_METHOD_SENTENCE,
+  NICAD_PROVENANCE_COPY,
+  NICAD_TEMPERATURE_BASIS,
+  NICAD_VOLTAGE_WINDOW_PREFIX,
+  NICAD_WORKSHEET_LEAD,
+  NICAD_WORKSHEET_NOTE,
+  nicadKtBasisShort,
+  nicadRatingBasisLine,
+  nicadReportTitle,
+  nicadResultCarriesMethod,
+} from "@/lib/calculations/shared/nicad-surfaces";
 import type { DocStatus } from "@/lib/doc-register/types";
 
 // Register fonts (use system fonts as fallback)
@@ -324,7 +339,11 @@ export const BatteryReport = ({
     batterySpecs.type,
     ieee485Result?.sizingProvenance,
   );
-  const isNicad = batterySpecs.type.trim().toLowerCase() === "nicad";
+  // EBATT-993: a NiCd surface claims the IEEE 1115 method ONLY when the result
+  // carries the EBATT-964 method note. A stored pre-964 result keeps the
+  // generic-estimate layout it was produced with.
+  const isNicadChemistry = batterySpecs.type.trim().toLowerCase() === "nicad";
+  const isNicad = isNicadChemistry && nicadResultCarriesMethod(ieee485Result);
 
   // EBATT-913 Sprint 1 — switch on the block's PRESENCE, never the chemistry
   // string (operator amendment B3). A stored pre-L2 result has no block and
@@ -337,15 +356,20 @@ export const BatteryReport = ({
 
   const documentProps = lfpTitle
     ? { ...getTierDocumentProps(tier, "ieee485"), title: lfpTitle }
-    : scoped
-      ? getTierDocumentProps(tier, "ieee485")
-      : {
+    : isNicad
+      ? {
           ...getTierDocumentProps(tier, "ieee485"),
-          title:
-            tier === "draft"
-              ? `${GENERIC_ESTIMATE_REPORT_TITLE} - Draft Evaluation`
-              : GENERIC_ESTIMATE_REPORT_TITLE,
-        };
+          title: nicadReportTitle(tier === "draft"),
+        }
+      : scoped
+        ? getTierDocumentProps(tier, "ieee485")
+        : {
+            ...getTierDocumentProps(tier, "ieee485"),
+            title:
+              tier === "draft"
+                ? `${GENERIC_ESTIMATE_REPORT_TITLE} - Draft Evaluation`
+                : GENERIC_ESTIMATE_REPORT_TITLE,
+          };
 
   // EBATT-441 SPEC 5 Sprint 6. `null` for every request that supplied no voltage
   // inputs - Journey A. When null, NO voltage row renders at all: an omitted row
@@ -369,13 +393,15 @@ export const BatteryReport = ({
         <Text style={styles.title}>
           {lfpTitle
             ? lfpTitle
-            : scoped
-              ? tier === "draft"
-                ? "IEEE 485 Battery Sizing Report - Draft Evaluation"
-                : "IEEE 485 Battery Sizing Report"
-              : tier === "draft"
-                ? `${GENERIC_ESTIMATE_REPORT_TITLE} - Draft Evaluation`
-                : GENERIC_ESTIMATE_REPORT_TITLE}
+            : isNicad
+              ? nicadReportTitle(tier === "draft")
+              : scoped
+                ? tier === "draft"
+                  ? "IEEE 485 Battery Sizing Report - Draft Evaluation"
+                  : "IEEE 485 Battery Sizing Report"
+                : tier === "draft"
+                  ? `${GENERIC_ESTIMATE_REPORT_TITLE} - Draft Evaluation`
+                  : GENERIC_ESTIMATE_REPORT_TITLE}
         </Text>
         <Text style={{ fontSize: 10, color: "#718096", marginBottom: 16 }}>
           Generated: {generatedDate} | eBatt.ai{" "}
@@ -412,6 +438,18 @@ export const BatteryReport = ({
             {IEEE485_ACCURACY_NOTICE.body}
           </Text>
         </View>
+
+        {/* EBATT-993: the NiCd method block. States the method that actually
+            ran, the result's own rating basis and the rating-factor source.
+            No `.map` inside a `wrap={false}` block (pdf-wrap RULE A). */}
+        {isNicad && ieee485Result && (
+          <View style={[styles.section, styles.blueBox]} wrap={false}>
+            <Text style={styles.sectionTitle}>{NICAD_METHOD_HEADING}</Text>
+            <Text style={styles.text}>{nicadRatingBasisLine(ieee485Result)}</Text>
+            <Text style={styles.text}>{NICAD_METHOD_SENTENCE}</Text>
+            <Text style={styles.text}>{nicadKtBasisShort(ieee485Result)}</Text>
+          </View>
+        )}
 
         {/* Battery Specifications Section */}
         <View style={[styles.section, styles.blueBox]} wrap={false}>
@@ -503,7 +541,10 @@ export const BatteryReport = ({
                 it — no "compliant", no "verified", no "approved". */}
             {vw?.lowerBound && !vw.lowerBound.satisfied ? (
               <Text style={styles.listItem}>
-                Voltage-window check (IEEE 485 §6.2.2, ADR-019 (c)): the string
+                {isNicad
+                  ? NICAD_VOLTAGE_WINDOW_PREFIX
+                  : "Voltage-window check (IEEE 485 §6.2.2, ADR-019 (c)):"}{" "}
+                the string
                 bottoms at {vw.lowerBound.stringVoltage.toFixed(1)}V against a{" "}
                 {vw.lowerBound.limitVoltage.toFixed(1)}V minimum —{" "}
                 {Math.abs(vw.lowerBound.marginVolts).toFixed(1)}V below the
@@ -512,7 +553,10 @@ export const BatteryReport = ({
             ) : null}
             {vw?.upperBound && !vw.upperBound.satisfied ? (
               <Text style={styles.listItem}>
-                Voltage-window check (IEEE 485 §6.2.2, ADR-019 (c)): the string
+                {isNicad
+                  ? NICAD_VOLTAGE_WINDOW_PREFIX
+                  : "Voltage-window check (IEEE 485 §6.2.2, ADR-019 (c)):"}{" "}
+                the string
                 reaches {vw.upperBound.stringVoltage.toFixed(1)}V at equalize
                 against a {vw.upperBound.limitVoltage.toFixed(1)}V maximum —{" "}
                 {Math.abs(vw.upperBound.marginVolts).toFixed(1)}V above the
@@ -715,6 +759,10 @@ export const BatteryReport = ({
                   </Text>
                 )}
               </>
+            ) : isNicad ? (
+              // EBATT-993: the NiCd method holds no below-4.4 °C note; the
+              // standard's basis is 20 °C and Tt is 1.000 at and above it.
+              <Text style={styles.text}>{NICAD_TEMPERATURE_BASIS}</Text>
             ) : (
               <>
                 <Text style={styles.text}>{GENERIC_TEMPERATURE_BASIS}</Text>
@@ -731,11 +779,19 @@ export const BatteryReport = ({
                 branch was unreachable and the report asserted that no derating had
                 been applied in exactly the cases where up to +82% had been. */}
             <Text style={styles.note}>
-              {calculations.temperatureFactors.Kt > 1
-                ? `Below the 25°C reference: required capacity is increased by ${(
-                    (calculations.temperatureFactors.Kt - 1) * 100
-                  ).toFixed(1)}%.`
-                : "At or above the 25°C reference: no temperature correction is applied."}
+              {isNicad
+                ? calculations.temperatureFactors.Kt > 1
+                  ? `Below the 20 °C rating basis: the derated section sum raises required capacity by ${(
+                      (calculations.temperatureFactors.Kt - 1) *
+                      100
+                    ).toFixed(1)}%.`
+                  : "Effective ratio F_T ÷ F_0 = 1.000: no temperature derating applies at or above the 20 °C rating basis."
+                : calculations.temperatureFactors.Kt > 1
+                  ? `Below the 25°C reference: required capacity is increased by ${(
+                      (calculations.temperatureFactors.Kt - 1) *
+                      100
+                    ).toFixed(1)}%.`
+                  : "At or above the 25°C reference: no temperature correction is applied."}
             </Text>
           </View>
 
@@ -784,9 +840,10 @@ export const BatteryReport = ({
               {calculations.capacityFactors.tempMarginAdjustment.toFixed(4)}
             </Text>
             {/* EBATT-937 (OD-55 b): the printed value is the hook's 1.0 constant;
-                no capacity expression reads it. Gated on `scoped` so the
+                no capacity expression reads it. EBATT-993 adds the NiCd arm, so
+                a live (method-carrying) NiCd result discloses it too; the
                 pre-L2 lithium/NiCd generic estimate stays byte-identical. */}
-            {scoped && <Text style={styles.note}>{REFERENCE_ONLY_NOTE}</Text>}
+            {(scoped || isNicad) && <Text style={styles.note}>{REFERENCE_ONLY_NOTE}</Text>}
           </View>
 
           <View style={styles.subsection} wrap={false}>
@@ -810,9 +867,9 @@ export const BatteryReport = ({
               %
             </Text>
             {/* EBATT-937 (OD-52 d): the engine assigns the value but no sizing
-                arithmetic reads it. Gated on `scoped` so the pre-L2 lithium/NiCd
-                generic estimate stays byte-identical. */}
-            {scoped && <Text style={styles.note}>{REFERENCE_ONLY_NOTE}</Text>}
+                arithmetic reads it. EBATT-993 adds the NiCd arm; the pre-L2
+                lithium/NiCd generic estimate stays byte-identical. */}
+            {(scoped || isNicad) && <Text style={styles.note}>{REFERENCE_ONLY_NOTE}</Text>}
           </View>
 
           <View style={styles.subsection} wrap={false}>
@@ -854,7 +911,9 @@ export const BatteryReport = ({
         {/* Final Calculation - IEEE 485-2020 Compliant */}
         <View style={[styles.section, styles.highlightBox]} wrap={false}>
           <Text style={styles.sectionTitle}>3. Final Capacity Calculation</Text>
-          {scoped ? (
+          {isNicad ? (
+            <Text style={styles.text}>{NICAD_WORKSHEET_LEAD}</Text>
+          ) : scoped ? (
             <Text style={styles.text}>
               Per IEEE Std 485-2020 Section 6 (Duty Cycle Method):
             </Text>
@@ -1005,9 +1064,11 @@ export const BatteryReport = ({
             <Text style={{ fontSize: 9, marginTop: 4, color: "#78716c" }}>
               ★ Last period of the governing section S ={" "}
               {ieee485Result.worstCasePeriod}{" "}
-              {scoped
-                ? "(IEEE 485-2020 §6.4.2: the battery is sized on the largest section total, not on the whole cycle)."
-                : "(the battery is sized on the largest section total, not on the whole cycle)."}{" "}
+              {isNicad
+                ? NICAD_WORKSHEET_NOTE
+                : scoped
+                  ? "(IEEE 485-2020 §6.4.2: the battery is sized on the largest section total, not on the whole cycle)."
+                  : "(the battery is sized on the largest section total, not on the whole cycle)."}{" "}
               Periods after it fall outside that section and show{" "}
               {IEEE485_OUT_OF_SECTION_CELL}. Uncorrected cell size:{" "}
               {ieee485Result.uncorrectedCellSize.toFixed(2)} Ah
@@ -1019,7 +1080,11 @@ export const BatteryReport = ({
         {ieee485Result && ieee485Result.complianceNotes.length > 0 && (
           <View style={[styles.section, styles.greenBox]} wrap={false}>
             <Text style={styles.sectionTitle}>
-              {scoped ? "IEEE 485-2020 Compliance" : "Calculation Notes"}
+              {isNicad
+                ? NICAD_COMPLIANCE_HEADING
+                : scoped
+                  ? "IEEE 485-2020 Compliance"
+                  : "Calculation Notes"}
             </Text>
             <View style={styles.list}>
               {ieee485Result.complianceNotes.map(
@@ -1041,7 +1106,9 @@ export const BatteryReport = ({
           <View style={[styles.section, styles.greenBox]} wrap={false}>
             <Text style={styles.sectionTitle}>{SIZING_PROVENANCE_HEADING}</Text>
             <Text style={styles.listItem}>
-              {SIZING_PROVENANCE_COPY[ieee485Result.sizingProvenance]}
+              {isNicad
+                ? NICAD_PROVENANCE_COPY
+                : SIZING_PROVENANCE_COPY[ieee485Result.sizingProvenance]}
             </Text>
           </View>
         )}
@@ -1078,12 +1145,16 @@ export const BatteryReport = ({
                 • Load profile analysis identifies worst-case duty cycle period
               </Text>
             </View>
+          ) : isNicad ? (
+            <View style={styles.list}>
+              <Text style={styles.listItem}>• {NICAD_ENGINEERING_NOTES[0]}</Text>
+              <Text style={styles.listItem}>• {NICAD_ENGINEERING_NOTES[1]}</Text>
+              <Text style={styles.listItem}>• {NICAD_ENGINEERING_NOTES[2]}</Text>
+              <Text style={styles.listItem}>• {NICAD_ENGINEERING_NOTES[3]}</Text>
+            </View>
           ) : (
             <View style={styles.list}>
               <Text style={styles.listItem}>• {GENERIC_ESTIMATE_LABEL}</Text>
-              {isNicad && (
-                <Text style={styles.listItem}>• {NICAD_IEEE1115_NOTE}</Text>
-              )}
               <Text style={styles.listItem}>
                 • {GENERIC_ENGINEERING_NOTES[0]}
               </Text>

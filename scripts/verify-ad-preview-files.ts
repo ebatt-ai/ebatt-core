@@ -14,11 +14,11 @@
  * a non-local BASE_URL before any SQL. It is distributed: it writes no $GITHUB_ENV and uses
  * its own seed, so its leg file carries neither `# ra-shard: all` nor `# shared-session-writes`.
  */
-import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createProbe, errorText, type LegVerdict } from "./lib/probe-kit";
+import { runProbeCommand } from "./lib/probe-command";
 import { probeFetch, resolveTimeoutMs } from "./lib/probe-fetch";
 import { sqlLit } from "./lib/probe-sql";
 import { runSqlite } from "./lib/local-d1-sqlite";
@@ -203,18 +203,15 @@ function preflight(): string | null {
 
 /** Runs one `wrangler r2 object … --local` subprocess; the key stays out of the thrown message. */
 function r2Command(args: readonly string[]): void {
-  try {
-    execFileSync("npx", ["wrangler", "r2", "object", ...args, "--local", "--config", WRANGLER_CONFIG], {
-      stdio: ["ignore", "ignore", "pipe"],
-      timeout: R2_TIMEOUT_MS,
-    });
-  } catch (error) {
-    const failure = (error ?? {}) as { status?: unknown; stderr?: unknown };
-    throw Object.assign(
-      new Error(`wrangler r2 object ${args[0]} failed (exit ${String(failure.status ?? "unknown")})`),
-      { stderr: String(failure.stderr ?? "") },
-    );
-  }
+  const target: string = args[1] ?? "";
+  const slash = target.indexOf("/");
+  runProbeCommand({
+    label: `wrangler r2 object ${args[0]}`,
+    file: "npx",
+    args: ["wrangler", "r2", "object", ...args, "--local", "--config", WRANGLER_CONFIG],
+    timeoutMs: R2_TIMEOUT_MS,
+    redact: slash === -1 ? [target] : [target, target.slice(slash + 1)],
+  });
 }
 
 const r2Target = (object: R2Object): string => `${object.bucket}/${object.key}`;

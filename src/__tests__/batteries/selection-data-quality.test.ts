@@ -53,7 +53,7 @@ const rates = (byDuration: Record<string, number>): DischargeRateMap => ({
 
 /** The 350 Ah row whose 480-minute current implies 756 Ah (2.16x rated). */
 const INFLATED_RATES = rates({ "1": 200, "60": 180, "480": 94.5 });
-/** A clean 300 Ah row: the worst implied row is 320 Ah at 480 min (1.07x, below 1.1x). */
+/** A clean 300 Ah row: the worst implied row is 320 Ah at 480 min (1.07x, below the 1.2× limit). */
 const CLEAN_300_RATES = rates({ "1": 200, "60": 150, "480": 40 });
 
 const BAT_FLAGGED = makeBattery({ id: 1, model_name: "RA976-FLAGGED" });

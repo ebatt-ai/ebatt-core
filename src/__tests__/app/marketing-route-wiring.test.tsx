@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, vi } from "vitest";
+import { beforeEach, describe, it, expect, afterEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import Footer from "@/components/layout/Footer";
 import sitemap from "@/app/sitemap";
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "ebatt.ai" }) }));
+
 import MethodologyPage from "@/app/methodology/page";
 
 // EBATT-586 (programme eboss-site-2026-10, item P07). The labels, their order and the copyright line
@@ -75,7 +79,13 @@ describe("Footer (EBATT-586)", () => {
 });
 
 describe("sitemap (EBATT-586)", () => {
-  const urls = sitemap().map((entry) => entry.url);
+  let entries: Awaited<ReturnType<typeof sitemap>>;
+  let urls: string[];
+
+  beforeEach(async () => {
+    entries = await sitemap();
+    urls = entries.map((entry) => entry.url);
+  });
 
   it("lists each of the seven routes exactly once", () => {
     for (const [path] of PROJECT_LINKS) {
@@ -88,14 +98,14 @@ describe("sitemap (EBATT-586)", () => {
   });
 
   it("lists /hybrid-calculator exactly once, as a monthly calculator page (FT_M3)", () => {
-    const hits = sitemap().filter((entry) => entry.url === `${BASE}/hybrid-calculator`);
+    const hits = entries.filter((entry) => entry.url === `${BASE}/hybrid-calculator`);
     expect(hits).toHaveLength(1);
     expect(hits[0].changeFrequency).toBe("monthly");
     expect(hits[0].priority).toBe(0.9);
   });
 
   it("lists /features once as a monthly marketing page and keeps /features/issues out (EBATT-933)", () => {
-    const hits = sitemap().filter((entry) => entry.url === `${BASE}/features`);
+    const hits = entries.filter((entry) => entry.url === `${BASE}/features`);
     expect(hits).toHaveLength(1);
     expect(hits[0].changeFrequency).toBe("monthly");
     expect(hits[0].priority).toBe(0.6);
@@ -104,7 +114,7 @@ describe("sitemap (EBATT-586)", () => {
 
   it("lists /privacy and /terms exactly once each, as yearly legal pages (EBATT-865)", () => {
     for (const path of ["/privacy", "/terms"]) {
-      const hits = sitemap().filter((entry) => entry.url === `${BASE}${path}`);
+      const hits = entries.filter((entry) => entry.url === `${BASE}${path}`);
       expect(hits, path).toHaveLength(1);
       expect(hits[0].changeFrequency, path).toBe("yearly");
       expect(hits[0].priority, path).toBe(0.3);

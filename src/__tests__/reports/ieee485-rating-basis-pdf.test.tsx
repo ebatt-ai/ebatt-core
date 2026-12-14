@@ -18,6 +18,12 @@
  * section must keep its page count AND its page index, because a `wrap={false}`
  * section taller than a page clamps to one page and draws its overflow off the
  * sheet while the text still extracts (pdf-render-harness.ts R-7).
+ *
+ * EBATT-993 Sprint 4 (owner-approved 2026-12-14) re-pinned the capture for
+ * exactly one sentence: the shared `IEEE485_ACCURACY_NOTICE` NiCd clause, in
+ * both `report` and `certificate`. The longer sentence reflowed the report's
+ * "Load Descriptions:" label across the page 1/2 footer; every other byte of
+ * both captures is unchanged.
  */
 // @vitest-environment node
 import { describe, it, expect } from "vitest";

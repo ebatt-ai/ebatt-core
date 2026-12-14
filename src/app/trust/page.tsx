@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MarketingPage, MarketingSection } from "@/components/marketing/MarketingPage";
 import { MarketingProse, MarketingTable } from "@/components/marketing/MarketingProse";
 import { ADR_RECORD_COUNT, DC_SYSTEM_COUNT, ENGINE_LINES_OVER } from "@/lib/marketing/generated-adr-content";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 /**
  * /trust (SITE-03, EBATT-578). Plan appendix §5 as corrected by APPENDIX-CORRECTIONS-2026-10-03
@@ -17,14 +18,17 @@ import { ADR_RECORD_COUNT, DC_SYSTEM_COUNT, ENGINE_LINES_OVER } from "@/lib/mark
 const TITLE = "Trust the numbers";
 const DESCRIPTION =
   "How eBatt's IEEE 485 implementation is built, checked and recorded — including what it does not do.";
-const CANONICAL = "https://ebatt.ai/trust";
+const PAGE_URL = "https://ebatt.ai/trust";
 
-export const metadata: Metadata = {
+const PAGE_METADATA: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: CANONICAL },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: CANONICAL, siteName: "eBatt.ai", type: "website" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: PAGE_URL, siteName: "eBatt.ai", type: "website" },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...PAGE_METADATA, ...(await pageMetadata({ path: "/trust" })) };
+}
 
 /**
  * The one figure here that cannot be derived: a CI fact, pinned to GitHub Actions run 37094348909

@@ -10,6 +10,7 @@ import { z } from 'zod';
 import type { AIEnv } from '../provider';
 import type { AuthedToolActor } from './tool-actor';
 import { createProvider, UTILITY_MODEL } from '../provider';
+import { noteDataToolFailure } from '@/lib/ai/tool-failure';
 import type { BatteryChemistry } from '@/lib/batteries/schemas';
 import { BATTERY_CHEMISTRIES } from '@/lib/batteries/schemas';
 import { mapProjectTypeToApplication } from '@/lib/batteries/application-mapping';
@@ -373,9 +374,7 @@ export function createRecommendationTools(
             excluded: toExcludedSummary(catalogResult.excluded ?? []), // EBATT-924: the check's excluded set
           };
         } catch (err) {
-          return {
-            error: err instanceof Error ? err.message : 'Battery recommendation failed',
-          };
+          return { error: noteDataToolFailure('recommendProjectBatteries', err) };
         }
       },
     }),

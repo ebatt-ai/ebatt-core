@@ -38,7 +38,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-import DesignStudioPage from "../page";
+import DesignStudioPage, { generateMetadata } from "../page";
 
 type StudioProps = { initialView?: string; initialPanel?: string; equipmentModeEnabled?: boolean };
 const propsOf = (el: { props: unknown }): StudioProps => el.props as StudioProps;
@@ -124,5 +124,24 @@ describe("EBATT-599 Sprint 6 — server-side Equipment segment gate", () => {
     expect(el).toBeTruthy();
     expect(propsOf(el).equipmentModeEnabled).toBe(false);
     expect(listComponents).not.toHaveBeenCalled();
+  });
+});
+
+describe("EBATT-995 generateMetadata — one canonical on the answering host", () => {
+  it("should canonicalise /design-studio to the default origin and keep the eBatt title", async () => {
+    const metadata = await generateMetadata();
+    expect(metadata.alternates).toEqual({ canonical: "https://ebatt.ai/design-studio" });
+    expect(metadata.title).toBe("Design Studio | eBatt.ai");
+    expect(metadata.robots).toBeUndefined();
+  });
+
+  it("should canonicalise /design-studio to a branded tenant's origin and keep its product title", async () => {
+    resolveTenantFromHost.mockResolvedValue({
+      id: "kereru", domain: "kereru.example", displayName: "Kereru Power",
+      productName: "Kereru Power Configurator", catalogScope: "tenant_only",
+    });
+    const metadata = await generateMetadata();
+    expect(metadata.alternates).toEqual({ canonical: "https://kereru.example/design-studio" });
+    expect(metadata.title).toBe("Design Studio | Kereru Power Configurator");
   });
 });

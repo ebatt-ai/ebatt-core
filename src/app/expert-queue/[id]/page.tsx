@@ -11,20 +11,25 @@
  *
  * force-dynamic avoids opennextjs-cloudflare CDN 1-year caching of auth-gated pages.
  */
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { D1Database } from "@/lib/cloudflare-types";
 import { getSession } from "@/lib/auth/session";
 import { SESSION_CONFIG } from "@/lib/auth/types";
 import { isExpertQueueRole } from "@/lib/api/authorization";
+import { pageMetadata } from "@/lib/seo/metadata";
 import ExpertReplyClient from "./ExpertReplyClient";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Expert Reply | eBatt.ai",
-  description: "Compose and submit an expert reply.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    title: "Expert Reply | eBatt.ai",
+    description: "Compose and submit an expert reply.",
+    index: false,
+  });
+}
 
 export default async function ExpertReplyPage(props: {
   params: Promise<{ id: string }>;

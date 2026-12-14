@@ -12,7 +12,10 @@
 import "server-only";
 
 import type { DutyCyclePeriod } from "@/lib/calculations/shared/types";
-import type { IEEE485LithiumSizing } from "@/lib/calculations/shared/ieee485-lithium-result";
+import type {
+  IEEE485LithiumSizing,
+  LithiumCurrentMapInput,
+} from "@/lib/calculations/shared/ieee485-lithium-result";
 import {
   LITHIUM_DEFAULTS,
   LITHIUM_DEFAULT_SHORT_TIME_TIERS,
@@ -48,7 +51,7 @@ export interface LithiumEngineArgs {
   minOperatingVoltage?: number;
   maxChargeVoltage?: number;
   cableVoltageDrop: number;
-  query?: LithiumSizingQuery;
+  query?: LithiumSizingQuery & { currentMap?: LithiumCurrentMapInput | null };
 }
 
 export interface LithiumEngineResult {
@@ -144,7 +147,7 @@ export function buildLithiumEngineResult(args: LithiumEngineArgs): LithiumEngine
     startingCharge: args.query?.startingCharge,
     maxDischargeTemperature: args.query?.maxDischargeTemperature,
     cellChemistry: args.query?.cellChemistry,
-  });
+  }, args.query?.currentMap);
 
   const lastCurrentStep = currentSteps.length === 0 ? null : currentSteps[currentSteps.length - 1];
   const recharge = sizeLithiumRecharge({

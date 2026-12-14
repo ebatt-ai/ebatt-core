@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { pageMetadata } from "@/lib/seo/metadata";
 
-export const metadata: Metadata = {
+const PAGE_METADATA: Metadata = {
   title: "Methodology — eBatt Atlas | eBatt.ai",
   description:
     "How eBatt Atlas assesses battery manufacturers: the 6-component confidence model, weights, decay, evidence floors, Verified Vendor badge criteria, and the user-evidence gates now rolling out.",
-  alternates: {
-    canonical: "https://ebatt.ai/methodology",
-  },
   openGraph: {
     title: "Methodology — eBatt Atlas | eBatt.ai",
     description:
@@ -17,6 +15,9 @@ export const metadata: Metadata = {
     type: "website",
   },
 };
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...PAGE_METADATA, ...(await pageMetadata({ path: "/methodology" })) };
+}
 
 // Single source for the rendered confidence-model table.
 // MUST equal atlas/confidence/engine.py::WEIGHTS (ATLAS-009, repo ebatt-ai/atlas-agent)

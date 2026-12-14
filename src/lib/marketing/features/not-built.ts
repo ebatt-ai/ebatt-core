@@ -51,11 +51,4 @@ export const NOT_BUILT: readonly FeatureEntry[] = [
     access: "none", action: "ask", tryIt: null, gate: { kind: "manual", state: "not-built" },
     checkedOn: "2026-12-08",
   },
-  {
-    id: "nicd-ieee1115", name: "Nickel-cadmium sizing to IEEE 1115", section: "not-built",
-    what: "Size NiCd to its own standard.",
-    limit: "NiCd runs on a generic table.",
-    access: "none", action: "ask", tryIt: null, gate: { kind: "manual", state: "not-built" },
-    checkedOn: "2026-12-08",
-  },
 ];

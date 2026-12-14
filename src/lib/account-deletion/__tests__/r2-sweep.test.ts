@@ -510,3 +510,44 @@ describe("EBATT-909 Sprint 1 — the held lane and its dispatch", () => {
     expect(restoredLines).toHaveLength(1);
   }, 60000);
 });
+
+describe("EBATT-985 — fewest attempts first (#2974)", () => {
+  it("rotates 50 permanently failing low-id rows behind a good row (#2974)", async () => {
+    const goodKey = `project-docs/${SUBJECT}/sweep-order-good.pdf`;
+    const bucket = createFakeBucket([goodKey]);
+    for (let i = 0; i < 50; i += 1) {
+      const nn = String(i).padStart(2, "0");
+      insertPending(`${D}:f${nn}`, "PROJECT_DOCS_UNKNOWN",
+        `project-docs/${SUBJECT}/fail-${nn}.pdf`, "key");
+    }
+    insertPending(`${D}:good`, "PROJECT_DOCS", goodKey, "key");
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const first = await sweepDeletion(db, D, { PROJECT_DOCS: bucket });
+    expect(first).toEqual({
+      kind: "done", result: { status: "d1_done", r2Deleted: 0, r2Pending: 51 },
+    });
+    const afterFirst = pending();
+    expect(afterFirst).toHaveLength(51);
+    for (const row of afterFirst.filter((r) => String(r.id).startsWith(`${D}:f`))) {
+      expect(row).toMatchObject({ attempts: 1, last_error: "key_shape_refused" });
+    }
+    expect(afterFirst.find((r) => r.id === `${D}:good`))
+      .toMatchObject({ attempts: 0, last_error: null });
+    expect(bucket.keys).toContain(goodKey);
+
+    const second = await sweepDeletion(db, D, { PROJECT_DOCS: bucket });
+    expect(second).toEqual({
+      kind: "done", result: { status: "d1_done", r2Deleted: 1, r2Pending: 50 },
+    });
+    const afterSecond = pending();
+    expect(afterSecond).toHaveLength(50);
+    expect(afterSecond.find((r) => r.id === `${D}:good`)).toBeUndefined();
+    expect(afterSecond.filter((r) => r.attempts === 2)).toHaveLength(49);
+    expect(afterSecond.find((r) => r.id === `${D}:f49`))
+      .toMatchObject({ attempts: 1, last_error: "key_shape_refused" });
+    expect(bucket.keys).not.toContain(goodKey);
+    expect(deletion()?.status).toBe("d1_done");
+    expect(deletion()?.completed_at).toBeNull();
+  }, 60000);
+});

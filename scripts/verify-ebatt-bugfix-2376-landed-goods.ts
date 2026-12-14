@@ -5,7 +5,7 @@
  *             result.landedCost.lineItems[0] is Goods Value 90450, and Goods Value + Base Freight + Fuel Surcharge +
  *             Marine Insurance equals the CIF value (CIF counted once).
  *   RA-2376b  Same reply: totalLandedCostUsd equals CIF + Import Duty + VAT/GST + Terminal Handling + Customs Clearance
- *             + Hazmat Surcharge (read from the returned items) and exceeds CIF; with one container it is 104175.30.
+ *             + Hazmat Surcharge (read from the returned items) and exceeds CIF; with one container it is 104265.75.
  *             Red on e64d6f3f3, which returned the charges alone (14050).
  *   RA-2376c  Same POST with no cookie → 401: the route is live and auth-gated, so the 200 above is its answer.
  *
@@ -20,8 +20,8 @@ const CIF_VALUE_USD = 100000;
 const BASE_FREIGHT_USD = 8000;
 /** CIF − 8000 freight − 1200 fuel surcharge (15%) − 350 marine insurance (0.35% of CIF). */
 const EXPECTED_GOODS_USD = 90450;
-/** CIF + 3075.30 duty (US 8507.20, 3.4% of goods 90450) + 0 VAT + 800 terminal handling + 150 customs + 150 hazmat, one container. */
-const EXPECTED_TOTAL_ONE_CONTAINER_USD = 104175.3;
+/** CIF + 3165.75 duty (US 8507.20, 3.5% of goods 90450) + 0 VAT + 800 terminal handling + 150 customs + 150 hazmat, one container. */
+const EXPECTED_TOTAL_ONE_CONTAINER_USD = 104265.75;
 
 /** The route test's body (logistics-routes-calculate.test.ts) with the issue's CIF and freight. */
 const BODY = {
@@ -94,7 +94,7 @@ function goodsFirst(c: Calculated): LegVerdict {
   return parts === CIF_VALUE_USD ? null : `goods + freight + fuel + insurance = ${parts} (want CIF ${CIF_VALUE_USD})`;
 }
 
-/** RA-2376b: total = CIF + import charges, above CIF, and 104175.30 for one container. */
+/** RA-2376b: total = CIF + import charges, above CIF, and 104265.75 for one container. */
 function totalIncludesGoods(c: Calculated): LegVerdict {
   const total = c.landedCost.totalLandedCostUsd;
   const charges = sumOf(c.landedCost.lineItems, CHARGES_ON_TOP_OF_CIF);

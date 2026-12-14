@@ -36,6 +36,7 @@ import {
 } from '@/lib/project-workflow/step-executors';
 import type { IEEE485Result } from '@/lib/calculations/shared/types';
 import { calculateIEEE485BatterySize } from '@/lib/calculations/server/engine-ieee485';
+import { NicadSizingInputError } from '@/lib/calculations/shared/nicad-method';
 import { optimizeLayout } from '@/lib/spatial/layout-optimizer';
 import { getProjectWorkflow, updateWorkflowResult, updateWorkflowStep, updateWorkflowStepWithParams } from '@/lib/project-workflow/queries';
 // EBATT-564 (#1278): imported here, while vitest collects the file, instead of
@@ -413,6 +414,41 @@ describe('executeSizingStep', () => {
         resultSummary: expect.stringContaining('400Ah'),
       }),
     );
+  });
+
+  it('surfaces a NicadSizingInputError as a failed sizing step', async () => {
+    // EBATT-964 Sprint 5: the workflow step passes no plate type, so the engine
+    // defaults to "unknown"; a refusal must reach the user as the failure text.
+    mockGetWorkflow.mockResolvedValue({
+      id: 'wf-1',
+      userId: 'user-1',
+      projectType: 'substation',
+      requirements: { systemVoltage: 125, chemistry: 'NiCd', backupDurationHours: 4, continuousLoad: 100 },
+      selectedBatteryId: null,
+      selectedBatterySource: null,
+      workflowState: 'executing',
+      steps: [{ step: 'sizing', status: 'pending' }],
+      sizingResult: null,
+      spatialResult: null,
+      quoteRequestId: null,
+      createdAt: 1000,
+      updatedAt: 1000,
+    });
+    mockCalcEngine.mockImplementation(() => {
+      throw new NicadSizingInputError(
+        "No published temperature derating is held for sintered plate NiCd cells; below 20 °C use the battery manufacturer's own data.",
+      );
+    });
+    mockUpdateStep.mockResolvedValue([]);
+
+    const result = await executeSizingStep(MOCK_DB, 'wf-1', 'user-1');
+
+    expect(result.success).toBe(false);
+    expect(result.error).toContain('sintered plate');
+    expect(mockUpdateStep).toHaveBeenCalledWith(
+      MOCK_DB, 'wf-1', 'user-1', 'sizing', 'failed', expect.stringContaining('sintered plate'),
+    );
+    expect(mockCalcEngine.mock.calls.at(-1)![11]).toBeUndefined();
   });
 
   it('returns error when workflow not found', async () => {

@@ -30,6 +30,7 @@ import {
 } from "@/lib/calculations/shared/constants-public";
 import type { IEEE485LithiumSizing } from "@/lib/calculations/shared/ieee485-lithium-result";
 import { stringDesignAdvisory } from "@/lib/calculations/shared/lithium-string-design-copy";
+import { IEEE485LithiumCurrentMapSection } from "./IEEE485LithiumCurrentMapSection";
 
 export { LFP_METHOD_NOTES, LFP_SCOPE_LINE };
 
@@ -235,6 +236,8 @@ export const IEEE485LithiumReportSection: React.FC<IEEE485LithiumReportSectionPr
         </Text>
         <Text style={styles.line}>Governing check: {lithium.governedBy}.</Text>
       </ReportSection>
+
+      <IEEE485LithiumCurrentMapSection lithium={lithium} />
 
       {design && (
         <ReportSection title="Cell-count check">

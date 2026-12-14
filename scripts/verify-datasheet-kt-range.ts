@@ -25,12 +25,17 @@
  * The probe is HTTP-only (no `server-only` imports); it seeds the `ra3261-` session fixture only
  * on a local base URL and deletes it child-first in `finally`. `--seed-only` seeds, reads back,
  * cleans up and exits, so the builder can exercise the fixture against local D1 without a preview.
+ *
+ * EBATT-992 (migration 0137) withdraws EBL10 from the offered list. A local run therefore saves
+ * EBL10's `deactivated_at`, clears it before the list resolution, and restores the exact prior
+ * value in `finally` (a `3261-restore` FAIL records a mismatch). A remote run mutates nothing: it
+ * keeps the list resolution and reports the row as not offered once it is withdrawn.
  */
 import { SESSION_CONFIG } from "../src/lib/auth/types";
 import { runSqlite } from "./lib/local-d1-sqlite";
 import { createProbe, errorText } from "./lib/probe-kit";
 import { probeFetch, resolveTimeoutMs } from "./lib/probe-fetch";
-import { sqlLit } from "./lib/probe-sql";
+import { sqlInt, sqlLit } from "./lib/probe-sql";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:8788";
 const TIMEOUT_MS = resolveTimeoutMs(process.env.PROBE_TIMEOUT_MS);
@@ -179,6 +184,51 @@ async function ebl10Id(): Promise<number> {
   return fromD1;
 }
 
+/** The EBL10 row's withdrawn state; the query is scoped to the seeded manufacturer. */
+function ebl10DeactivationSql(): string {
+  return `SELECT deactivated_at FROM batteries
+     WHERE model_name = ${sqlLit(MODEL)}
+       AND manufacturer_id = (SELECT id FROM manufacturers WHERE name = ${sqlLit(MANUFACTURER)})`;
+}
+
+/** EBATT-992 A2: EBL10's current `deactivated_at`; throws when the seeded row is absent. */
+function saveEbl10Deactivation(): number | null {
+  const rows = runSqlite(ebl10DeactivationSql());
+  if (rows.length === 0) {
+    throw new Error(`${MODEL} not found under ${MANUFACTURER} — migrations 0107/0129 have not run`);
+  }
+  const value = rows[0].deactivated_at;
+  return value === null || value === undefined ? null : Number(value);
+}
+
+/**
+ * EBATT-992 A2: saves EBL10's value, then clears it so the list resolution keeps working after
+ * migration 0137 withdraws the row. Returns the saved value for the exact restore.
+ */
+function forceEbl10Active(): number | null {
+  const saved = saveEbl10Deactivation();
+  runSqlite(
+    `UPDATE batteries SET deactivated_at = NULL
+      WHERE model_name = ${sqlLit(MODEL)}
+        AND manufacturer_id = (SELECT id FROM manufacturers WHERE name = ${sqlLit(MANUFACTURER)})`,
+  );
+  return saved;
+}
+
+/** Restores EBL10's saved `deactivated_at` exactly and reports whether the re-read matches. */
+function restoreEbl10Deactivation(saved: number | null): boolean {
+  const value = saved === null ? "NULL" : sqlInt(saved);
+  runSqlite(
+    `UPDATE batteries SET deactivated_at = ${value}
+      WHERE model_name = ${sqlLit(MODEL)}
+        AND manufacturer_id = (SELECT id FROM manufacturers WHERE name = ${sqlLit(MANUFACTURER)})`,
+  );
+  const rows = runSqlite(ebl10DeactivationSql());
+  const current = rows[0]?.deactivated_at;
+  const currentValue = current === null || current === undefined ? null : Number(current);
+  return currentValue === saved;
+}
+
 /** RA-3261a: the third period ends on EBL10's 1-minute row through float subtraction. */
 async function legA(batteryId: number): Promise<string | null> {
   const body: Json = {
@@ -245,6 +295,8 @@ function seedOnly(): number {
 }
 
 async function main(): Promise<void> {
+  let savedEbl10: number | null = null;
+  let forcedEbl10 = false;
   try {
     if (COOKIE === undefined) {
       probe.fail(
@@ -254,12 +306,19 @@ async function main(): Promise<void> {
       probe.finish();
       return;
     }
-    if (IS_LOCAL) seed();
+    if (IS_LOCAL) {
+      seed();
+      // EBATT-992 A2: force EBL10 active for this local run so the list resolution below keeps
+      // working after migration 0137 withdraws it; the exact prior value is restored in `finally`.
+      savedEbl10 = forceEbl10Active();
+      forcedEbl10 = true;
+    }
     const batteryId = await ebl10Id();
     if (batteryId <= 0) {
       probe.fail(
         "3261-setup",
-        `${MODEL} not found under ${MANUFACTURER} (NiCd) — migrations 0107/0129 have not run`,
+        `${MODEL} not found under ${MANUFACTURER} (NiCd) — not offered after EBATT-992's ` +
+          "migration 0137, or migrations 0107/0129 have not run",
       );
       probe.finish();
       return;
@@ -275,6 +334,18 @@ async function main(): Promise<void> {
     probe.fail("3261-setup", errorText(error));
   } finally {
     if (IS_LOCAL) {
+      if (forcedEbl10) {
+        try {
+          if (!restoreEbl10Deactivation(savedEbl10)) {
+            probe.fail(
+              "3261-restore",
+              `${MODEL} deactivated_at was not restored to its saved value`,
+            );
+          }
+        } catch (error) {
+          probe.fail("3261-restore", `restore threw: ${errorText(error)}`);
+        }
+      }
       try {
         cleanup();
       } catch (error) {

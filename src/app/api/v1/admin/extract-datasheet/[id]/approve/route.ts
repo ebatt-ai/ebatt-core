@@ -19,7 +19,12 @@ import {
   upsertBattery,
   getBatteryByModelName,
 } from "@/lib/batteries/queries";
-import { replaceDischargeRates, syntheticSeriesRejection } from "@/lib/batteries/discharge-writer";
+import {
+  catalogueRateQualityRejection,
+  replaceDischargeRates,
+  syntheticSeriesRejection,
+} from "@/lib/batteries/discharge-writer";
+import { CATALOGUE_RATE_EXCEEDS_RATED_CAPACITY } from "@/lib/batteries/catalogue-rate-quality";
 import { resolveTenant } from "@/lib/api/tenant";
 import type { D1Database, KVNamespace } from "@/lib/cloudflare-types";
 
@@ -112,16 +117,41 @@ export async function POST(
       ratesByModel.set(rate.model_name, existing);
     }
 
+    const tenant = await resolveTenant(request, env);
     // #833: DR-SYN-001 before any write, so a refused curve leaves the catalogue unchanged and the
     // extraction in `review` (replaceDischargeRates refuses it too, but only after the battery upserts).
+    // EBATT-994: the shared catalogue-rate predicate is checked here too. The submitted battery wins
+    // over the stored row; an existing battery absent from the body costs one tenant-scoped SELECT.
+    const submitted = new Map(batteries.map((b) => [b.model_name, b]));
     for (const [modelName, rates] of ratesByModel) {
       const rejection = syntheticSeriesRejection(rates);
       if (rejection) {
         return apiError("validation_error", `Battery '${modelName}': ${rejection}`, { status: 400, requestId });
       }
+      const fromBody = submitted.get(modelName);
+      const stored = fromBody
+        ? null
+        : await env.DB
+            .prepare("SELECT chemistry, nominal_capacity_ah FROM batteries WHERE tenant_id = ? AND model_name = ?")
+            .bind(tenant.id, modelName)
+            .first<{ chemistry: string; nominal_capacity_ah: number }>();
+      const chemistry = fromBody?.chemistry ?? stored?.chemistry;
+      const capacityAh = fromBody?.nominal_capacity_ah ?? stored?.nominal_capacity_ah;
+      if (chemistry !== undefined && capacityAh !== undefined) {
+        const quality = catalogueRateQualityRejection(
+          { model_name: modelName, chemistry, nominal_capacity_ah: capacityAh },
+          rates,
+        );
+        if (quality) {
+          return apiError("validation_error", quality, {
+            status: 400,
+            requestId,
+            details: { code: CATALOGUE_RATE_EXCEEDS_RATED_CAPACITY },
+          });
+        }
+      }
     }
 
-    const tenant = await resolveTenant(request, env);
     let imported = 0;
     let updated = 0;
     let dischargeRatesImported = 0;

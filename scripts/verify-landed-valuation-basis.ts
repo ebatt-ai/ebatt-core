@@ -3,16 +3,16 @@
  * valuation basis and the goods value can come from an accepted reply's price.
  *
  *   RA-809a  POST /api/v1/logistics/calculate (FIXTURE session) VRLA, CN→US, freight 8000,
- *            goodsValueUsd 90450 → 200; Import Duty 3075.30 and its description reads
+ *            goodsValueUsd 90450 → 200; Import Duty 3165.75 and its description reads
  *            "on FOB value (HS 8507.20, US)" with no basis-indicative label; the Goods Value
  *            text states that the CIF is goods + freight + fuel surcharge + insurance.
- *   RA-809b  The same body to EU → 200; Import Duty 2700.00 on the CIF value, the line is
+ *   RA-809b  The same body to EU → 200; Import Duty 3700.00 on the CIF value, the line is
  *            labelled " (basis indicative)" because the EU basis is not cited.
  *   RA-809c  The duty bases derived from amount / (rate / 100), rounded to the cent, are exactly
  *            90450 (US) and 100000 (EU); their difference is 9550 = freight 8000 + fuel
  *            surcharge 1200 + marine insurance 350. A FOB destination taxes goods only.
  *   RA-809d  A legacy CIF body (cifValueUsd 100000, freight 8000, CN→US) → 200; Goods Value
- *            90450 with "assumed to include the fuel surcharge", Import Duty 3075.30.
+ *            90450 with "assumed to include the fuel surcharge", Import Duty 3165.75.
  *   RA-809e  The same POST with no cookie → 401, so the 200s above are the authenticated answer.
  *
  * Needs the FIXTURE session from shared leg 0250 (scripts/seed-design-studio-e2e.ts); seeds
@@ -26,10 +26,10 @@ import { FIXTURE } from "./seed-design-studio-e2e";
 const GOODS_VALUE_USD = 90450;
 const CIF_VALUE_USD = 100000;
 const BASE_FREIGHT_USD = 8000;
-/** US 8507.20 duty 3.4 % of goods 90450. */
-const US_DUTY_USD = 3075.3;
-/** EU 8507.20 duty 2.7 % of the derived CIF 100000. */
-const EU_DUTY_USD = 2700;
+/** US 8507.20 duty 3.5 % of goods 90450. */
+const US_DUTY_USD = 3165.75;
+/** EU 8507.20 duty 3.7 % of the derived CIF 100000. */
+const EU_DUTY_USD = 3700;
 /** Fuel surcharge 8000 × 15 % = 1200 and marine insurance 100000 × 0.35 % = 350. */
 const FUEL_USD = 1200;
 const INSURANCE_USD = 350;
@@ -126,7 +126,7 @@ function derivedBase(c: Calculated): number | string {
   return Math.round((duty.amount / (rate / 100)) * 100) / 100;
 }
 
-/** RA-809a: US duty is 3.4 % of the goods value, and the line names the FOB basis. */
+/** RA-809a: US duty is 3.5 % of the goods value, and the line names the FOB basis. */
 function fobDuty(c: Calculated): LegVerdict {
   const duty = itemOf(c, "Import Duty");
   if (typeof duty === "string") return duty;
@@ -147,7 +147,7 @@ function fobDuty(c: Calculated): LegVerdict {
     : `Goods Value description ${JSON.stringify(goods.description)} (want ${JSON.stringify(GOODS_TEXT)})`;
 }
 
-/** RA-809b: EU duty is 2.7 % of the derived CIF, labelled basis indicative. */
+/** RA-809b: EU duty is 3.7 % of the derived CIF, labelled basis indicative. */
 function cifDuty(c: Calculated): LegVerdict {
   const duty = itemOf(c, "Import Duty");
   if (typeof duty === "string") return duty;

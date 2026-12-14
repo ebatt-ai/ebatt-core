@@ -61,22 +61,27 @@
  *   npm run preview:local -- --port 8788
  *   BASE_URL=http://localhost:8788 npx tsx scripts/verify-ebatt-509-voltage-exclusions-runtime.ts
  *
- * Why 30 V: 12 V must be OUT and something else IN, or early return A fires
- * and the catalogue is never read. At 30 V: 2 V → 15 × 2 = 30 (0%), 3.2 V →
- * 9 × 3.2 = 28.8 (4%), 6 V → 5 × 6 = 30 (0%) are in; 12 V → 3 × 12 = 36 (20%)
- * is out. So `getBatteries` runs, the fixture's 12 V rows are fetched, then
- * dropped, and early return B fires. `FIXTURE.request.requiredCapacityAh` is
- * 100, which keeps the 100 Ah rows inside the query's capacity band.
+ * Why 34 V: 12 V must be OUT and something else IN, or early return A fires
+ * and the catalogue is never read. At 34 V: 2 V → 17 × 2 = 34 (0%) and 3.2 V →
+ * 11 × 3.2 = 35.2 (3.5%) are in; 6 V → 6 × 6 = 36 (5.9%) and 12 V → 3 × 12 =
+ * 36 (5.9%) are out. The 2 V and 3.2 V rows are VLA and lithium, so a VRLA
+ * request has no compatible candidate: `getBatteries` runs, the fixture's 12 V
+ * rows are fetched, then dropped, and early return B fires.
+ * `FIXTURE.request.requiredCapacityAh` is 100, which keeps the 100 Ah rows
+ * inside the query's capacity band.
  *
  * `FIXTURE.request.systemVoltage` is 48, so every leg OVERRIDES it.
  *
  * Shared-D1 caveat (RA-2, RA-3): every battery-inserting CI seed inserts 12 V
  * rows only, so at 30 V all of them are voltage-dropped. RA-2 therefore asserts
  * a LOWER bound on `droppedCount`, and RA-3's `recommendation === null` holds
- * only while no 2/3.2/6 V VRLA row is seeded into the shared D1. On a developer
+ * only while no 2/3.2 V VRLA row is seeded into the shared D1. On a developer
  * machine that has run `scripts/import-batteries.ts`, the real catalogue can
- * put the 30 V request on the main path and RA-3 can legitimately fail. That
- * is a local-environment artefact, not a regression.
+ * put the request on the main path and RA-3 can legitimately fail. EBATT-990
+ * migration 0136 now seeds 6 V and 12 V VRLA rows, so the probe asks 34 V:
+ * 2 V (17 x 2 = 34) and 3.2 V (11 x 3.2 = 35.2) are inside the window but have
+ * no VRLA rows, while 6 V and 12 V (6 or 3 in series = 36 V, 5.9%) are dropped.
+ * That keeps early return B under test with the real catalogue.
  *
  * NO `Origin` HEADER ON ANY LEG. `auth-middleware.ts` runs the CORS check only
  * when `Origin` is present and 403s a disallowed one; with no Origin and no
@@ -98,8 +103,8 @@ const SELECT_PATH = "/api/v1/batteries/select";
 /** Lowercase header name, per verify-candidate-cards-runtime.ts:38. */
 const COOKIE = `ebatt_session=${AUTH_FIXTURE.sessionId}`;
 
-/** 12 V is outside the window here and three other known voltages are inside. */
-const SYSTEM_VOLTAGE_DROPS_12V = 30;
+/** 12 V is outside the window here; the inside voltages have no VRLA rows. */
+const SYSTEM_VOLTAGE_DROPS_12V = 34;
 /** Every known voltage is an exact fit (24/15/8/4 in series). */
 const SYSTEM_VOLTAGE_ALL_COMPATIBLE = 48;
 /** No known voltage fits — early return A, before the D1 query. */
@@ -109,10 +114,10 @@ const KNOWN_VOLTAGE_COUNT = 4;
 
 /** The fixture's battery voltage. All three seeded rows are 12.0 V monoblocs. */
 const FIXTURE_VOLTAGE = 12;
-/** 3 × 12 = 36 V at 30 V, 20.00% off. */
-const SERIES_AT_30 = 3;
-const REALISED_AT_30 = 36;
-const DEVIATION_AT_30 = 20;
+/** 3 × 12 = 36 V at 34 V — outside the ±5% window. */
+const SERIES_AT_DROP = 3;
+const REALISED_AT_DROP = 36;
+const DEVIATION_AT_DROP = (Math.abs(REALISED_AT_DROP - SYSTEM_VOLTAGE_DROPS_12V) / SYSTEM_VOLTAGE_DROPS_12V) * 100;
 /** Two VRLA rows in the fixture; other CI seeds can only raise the count. */
 const MIN_DROPPED_AT_30 = 2;
 /** `product_range` of every fixture row (`seed-ebatt-443-eodv-e2e.ts:195-201`). */
@@ -211,9 +216,9 @@ function twelveVoltEntry(r: ProbeResult): ExclusionEntry | undefined {
   return exclusionsOf(r)?.find(
     (e) =>
       near(e.batteryVoltage, FIXTURE_VOLTAGE) &&
-      e.seriesCount === SERIES_AT_30 &&
-      near(e.realisedVoltage, REALISED_AT_30) &&
-      near(e.deviationPercent, DEVIATION_AT_30),
+      e.seriesCount === SERIES_AT_DROP &&
+      near(e.realisedVoltage, REALISED_AT_DROP) &&
+      near(e.deviationPercent, DEVIATION_AT_DROP),
   );
 }
 
@@ -248,7 +253,7 @@ async function checkDropsTwelveVolt(): Promise<void> {
 
   const entry = twelveVoltEntry(at30);
   check(
-    `RA-1 result.voltageExclusions has the ${FIXTURE_VOLTAGE} V entry: ${SERIES_AT_30} in series, ${REALISED_AT_30} V realised, ${DEVIATION_AT_30}% off — THE FALSIFIER: this field does not exist before EBATT-509`,
+    `RA-1 result.voltageExclusions has the ${FIXTURE_VOLTAGE} V entry: ${SERIES_AT_DROP} in series, ${REALISED_AT_DROP} V realised, ${DEVIATION_AT_DROP}% off — THE FALSIFIER: this field does not exist before EBATT-509`,
     entry !== undefined,
     `voltageExclusions = ${JSON.stringify(resultOf(at30).voltageExclusions)}; ${slice(at30)}`,
   );
@@ -269,17 +274,17 @@ async function checkDropsTwelveVolt(): Promise<void> {
     `RA-3 recommendation === null and voltageExclusions is non-empty at ${SYSTEM_VOLTAGE_DROPS_12V} V — the early-return-B regression: an empty answer that now explains itself`,
     recommendation === null && exclusions !== undefined && exclusions.length > 0,
     `recommendation = ${JSON.stringify(recommendation)?.slice(0, 200)}, voltageExclusions.length = ${exclusions?.length}. ` +
-      "A non-null recommendation means a 2/3.2/6 V VRLA row is seeded into this D1 (shared-D1 risk R4) and the request took the main path",
+      "A non-null recommendation means a 2/3.2 V VRLA row is seeded into this D1 (shared-D1 risk R4) and the request took the main path",
   );
 
   const reason = entry?.reason;
   check(
-    `RA-4 that entry's reason is a non-empty string naming "${FIXTURE_VOLTAGE}", "${SERIES_AT_30}" and "${REALISED_AT_30}" — the prose the UI renders verbatim carries the arithmetic`,
+    `RA-4 that entry's reason is a non-empty string naming "${FIXTURE_VOLTAGE}", "${SERIES_AT_DROP}" and "${REALISED_AT_DROP}" — the prose the UI renders verbatim carries the arithmetic`,
     typeof reason === "string" &&
       reason.length > 0 &&
       reason.includes(String(FIXTURE_VOLTAGE)) &&
-      reason.includes(String(SERIES_AT_30)) &&
-      reason.includes(String(REALISED_AT_30)),
+      reason.includes(String(SERIES_AT_DROP)) &&
+      reason.includes(String(REALISED_AT_DROP)),
     `reason = ${JSON.stringify(reason)}`,
   );
 }
@@ -353,7 +358,7 @@ async function main(): Promise<void> {
   }
   console.log(
     `\n[§8.A] all EBATT-509 assertions passed: at ${SYSTEM_VOLTAGE_DROPS_12V} V the ${FIXTURE_VOLTAGE} V fixture rows are ` +
-      `reported as dropped (${SERIES_AT_30} in series, ${REALISED_AT_30} V, ${DEVIATION_AT_30}%) with their range; ` +
+      `reported as dropped (${SERIES_AT_DROP} in series, ${REALISED_AT_DROP} V, ${DEVIATION_AT_DROP}%) with their range; ` +
       `${SYSTEM_VOLTAGE_ALL_COMPATIBLE} V reports nothing; ${SYSTEM_VOLTAGE_NONE_COMPATIBLE} V explains all four voltages ` +
       "without claiming catalogue facts; an unauthenticated POST is 401, not 500.",
   );

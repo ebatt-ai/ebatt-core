@@ -49,7 +49,8 @@ import {
   type PromoteRequest,
 } from "@/lib/atlas/promote-product-auth";
 import { upsertManufacturer } from "@/lib/batteries/queries";
-import { syntheticSeriesRejection } from "@/lib/batteries/discharge-writer";
+import { catalogueRateQualityRejection, syntheticSeriesRejection } from "@/lib/batteries/discharge-writer";
+import { CATALOGUE_RATE_EXCEEDS_RATED_CAPACITY } from "@/lib/batteries/catalogue-rate-quality";
 import { promoteManufacturer, type PromoteEnv } from "@/lib/atlas/promote-client";
 import { bumpCatalogVersion } from "@/lib/ai/cache";
 import type { CurationRow } from "@/lib/atlas/curation-schemas";
@@ -117,6 +118,8 @@ async function promote(
   const refusal = syntheticSeriesRefusal(rates, requestId);
   if (refusal) return refusal;
   const readiness = deriveReadiness(product, curation, rates);
+  const qualityRefusal = catalogueRateQualityRefusal(product, curation, readiness, rates, requestId);
+  if (qualityRefusal) return qualityRefusal;
   const manufacturerId = await upsertManufacturer(db, {
     tenant_id: DEFAULT_TENANT_ID,
     name: manufacturer.name,
@@ -163,6 +166,34 @@ function syntheticSeriesRefusal(
     status: 409,
     requestId,
     details: { code: "discharge_series_synthetic" },
+  });
+}
+
+/** EBATT-994: a curated curve implying >1.2x the promoted capacity is refused (409) before the
+ *  manufacturer upsert, the R2 mirror and the batch. The values are the ones `buildPromotionInput`
+ *  writes; the guard is route-level because the promotion writer is pure statement assembly. */
+function catalogueRateQualityRefusal(
+  product: AtlasPromotionProduct,
+  curation: CurationRow | null,
+  readiness: ProductReadiness,
+  rates: PromotionData["rates"],
+  requestId: string,
+): Response | null {
+  const capacityAh = curation?.corrected_capacity_ah ?? product.capacity_ah;
+  if (readiness.chemistry_mapped === null || typeof capacityAh !== "number") return null;
+  const quality = catalogueRateQualityRejection(
+    {
+      model_name: product.model_number,
+      chemistry: readiness.chemistry_mapped,
+      nominal_capacity_ah: capacityAh,
+    },
+    rates,
+  );
+  if (!quality) return null;
+  return apiError("validation_error", quality, {
+    status: 409,
+    requestId,
+    details: { code: CATALOGUE_RATE_EXCEEDS_RATED_CAPACITY },
   });
 }
 

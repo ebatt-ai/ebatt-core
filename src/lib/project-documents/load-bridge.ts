@@ -10,7 +10,8 @@
  * amp-denominated load is present and the voltage is unknown the parser never
  * guesses — it returns a typed `needsVoltage` result. Entries that cannot
  * become a schema-valid step (no duration, end <= start, zero rating, unknown
- * unit, empty name, garbage) are skipped and counted, never defaulted:
+ * unit, empty name, garbage) are skipped, counted and listed with the reason
+ * for the skip, never defaulted:
  * loadStepSchema (schemas.ts:41-45) is strict with positive
  * durationMinutes/loadKw and a non-empty label.
  */
@@ -25,10 +26,31 @@ export interface ParsedLoadStep extends PcLoadStep {
   kind?: 'continuous' | 'non_continuous' | 'momentary';
 }
 
+/** Why one load entry could not become a step; the card shows the reason, never only a count. */
+export type LoadSkipReason =
+  | 'unparseable'
+  | 'no_duration'
+  | 'zero_or_negative'
+  | 'invalid_start'
+  | 'invalid_period';
+
+/** One skipped entry, kept so the card can explain the skip. */
+export interface SkippedLoadEntry {
+  /** The raw entry, trimmed. */
+  entry: string;
+  reason: LoadSkipReason;
+}
+
 /** Discriminated result so callers can branch on the voltage gap explicitly. */
 export type ParseLoadResult =
-  | { status: 'ok'; steps: ParsedLoadStep[]; skippedCount: number }
-  | { status: 'needsVoltage'; steps: ParsedLoadStep[]; ampsOnlyCount: number; skippedCount: number }
+  | { status: 'ok'; steps: ParsedLoadStep[]; skippedCount: number; skipped?: SkippedLoadEntry[] }
+  | {
+      status: 'needsVoltage';
+      steps: ParsedLoadStep[];
+      ampsOnlyCount: number;
+      skippedCount: number;
+      skipped?: SkippedLoadEntry[];
+    }
   | { status: 'empty' };
 
 // loadScheduleSummary period entry, e.g. "0-1min: 350A". Anchored and more
@@ -45,32 +67,32 @@ const DURATION = /^(\d+(?:\.\d+)?)\s*(minutes|minute|mins|min|m|hours|hour|hrs|h
 type SummaryParse =
   | { kind: 'ok'; step: ParsedLoadStep }
   | { kind: 'needsVoltage' }
-  | { kind: 'skipped' };
+  | { kind: 'skipped'; reason: LoadSkipReason };
 
 /** Parse one loadSummary entry: "name, type, rating, [duration[, startMinute]]". */
 function parseSummaryEntry(entry: string, systemVoltageV: number | null): SummaryParse {
   const parts = entry.split(',').map((p) => p.trim());
   // Documented grammar is 3 to 5 comma-separated parts (the 5th the start minute).
-  if (parts.length < 3 || parts.length > 5) return { kind: 'skipped' };
+  if (parts.length < 3 || parts.length > 5) return { kind: 'skipped', reason: 'unparseable' };
 
   const [name, rawKind, ratingRaw, durationRaw, startRaw] = parts;
-  if (name.length === 0) return { kind: 'skipped' };
+  if (name.length === 0) return { kind: 'skipped', reason: 'unparseable' };
   const rating = RATING.exec(ratingRaw);
-  if (!rating) return { kind: 'skipped' };
+  if (!rating) return { kind: 'skipped', reason: 'unparseable' };
 
   // Duration-less entry → skip-and-count; nothing to default from.
   const duration = durationRaw === undefined ? null : DURATION.exec(durationRaw);
-  if (!duration) return { kind: 'skipped' };
+  if (!duration) return { kind: 'skipped', reason: durationRaw === undefined ? 'no_duration' : 'unparseable' };
   const amount = Number(duration[1]);
   const durationUnit = (duration[2] ?? 'min').toLowerCase();
   const durationMinutes = durationUnit.startsWith('h') ? amount * 60 : durationUnit.startsWith('s') ? amount / 60 : amount;
-  if (durationMinutes <= 0) return { kind: 'skipped' };
+  if (durationMinutes <= 0) return { kind: 'skipped', reason: 'zero_or_negative' };
 
   // A stated start minute must be a plain non-negative number; a malformed token
   // skips the entry rather than inventing one.
   let startMinute: number | undefined;
   if (startRaw !== undefined) {
-    if (!/^\d+(?:\.\d+)?$/.test(startRaw)) return { kind: 'skipped' };
+    if (!/^\d+(?:\.\d+)?$/.test(startRaw)) return { kind: 'skipped', reason: 'invalid_start' };
     startMinute = Number(startRaw);
   }
   const kind = (['continuous', 'non_continuous', 'momentary'] as const)
@@ -83,7 +105,7 @@ function parseSummaryEntry(entry: string, systemVoltageV: number | null): Summar
   else if (unit === 'w') loadKw = value / 1000;
   else if (systemVoltageV == null) return { kind: 'needsVoltage' }; // amps, no voltage
   else loadKw = (value * systemVoltageV) / 1000;
-  if (loadKw <= 0) return { kind: 'skipped' };
+  if (loadKw <= 0) return { kind: 'skipped', reason: 'zero_or_negative' };
 
   return {
     kind: 'ok',
@@ -114,16 +136,19 @@ export function parseLoadSchedule(
   if (entries.length === 0) return { status: 'empty' };
 
   const steps: ParsedLoadStep[] = [];
+  const skipped: SkippedLoadEntry[] = [];
   let ampsOnly = 0;
-  let skipped = 0;
 
   for (const entry of entries) {
     const period = PERIOD_ENTRY.exec(entry);
     if (period) {
       const [start, end, amps] = [Number(period[1]), Number(period[2]), Number(period[3])];
       // Structural defects skip regardless of voltage: a 0-duration or 0-kW
-      // step would violate the strict loadStepSchema downstream.
-      if (end <= start || amps <= 0) skipped++;
+      // step would violate the strict loadStepSchema downstream. The reason is
+      // the check that failed: an end that is not after the start is not the
+      // same defect as a zero or negative rating.
+      if (end <= start) skipped.push({ entry, reason: 'invalid_period' });
+      else if (amps <= 0) skipped.push({ entry, reason: 'zero_or_negative' });
       else if (systemVoltageV == null) ampsOnly++;
       else {
         steps.push({
@@ -140,12 +165,14 @@ export function parseLoadSchedule(
     const parsed = parseSummaryEntry(entry, systemVoltageV);
     if (parsed.kind === 'ok') steps.push(parsed.step);
     else if (parsed.kind === 'needsVoltage') ampsOnly++;
-    else skipped++;
+    else skipped.push({ entry, reason: parsed.reason });
   }
 
+  // Present the field only when non-empty, so every zero-skip result is byte-identical.
+  const carried = skipped.length > 0 ? { skipped } : {};
   if (ampsOnly > 0) {
-    return { status: 'needsVoltage', steps, ampsOnlyCount: ampsOnly, skippedCount: skipped };
+    return { status: 'needsVoltage', steps, ampsOnlyCount: ampsOnly, skippedCount: skipped.length, ...carried };
   }
-  if (steps.length === 0 && skipped === 0) return { status: 'empty' };
-  return { status: 'ok', steps, skippedCount: skipped };
+  if (steps.length === 0 && skipped.length === 0) return { status: 'empty' };
+  return { status: 'ok', steps, skippedCount: skipped.length, ...carried };
 }

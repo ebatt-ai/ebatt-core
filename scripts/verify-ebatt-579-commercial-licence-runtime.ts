@@ -5,7 +5,8 @@
  * WHY. src/__tests__/api/commercial-licence-enquiry-route.test.ts mocks the ERPNext client and runs
  * in Node. Only a preview shows that the route is in the Worker build, that validation, the
  * no-echo rule and the per-IP limiter behave the same on workerd, and that a preview with no
- * ERPNext credentials refuses the enquiry with a visible 503 instead of reporting success.
+ * credentials for the CRM selected by LEAD_CRM_TARGET refuses the enquiry with a visible 503
+ * instead of reporting success.
  *
  * Legs (browser-free; no session; API legs a–d first, then two anonymous GET /commercial-licence,
  * one with no cookie and one with ui=legacy, judged by legs e–i on both variants):
@@ -16,10 +17,11 @@
  *            and the "NOT proven" notice is printed); 200 received:true = LIVE (PASS, RA-579c reads
  *            it back). Anything else FAILs, and RA-579c/d then FAIL too: a broken b never becomes
  *            a silent SKIP.
- *   RA-579c  LIVE ONLY. Reads the Lead and its Comment back from ERPNext with the probe's own
- *            ERPNEXT_URL / ERPNEXT_API_KEY / ERPNEXT_API_SECRET, checks the paragraph survived,
- *            then deletes every Comment and the Lead. ABSENT → SKIP (delivery not proven). LIVE
- *            but the probe has no credentials → FAIL ("delivered but unverifiable").
+ *   RA-579c  LIVE ONLY. Reads the record and its Comment back from the CRM that LEAD_CRM_TARGET
+ *            selects, with the probe's own credentials, checks the paragraph survived, then
+ *            deletes what it read (Frappe CRM: the CRM Lead and its Comments; ERPNext: the Lead
+ *            and its Comments). ABSENT → SKIP (delivery not proven). LIVE but the probe has no
+ *            credentials for that target → FAIL ("delivered but unverifiable").
  *   RA-579d  ABSENT ONLY. Two more POSTs, then a third: exactly [503, 503, 429] (3 admitted per
  *            hour, RA-579b's included), Retry-After ≥ 1. LIVE → SKIP (would write two more
  *            Comments to the production CRM).
@@ -37,25 +39,42 @@
  * page would pin nothing), except the `ee/` cells and the hosted third cell, which are EBATT-881
  * §5 Sprint 2 (PRD §5.2); the HTML helpers are copied from verify-ebatt-574, which exports nothing.
  *
- * In CI the preview's .dev.vars carries no ERPNEXT_* secret, so the enquiry is exercised only up
- * to the ERPNext client boundary. Delivery to ERPNext is proven ONLY by live mode, which an
- * operator runs (SPEC §8.A) — never CI, because a Lead insert on the shared production CRM may
- * fire automations before the cleanup delete.
+ * In CI the preview's .dev.vars carries no ERPNext or CRM **API secret** (its CRM_URL var alone
+ * cannot write), so the enquiry is exercised only up to the selected client boundary. Delivery to
+ * the CRM selected by LEAD_CRM_TARGET is proven ONLY by live mode, run by an operator after deploy
+ * (SPEC §8.A) — never CI, because a live run writes to the production CRM and may fire automations
+ * before the cleanup delete.
  *
- * Every POST is one probeFetch with retries: 0 (non-idempotent; probe-fetch.ts). Every POST
- * carries one per-run cf-connecting-ip, so the run has its own bucket when the preview passes the
- * header through. If it does not, a SECOND run on the same preview within the hour gets a 429:
- * run the probe once per fresh preview.
+ * Every POST is one probeFetch with retries: 0 (non-idempotent; probe-fetch.ts). Only a local
+ * preview POST carries a per-run cf-connecting-ip, so the run has its own bucket when the preview
+ * passes the header through. Any other host omits it: Cloudflare's edge rejects a client-supplied
+ * cf-connecting-ip with 403 error code 1000 before the Worker runs. A SECOND run on the same
+ * preview within the hour gets a 429: run the probe once per fresh preview.
  *
  * Legs print `PASS  RA-579<x>` / `FAIL  RA-579<x>` / `SKIP  RA-579<x> — <reason>` (two spaces:
  * scripts/ra-floor-guard.sh counts `PASS  RA-`; no floor edit). Exit 1 on any FAIL.
  *
  * Usage: BASE_URL=http://localhost:8788 npm run verify -- ebatt-579-commercial-licence-runtime
- * Live mode (operator only): the same, with ERPNEXT_URL, ERPNEXT_API_KEY and ERPNEXT_API_SECRET in
- * the probe's environment AND in the preview's .dev.vars.
+ * Live mode (operator only, after deploy): the same, with LEAD_CRM_TARGET=frappe-crm and CRM_URL /
+ * CRM_API_KEY / CRM_API_SECRET in the probe's environment, or LEAD_CRM_TARGET=erpnext and
+ * ERPNEXT_URL / ERPNEXT_API_KEY / ERPNEXT_API_SECRET. A live run writes to the production CRM, so
+ * CI is never given those credentials.
  */
 import { probeFetch } from "./lib/probe-fetch";
 import type { ProbeResponse } from "./lib/probe-fetch";
+import {
+  absentNotice,
+  crmCommentDeletePath,
+  crmCommentsPath,
+  crmLeadDeletePath,
+  crmLeadLookupPath,
+  deliverySkipReason,
+  enquiryPostHeaders,
+  frappeCrmCredentials,
+  isLocalBaseUrl,
+  missingCredentialVars,
+  readBackTarget,
+} from "./lib/ebatt-579-probe-support";
 
 export {};
 
@@ -70,6 +89,8 @@ type Element = { attrs: string; inner: string };
 type Served = { variant: Variant; page: Page | null; doc: string; main: string | null };
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:8788";
+/** The read-back target, chosen the same way the route chooses its write target. */
+const TARGET = readBackTarget();
 const PATH = "/api/v1/commercial-licence/enquiries";
 const HTTP_OK = 200;
 const HTTP_BAD_REQUEST = 400;
@@ -95,8 +116,7 @@ const ENQUIRY = {
   message: `RA-579 paragraph ${nonce}: a branded configurator for dealers — AGPL §13 applies.`,
 };
 
-const ABSENT_NOTICE =
-  "RA-579b: ERPNext credentials are absent in this preview. The enquiry was validated, rate-limited and refused with a visible 503 at the ERPNext client boundary. Delivery to ERPNext and survival of the paragraph are NOT proven by this run.";
+const ABSENT_NOTICE = absentNotice(TARGET);
 const RESTART = "a 429 means an earlier run used this preview's bucket: restart the preview";
 const DEPENDS_ON_B = "depends on RA-579b, which reached no known state";
 
@@ -224,11 +244,14 @@ async function leg(id: string, fn: () => Promise<Outcome | Skip>): Promise<void>
   }
 }
 
-/** One POST to the enquiry endpoint. retries: 0 — a POST is not idempotent. */
+/**
+ * One POST to the enquiry endpoint. retries: 0 — a POST is not idempotent. A local preview gets
+ * a per-run cf-connecting-ip; any other host omits it (Cloudflare's edge rejects it, 403 1000).
+ */
 function post(body: string, contentType: string): Promise<ProbeResponse> {
   return probeFetch(
     `${BASE_URL}${PATH}`,
-    { method: "POST", headers: { "content-type": contentType, "cf-connecting-ip": ip }, body },
+    { method: "POST", headers: enquiryPostHeaders(BASE_URL, ip, contentType), body },
     { retries: 0, label: "ebatt-579 RA-579 POST" },
   );
 }
@@ -297,6 +320,15 @@ async function erp(creds: Creds, method: "GET" | "DELETE", path: string): Promis
   );
 }
 
+/** One Frappe CRM REST call; token auth as the route's client uses (`token KEY:SECRET`). */
+async function crm(creds: Creds, method: "GET" | "DELETE", path: string): Promise<ProbeResponse> {
+  return probeFetch(
+    `${creds.url}${path}`,
+    { method, headers: { Authorization: creds.auth, Accept: JSON_TYPE } },
+    { retries: 0, label: `ebatt-579 RA-579c ${method} ${path.split("?")[0]}` },
+  );
+}
+
 const ok2xx = (res: ProbeResponse): boolean => res.status >= HTTP_OK && res.status < 300;
 const query = (filters: unknown[], fields: string[]): string =>
   `filters=${encodeURIComponent(JSON.stringify(filters))}&fields=${encodeURIComponent(JSON.stringify(fields))}`;
@@ -353,12 +385,77 @@ async function commentsOf(creds: Creds, leadName: string): Promise<CommentRow[]>
   return rows<CommentRow>(res);
 }
 
+type CrmLeadRow = { name: string; email?: string; organization?: string };
+
+/**
+ * RA-579c against Frappe CRM (production's target). Reads the CRM Lead whose `email` is the run
+ * nonce and its timeline Comments, then deletes them in `finally`. Only rows the lookup returned
+ * for this exact email are ever deleted. Deleting a CRM Lead also removes its self-assignment
+ * ToDo, so that is not deleted separately.
+ */
+async function readBackFrappeCrm(creds: Creds): Promise<Outcome> {
+  const lookup = await crm(creds, "GET", crmLeadLookupPath(ENQUIRY.email));
+  if (!ok2xx(lookup)) return [false, `CRM Lead lookup → ${lookup.status}`];
+  const found = rows<CrmLeadRow>(lookup).filter((l) => l.email === ENQUIRY.email);
+  if (found.length === 0) return [false, `no CRM Lead with email ${ENQUIRY.email}`];
+
+  const names = found.map((l) => l.name);
+  const verdict: string[] = [];
+  let ok = found.length === 1 && found[0].organization === ENQUIRY.company;
+  verdict.push(`${found.length} CRM Lead(s) ${JSON.stringify(names)}${ok ? " match" : " — want exactly one with the probe's company"}`);
+  const fileComments: Array<{ lead: string; comments: CommentRow[] }> = [];
+  try {
+    for (const lead of found) {
+      const res = await crm(creds, "GET", crmCommentsPath(lead.name));
+      if (!ok2xx(res)) {
+        ok = false;
+        verdict.push(`Comment lookup for ${lead.name} → ${res.status}`);
+        continue;
+      }
+      const comments = rows<CommentRow>(res);
+      fileComments.push({ lead: lead.name, comments });
+      const carrying = comments.some((c) => (c.content ?? "").includes(ENQUIRY.message));
+      if (lead === found[0]) {
+        ok = ok && carrying;
+        verdict.push(carrying ? "a Comment carries the paragraph verbatim" : `none of ${comments.length} Comment(s) carries the paragraph verbatim`);
+      }
+    }
+  } finally {
+    for (const { comments } of fileComments) {
+      for (const c of comments) {
+        const del = await crm(creds, "DELETE", crmCommentDeletePath(c.name));
+        if (ok2xx(del)) verdict.push(`deleted Comment ${c.name}`);
+        else {
+          ok = false;
+          verdict.push(`DELETE Comment ${c.name} → ${del.status}; remove it by hand`);
+        }
+      }
+    }
+    for (const lead of found) {
+      const del = await crm(creds, "DELETE", crmLeadDeletePath(lead.name));
+      if (ok2xx(del)) verdict.push(`deleted CRM Lead ${lead.name}`);
+      else {
+        ok = false;
+        verdict.push(`DELETE CRM Lead ${lead.name} → ${del.status}; remove it by hand`);
+      }
+    }
+  }
+  return [ok, verdict.join("; ")];
+}
+
 async function legC(): Promise<Outcome | Skip> {
-  if (mode === "absent") return { skip: "ERPNext credentials absent; delivery not proven" };
+  if (mode === "absent") return { skip: deliverySkipReason(TARGET) };
   if (mode === "unknown") return [false, DEPENDS_ON_B];
+  if (TARGET === "frappe-crm") {
+    const creds = frappeCrmCredentials();
+    if (!creds) {
+      return [false, `delivered but unverifiable: RA-579b got 200, but the probe has no ${missingCredentialVars(TARGET).join(" / ")} to read the CRM Lead back (a CRM Lead may now exist for ${ENQUIRY.email})`];
+    }
+    return readBackFrappeCrm(creds);
+  }
   const creds = erpnextCreds();
   if (!creds) {
-    return [false, "delivered but unverifiable: RA-579b got 200, but the probe has no ERPNEXT_URL / ERPNEXT_API_KEY / ERPNEXT_API_SECRET to read it back (a Lead may now exist for " + ENQUIRY.email + ")"];
+    return [false, `delivered but unverifiable: RA-579b got 200, but the probe has no ${missingCredentialVars("erpnext").join(" / ")} to read it back (a Lead may now exist for ${ENQUIRY.email})`];
   }
   return readBack(creds);
 }
@@ -527,7 +624,7 @@ const legI = (served: Served[]): Outcome =>
   });
 
 async function main(): Promise<void> {
-  console.log(`[§8.A] EBATT-579 commercial-licence enquiry probe → ${BASE_URL}${PATH} (nonce ${nonce}, cf-connecting-ip ${ip})`);
+  console.log(`[§8.A] EBATT-579 commercial-licence enquiry probe → ${BASE_URL}${PATH} (nonce ${nonce}, ${isLocalBaseUrl(BASE_URL) ? `cf-connecting-ip ${ip}` : "cf-connecting-ip omitted (non-local BASE_URL)"})`);
   await leg("RA-579a", legA);
   await leg("RA-579b", legB);
   await leg("RA-579c", legC);

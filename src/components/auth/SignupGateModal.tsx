@@ -33,18 +33,18 @@ export default function SignupGateModal({
     <Modal open={isOpen} onClose={onClose} title="Sign up to save your work">
       <p className="mb-5 text-sm text-[--ink-2]">
         Create a free account to keep your AI conversation and save deliverables to a project.
-        Your current draft will be restored after signup.
+        Your draft stays in this browser tab. After you confirm your email, open the Assistant in this tab to carry on.
       </p>
 
       <div className="flex flex-col gap-2 sm:flex-row">
         <Link
-          href={`/auth/signup?return=${ret}`}
+          href={`/auth/signup?returnTo=${ret}`}
           className="flex-1 inline-flex items-center justify-center rounded-sm font-sans transition-colors min-h-[44px] px-4 py-2 text-base focus-visible:ring-2 focus-visible:ring-rim focus-visible:ring-offset-2 cursor-pointer bg-rim text-ink-bright hover:bg-rim-deep focus-visible:bg-rim-deep"
         >
           Create free account
         </Link>
         <Link
-          href={`/auth/login?return=${ret}`}
+          href={`/auth/login?returnTo=${ret}`}
           className="flex-1 inline-flex items-center justify-center rounded-sm font-sans transition-colors min-h-[44px] px-4 py-2 text-base focus-visible:ring-2 focus-visible:ring-rim focus-visible:ring-offset-2 cursor-pointer bg-transparent text-ink hover:bg-surface focus-visible:bg-surface"
         >
           Log in

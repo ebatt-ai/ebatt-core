@@ -16,7 +16,6 @@ import { ANON_CALC_FREE_USES_BY_SCOPE } from "@/lib/quota/anon-calc-quota";
 import { useWorkflowState } from "@/hooks/useWorkflowState";
 import { mapWorkflowToRoomConfig } from "@/lib/project-workflow/spatial-bridge";
 import { WorkflowProgressBar } from "@/components/workflow/WorkflowProgressBar";
-import DrawingsPanel from "@/components/3d/DrawingsPanel";
 import { sceneToRoomPlan } from "@/lib/3d/scene-to-room-plan";
 import { sameVentPorts, ventilationFlowM3h } from "@/lib/ventilation/vent-port-labels";
 import { UnsupportedRotationError } from "@/lib/3d/unit-front";
@@ -48,14 +47,14 @@ import { patchSettled } from "@/contexts/ProjectContextProvider";
 // EBATT-549 (#1140): with a project, the chip reports this page's own layout
 // save (in flight, landed, or failed), never the mere presence of a project.
 import { SaveChip } from "@/components/projects/SaveChip";
-import { AttachToProjectModal } from "@/components/projects/AttachToProjectModal";
+import { createLazyPanel } from "./StudioLazyPanel";
 import { usePendingSave } from "@/hooks/usePendingSave";
 import { buildVentPortsPatch } from "@/lib/project-context/vent-ports-patch";
 import { buildSafetyVentilationPatch } from "@/lib/project-context/safety-patch";
 import { autoPlacePorts, clampVentPorts, resolveSeedRoom } from "@/lib/3d/vent-port-geometry";
 import type { ConcentrationGrid, H2VisualizationResult, VentilationPort } from "@/lib/h2-visualization/types";
 import type { VentilationDesignResult } from "@/lib/ventilation/types";
-import VentPortPanel, { type PlacementMode } from "./VentPortPanel";
+import type { PlacementMode } from "./VentPortPanel";
 import { formReducer, type FormHistory } from "@/lib/3d/form-reducer";
 import {
   applyOverridesToScene,
@@ -67,7 +66,6 @@ import { placementOverridesSchema, studioSelectionSchema } from "@/lib/project-c
 import type { ProjectContextPatch } from "@/lib/project-context/types";
 import DesignFormPanel, { INITIAL_FORM, scrollErrorIntoView, type FormState } from "./DesignFormPanel";
 import { StudioOutputsSection, StudioSidebarTabs, type StudioSidebarTab } from "./StudioSidebar";
-import NextStepCard from "@/components/wizard/NextStepCard";
 import { getNextStepFor } from "@/lib/wizard/recommendations";
 import { useLayoutGeneration, type GenerationRunKind } from "./useLayoutGeneration";
 import { useEquipmentCatalogue } from "./use-equipment-catalogue";
@@ -93,7 +91,6 @@ import { redrawDecision } from "./redraw-notice";
 import { useStudioDistribution } from "./use-studio-distribution";
 import { studioDrawingElectrical } from "./studio-drawing-electrical";
 import { useWalkthroughView } from "./useWalkthroughView";
-import LayoutResultsPanel from "./LayoutResultsPanel";
 
 const BatterySceneCanvas = dynamic(
   () => import("@/components/3d/BatterySceneCanvas"),
@@ -101,11 +98,37 @@ const BatterySceneCanvas = dynamic(
 );
 const SafetyVentilationPanel = dynamic(() => import("./SafetyVentilationPanel"), { ssr: false });
 // EBATT-631 A5: the BOM renders only once a layout exists (not first paint), so it loads lazily to keep A1's
-// eager cap. BomPanel does not lazy-load internally. The bom-outputs wrapper stays eager; DrawingsPanel stays static.
+// eager cap. BomPanel does not lazy-load internally. The bom-outputs wrapper stays eager; the drawings panel
+// loads through StudioLazyPanel like the other panels that are not in the first view (EBATT-989).
 const BomPanel = dynamic(() => import("@/components/3d/BomPanel"), { ssr: false });
 // DISTSWUI (EBATT-631, amendment A1): the tab, its editors, the SLD preview and the catalogue hook stay out of the eager graph.
 const DistributionTab = dynamic(
   () => import("./distribution/DistributionTab").then((m) => m.DistributionTab), { ssr: false },
+);
+// EBATT-989: the attach dialog only renders once the save chip opens it, so its
+// chunk loads on demand; a named export needs the explicit default mapping.
+const LazyAttachToProjectModal = createLazyPanel(
+  async () => ({
+    default: (await import("@/components/projects/AttachToProjectModal")).AttachToProjectModal,
+  }),
+  "project picker",
+);
+// EBATT-989 Sprint 2: the remaining panels that the first view never shows.
+const LazyNextStepCard = createLazyPanel(
+  () => import("@/components/wizard/NextStepCard"),
+  "next step",
+);
+const LazyDrawingsPanel = createLazyPanel(
+  () => import("@/components/3d/DrawingsPanel"),
+  "drawings",
+);
+const LazyLayoutResultsPanel = createLazyPanel(
+  () => import("./LayoutResultsPanel"),
+  "layout results",
+);
+const LazyVentPortPanel = createLazyPanel(
+  () => import("./VentPortPanel"),
+  "ventilation ports",
 );
 
 type FixtureKey = "optimal" | "sub-optimal" | "unworkable";
@@ -1173,7 +1196,7 @@ export default function RoomLayout3DClient(
                   scene (F5.C) — placement and auto-place act on the scene room,
                   and the journey lists the panel after Generate Layout. */}
               {sceneData && (
-                <VentPortPanel
+                <LazyVentPortPanel
                   ports={ventPorts}
                   placementMode={placementMode}
                   onArm={handleArmPlacement}
@@ -1237,15 +1260,20 @@ export default function RoomLayout3DClient(
               )}
 
               {/* EBATT-253 Sprint 5: candidate/results sidebar extracted into
-                  LayoutResultsPanel (returns null until a result is available). */}
+                  LayoutResultsPanel (returns null until a result is available).
+                  EBATT-989 A3: it is lazy, so it must not mount on first view —
+                  `loading` stays in the gate so a manual Generate does not unmount
+                  an open "Show all" list while the new result is pending. */}
               <StudioOutputsSection>
-                <LayoutResultsPanel
-                  result={result}
-                  selectedIndex={selectedIndex}
-                  onCandidateSwitch={handleCandidateSwitch}
-                  room={sceneData?.room ?? null}
-                  roomAnalysisHidden={sceneData?.equipmentRack !== undefined}
-                />
+                {(loading || result !== null) && (
+                  <LazyLayoutResultsPanel
+                    result={result}
+                    selectedIndex={selectedIndex}
+                    onCandidateSwitch={handleCandidateSwitch}
+                    room={sceneData?.room ?? null}
+                    roomAnalysisHidden={sceneData?.equipmentRack !== undefined}
+                  />
+                )}
               </StudioOutputsSection>
               </>
               ) : <DistributionTab dist={dist} />}
@@ -1372,7 +1400,7 @@ export default function RoomLayout3DClient(
               {drawingRoom.error}
             </p>
           ) : (
-            <DrawingsPanel
+            <LazyDrawingsPanel
               projectId={project.id}
               /* EBATT-405: the battery cabinet, not `cabinets[0]` — slot 0 is the
                  charger enclosure (empty battery layout, vendor dims) once an
@@ -1415,7 +1443,7 @@ export default function RoomLayout3DClient(
             );
             return next ? (
               <div className="mt-4 px-4">
-                <NextStepCard
+                <LazyNextStepCard
                   projectId={project.id}
                   fromStage={project.stage}
                   recommendedNext={next.recommendedNext}
@@ -1430,9 +1458,10 @@ export default function RoomLayout3DClient(
           mount (mirrors Sprint 4 H2): AttachToProjectModal calls the throwing
           useProjectContext() and reads listProjects/activate; guarding on
           attachOpen keeps the existing provider-lean full-render studio tests
-          from mounting it. In production the provider is always present. */}
+          from mounting it. In production the provider is always present.
+          EBATT-989: the modal is mounted lazily, so its chunk loads on demand. */}
       {pending.attachOpen && (
-        <AttachToProjectModal
+        <LazyAttachToProjectModal
           open={pending.attachOpen}
           onClose={closeAttach}
           onAttached={pending.resolveAttach}

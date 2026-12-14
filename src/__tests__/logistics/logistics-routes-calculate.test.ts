@@ -144,8 +144,8 @@ describe('POST /api/v1/logistics/calculate', () => {
     const duty = json.result.landedCost.lineItems.find(
       (li: { component: string }) => li.component === 'Import Duty'
     );
-    // 3.4% of goods 90450; the US is a FOB-basis destination.
-    expect(duty.amount).toBe(3075.3);
+    // 3.5% of goods 90450; the US is a FOB-basis destination.
+    expect(duty.amount).toBe(3165.75);
   });
 
   it('should reject both valuation anchors with the refine message (EBATT-809)', async () => {
@@ -314,7 +314,7 @@ describe('POST /api/v1/logistics/calculate — quote-currency anchor (EBATT-810 
     const duty = goodsJson.result.landedCost.lineItems.find(
       (li: { component: string }) => li.component === 'Import Duty'
     );
-    expect(duty.amount).toBe(3075.3);
+    expect(duty.amount).toBe(3165.75);
     expect('fxConversion' in goodsJson.result).toBe(false);
   });
 });

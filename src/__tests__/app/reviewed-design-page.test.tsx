@@ -24,7 +24,10 @@ vi.mock("@/lib/design-review/offer", () => ({
   getDesignReviewOffer: (...args: unknown[]) => mocks.getDesignReviewOffer(...args),
 }));
 
-import ReviewedDesignPage from "@/app/reviewed-design/page";
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "ebatt.ai" }) }));
+
+import ReviewedDesignPage, { generateMetadata } from "@/app/reviewed-design/page";
 import ReviewedDesignForm from "@/components/design-review/ReviewedDesignForm";
 import { DESIGN_REVIEW_TERMS } from "@/lib/design-review/terms";
 
@@ -48,6 +51,14 @@ function tickTerms(): void {
     screen.getByRole("checkbox", { name: /i accept the terms \(version terms@1\)/i }),
   );
 }
+
+describe("ReviewedDesignPage metadata", () => {
+  it("should declare only the page canonical (amendment A5)", async () => {
+    expect(await generateMetadata()).toEqual({
+      alternates: { canonical: "https://ebatt.ai/reviewed-design" },
+    });
+  });
+});
 
 describe("ReviewedDesignPage offer gate", () => {
   it.each(["switched_off", "terms_draft", "price_unset"] as const)(

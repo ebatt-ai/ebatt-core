@@ -6,6 +6,7 @@ import { BuildPipeline } from "./BuildPipeline";
 import { OrchestratorDashboard } from "./OrchestratorDashboard";
 import { SuitsYou } from "./SuitsYou";
 import { PUBLIC_REPOSITORY_LABEL, PUBLIC_REPOSITORY_URL } from "@/lib/marketing/public-repository";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 /**
  * /open-source (EBATT-574; rewritten for issue #3381 at the owner's request of 12 December 2026).
@@ -20,20 +21,23 @@ import { PUBLIC_REPOSITORY_LABEL, PUBLIC_REPOSITORY_URL } from "@/lib/marketing/
 const TITLE = "Open source";
 const DESCRIPTION =
   "eBatt's engineering core is open source under the GNU Affero General Public License. What the licence asks, what is left out, and how eBatt is built.";
-const CANONICAL = "https://ebatt.ai/open-source";
+const PAGE_URL = "https://ebatt.ai/open-source";
 
-export const metadata: Metadata = {
+const PAGE_METADATA: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: CANONICAL },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
-    url: CANONICAL,
+    url: PAGE_URL,
     siteName: "eBatt.ai",
     type: "website",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...PAGE_METADATA, ...(await pageMetadata({ path: "/open-source" })) };
+}
 
 const COLUMNS = ["", "Hosted at ebatt.ai", "Self-host the open core", "Commercial licence"];
 

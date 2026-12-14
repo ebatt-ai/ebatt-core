@@ -152,12 +152,20 @@ function parseJson(text: string): unknown {
   }
 }
 
-/** `description` of the SoftwareApplication JSON-LD block; null when absent or unparsable. */
+/** The block's own node, or each node of its `@graph` (EBATT-999 moved the pages onto a graph). */
+function graphNodes(data: unknown): Array<Record<string, unknown>> {
+  const root = data as Record<string, unknown> | null;
+  const graph = root?.["@graph"];
+  return Array.isArray(graph) ? (graph as Array<Record<string, unknown>>) : root ? [root] : [];
+}
+
+/** `description` of the first SoftwareApplication node, top-level or in `@graph`; null when absent or unparsable. */
 function ldDescription(html: string): string | null {
   const ld = /<script\b[^>]*type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g;
   for (let m = ld.exec(html); m; m = ld.exec(html)) {
-    const data = parseJson(m[1]) as Record<string, unknown> | null;
-    if (data?.["@type"] === "SoftwareApplication") return typeof data.description === "string" ? data.description : null;
+    for (const node of graphNodes(parseJson(m[1]))) {
+      if (node["@type"] === "SoftwareApplication" && typeof node.description === "string") return node.description;
+    }
   }
   return null;
 }

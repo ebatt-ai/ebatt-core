@@ -174,6 +174,29 @@ describe("AdminDashboardClient shell (characterization)", () => {
     expect(buttons[0]).toHaveClass("text-cyan-300");
   });
 
+  it("wraps the sixteen-tab bar (`flex-wrap`) instead of widening the page, keeping every tab ≥44 px", async () => {
+    // EBATT-BUGFIX-3454 — at 1280 px the single-line tab bar widened the page.
+    // The bar now wraps; jsdom cannot measure layout, so this pins the class
+    // contract only. The pixels are checked in the operator browser check.
+    stubFetch({ role: "admin", statementsProbeOk: true, testimonialsProbeOk: true });
+    render(<AdminDashboardClient />);
+    await screen.findByRole("button", { name: "Statements" });
+    await screen.findByRole("button", { name: "Testimonials" });
+
+    // The tab buttons are direct children of the tab-bar <div>.
+    const bar = screen.getByRole("button", { name: "Users" }).parentElement;
+    expect(bar).not.toBeNull();
+    expect(bar).toHaveClass("flex", "flex-wrap", "border-b", "border-slate-700");
+    expect(bar).not.toHaveClass("overflow-x-auto");
+
+    const buttons = screen.getAllByRole("button");
+    expect(buttons).toHaveLength(16);
+    for (const btn of buttons) {
+      expect(bar).toContainElement(btn);
+      expect(btn).toHaveClass("min-h-[44px]");
+    }
+  });
+
   it("shows the Statements tab only when the probe answers 200", async () => {
     stubFetch({ role: "admin", statementsProbeOk: true });
     render(<AdminDashboardClient />);

@@ -67,9 +67,6 @@ const BASE_METADATA: Metadata = {
   authors: [{ name: "eBatt.ai Team" }],
   creator: "eBatt.ai",
   publisher: "eBatt.ai",
-  alternates: {
-    canonical: "https://ebatt.ai",
-  },
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,

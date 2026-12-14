@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import TrustPage, { metadata } from "@/app/trust/page";
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "ebatt.ai" }) }));
+
+import TrustPage, { generateMetadata } from "@/app/trust/page";
 import { ADR_RECORD_COUNT, DC_SYSTEM_COUNT, ENGINE_LINES_OVER } from "@/lib/marketing/generated-adr-content";
 
 // EBATT-578 Sprint 6. Spec §4.8 copy, spelled out here on purpose: importing it from the page
@@ -101,7 +104,8 @@ describe("/trust (EBATT-578)", () => {
     expect(typedFigures(source("src/__tests__/app/trust-page.test.tsx"))).toEqual([]);
   });
 
-  it("carries the page's title, meta description and canonical URL", () => {
+  it("carries the page's title, meta description and canonical URL", async () => {
+    const metadata = await generateMetadata();
     expect(metadata.title).toBe("Trust the numbers");
     expect(metadata.description).toBe(
       "How eBatt's IEEE 485 implementation is built, checked and recorded — including what it does not do.",

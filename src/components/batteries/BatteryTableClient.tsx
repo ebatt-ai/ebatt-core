@@ -7,7 +7,7 @@ import { ChevronUp, ChevronDown, Loader2 } from "lucide-react";
 import type { BatteryRow as BatteryRowType, Pagination } from "@/lib/batteries/schemas";
 import { SORT_FIELDS, SORT_ORDERS } from "@/lib/batteries/schemas";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
-import BatteryFilters, { type BatteryFilterValues } from "./BatteryFilters";
+import BatteryFilters, { PUBLIC_BATTERY_CHEMISTRIES, type BatteryFilterValues } from "./BatteryFilters";
 import BatteryRow from "./BatteryRow";
 import { CsvImportExportButtons } from "./CsvImportExportButtons";
 
@@ -219,6 +219,7 @@ export default function BatteryTableClient() {
           filters={filters}
           onFilterChange={handleFilterChange}
           disabled={loading}
+          chemistries={PUBLIC_BATTERY_CHEMISTRIES}
         />
       </div>
 

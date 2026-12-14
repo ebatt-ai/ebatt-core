@@ -184,7 +184,7 @@ describe("RoomLayout3DClient — vent seed and commit clamp (EBATT-813 Sprint 2)
     expect(ports[1].offset).toBeCloseTo(5, 10);
   });
 
-  it("C3: typing 5 m on a 5 m wall commits 4.85 to state, to the input and to the debounced patch", () => {
+  it("C3: typing 5 m on a 5 m wall commits 4.85 to state, to the input and to the debounced patch", async () => {
     h.project = project({
       roomDimensions: { lengthM: 10, widthM: 8, heightM: 3 },
       ventPorts: [{ id: "port-1", wall: "south", offset: 2.5, type: "inlet", heightM: 0.3 }],
@@ -192,7 +192,8 @@ describe("RoomLayout3DClient — vent seed and commit clamp (EBATT-813 Sprint 2)
     render(<RoomLayout3DClient />);
     commitScene(sceneA, "manual");
 
-    const input = screen.getByLabelText("V1 offset (m)") as HTMLInputElement;
+    // EBATT-989 Sprint 2: VentPortPanel is lazy, so its input is awaited.
+    const input = (await screen.findByLabelText("V1 offset (m)")) as HTMLInputElement;
     fireEvent.change(input, { target: { value: "5" } });
 
     expect(lastHookParams().ventPorts[0].offset).toBeCloseTo(4.85, 10);

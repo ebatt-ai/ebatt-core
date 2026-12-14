@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { MarketingPage, MarketingSection } from "@/components/marketing/MarketingPage";
 import { MarketingProse, MarketingTable } from "@/components/marketing/MarketingProse";
 import { LicenceEnquiryForm } from "@/components/commercial-licence/LicenceEnquiryForm";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 /**
  * /commercial-licence (SITE-02, EBATT-579). Every visible string is section 4 of the programme's
@@ -22,14 +23,17 @@ import { LicenceEnquiryForm } from "@/components/commercial-licence/LicenceEnqui
 const TITLE = "Commercial licence";
 const DESCRIPTION =
   "Who needs a commercial licence for eBatt, what it grants, what it costs, and how to ask.";
-const CANONICAL = "https://ebatt.ai/commercial-licence";
+const PAGE_URL = "https://ebatt.ai/commercial-licence";
 
-export const metadata: Metadata = {
+const PAGE_METADATA: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: CANONICAL },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: CANONICAL, siteName: "eBatt.ai", type: "website" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: PAGE_URL, siteName: "eBatt.ai", type: "website" },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...PAGE_METADATA, ...(await pageMetadata({ path: "/commercial-licence" })) };
+}
 
 const WHO_NEEDS = [
   ["1", "Run a branded eBatt instance for your customers, distributors or dealers, with changes you do not want to publish",

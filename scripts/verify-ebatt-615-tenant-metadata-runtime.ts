@@ -18,9 +18,10 @@
  *   RA-615a/design-studio, RA-615a/home  GET with Host kereru.example → 200;
  *                   no scanned tag names eBatt; og:site_name = Kereru Power; no
  *                   og:image* / twitter:image* meta; exactly one rel=manifest →
- *                   /tenants/kereru/manifest.json; one rel=canonical matching
- *                   ^https://kereru\.example/?$; on / only, the description
- *                   is the EBATT-615 branded template.
+ *                   /tenants/kereru/manifest.json; one rel=canonical: on
+ *                   /design-studio it is ^https://kereru\.example/design-studio$
+ *                   (EBATT-995), on / the bare origin ^https://kereru\.example/?$;
+ *                   on / only, the description is the EBATT-615 branded template.
  *   RA-615b         RA-615a/design-studio with a Slackbot link-expander
  *                   User-Agent (the link-preview path the finding is about).
  *   RA-615c         GET the manifest href RA-615a read, Host kereru.example
@@ -29,9 +30,10 @@
  *   RA-615c/default-host  the same manifest on the preview's own host through
  *                   the bounded `probeFetch` helper (EBATT-397 guard).
  *   RA-615d         GET /design-studio, Host ebatt.ai → 200; the eBatt head
- *                   is unchanged (canonical, og:site_name, manifest, og:image,
- *                   apple-mobile-web-app-title, twitter:card) and the HTML
- *                   holds no /tenants/kereru/.
+ *                   is unchanged apart from EBATT-995's own-path canonical
+ *                   (^https://ebatt\.ai/design-studio$): og:site_name, manifest,
+ *                   og:image, apple-mobile-web-app-title and twitter:card keep
+ *                   their values, and the HTML holds no /tenants/kereru/.
  *
  * Every leg prints its detail on PASS too, so the rendered values are on record
  * in the job log.
@@ -65,7 +67,9 @@ const KERERU_DESCRIPTION = "Kereru Power Standby DC Power System Configurator.";
 const SLACKBOT_UA = "Slackbot-LinkExpanding 1.0 (+https://api.slack.com/robots)";
 const DS_PATH = "/design-studio";
 const HOME_PATH = "/";
-const EBATT_CANONICAL = /^https:\/\/ebatt\.ai\/?$/;
+/** EBATT-995 A3: /design-studio names its own path on the answering host. */
+const EBATT_DS_CANONICAL = `https://ebatt.ai${DS_PATH}`;
+const KERERU_DS_CANONICAL = `${KERERU_ORIGIN}${DS_PATH}`;
 const EBATT_OG_IMAGE = "/images/og-default.png";
 const DETAIL_MAX_CHARS = 600;
 
@@ -162,10 +166,12 @@ function kereruHeadChecks(r: HostResponse, path: string): [boolean, string] {
   const description = metaContents(tags, "description");
   if (manifests.length === 1) kereruManifestHref = manifests[0];
   const descriptionOk = path !== HOME_PATH || (description.length === 1 && description[0] === KERERU_DESCRIPTION);
+  const canonicalOk = canonicals.length === 1
+    && (path === HOME_PATH ? KERERU_CANONICAL.test(canonicals[0]) : canonicals[0] === KERERU_DS_CANONICAL);
   const ok = r.status === HTTP_OK && tags.length > 0 && offenders.length === 0
     && siteName.length === 1 && siteName[0] === "Kereru Power" && images.length === 0
     && manifests.length === 1 && manifests[0] === KERERU_MANIFEST
-    && canonicals.length === 1 && KERERU_CANONICAL.test(canonicals[0]) && descriptionOk;
+    && canonicalOk && descriptionOk;
   return [ok, `status=${r.status} contentType=${r.contentType} tags=${tags.length} offenders=${clip(offenders)} ` +
     `og:site_name=${clip(siteName)} imageMetas=${clip(images)} manifest=${clip(manifests)} ` +
     `canonical=${clip(canonicals)} description=${clip(description)}`];
@@ -217,7 +223,7 @@ async function ebattHead(): Promise<[boolean, string]> {
   const twitterCard = metaContents(tags, "twitter:card");
   const kereruInHtml = r.body.includes("/tenants/kereru/");
   const ok = r.status === HTTP_OK
-    && canonicals.length === 1 && EBATT_CANONICAL.test(canonicals[0])
+    && canonicals.length === 1 && canonicals[0] === EBATT_DS_CANONICAL
     && siteName.length === 1 && siteName[0] === "eBatt.ai"
     && manifests.length === 1 && manifests[0] === "/manifest.json"
     && ogImages.some((c) => c.includes(EBATT_OG_IMAGE))

@@ -209,6 +209,9 @@ export async function POST(request: NextRequest): Promise<Response> {
 
     // 5. Detect message format and convert to ModelMessage[]
     let modelMessages;
+    // EBATT-3361: the reply check reads the unpruned conversational history; `modelMessages`
+    // stays the pruned prompt the provider receives.
+    let replyCheckMessages;
     const rawMessages = body.messages as unknown[];
 
     if (isUIMessageFormat(rawMessages)) {
@@ -225,6 +228,7 @@ export async function POST(request: NextRequest): Promise<Response> {
         ignoreIncompleteToolCalls: true,
       });
       modelMessages = sanitizeToolMessages(pruneModelMessages(converted));
+      replyCheckMessages = converted;
     } else {
       // CoreMessage format (curl, direct API calls)
       const parsed = coreMessagesSchema.safeParse(rawMessages);
@@ -235,6 +239,7 @@ export async function POST(request: NextRequest): Promise<Response> {
       }
       // Prune conversation history (sliding window) — CoreMessage only
       modelMessages = pruneMessages(parsed.data);
+      replyCheckMessages = parsed.data;
     }
 
     // 5a. EBATT-222 Sprint 1 (FR-wiz-1/2): optional intent deep-link transport.
@@ -544,7 +549,7 @@ export async function POST(request: NextRequest): Promise<Response> {
         createReplyCheckTransform({
           model: provider(routing.model),
           record: replyCheckRecord,
-          ...replyCheckHistory(modelMessages),
+          ...replyCheckHistory(replyCheckMessages),
           threadId: persistThread?.id ?? null,
           messageId: assistantMessageId,
           modelId: routing.model,

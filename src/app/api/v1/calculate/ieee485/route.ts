@@ -15,7 +15,9 @@ import {
   type AnonQuotaVerdict,
 } from "@/lib/quota/anon-calc-quota";
 import { getBatteryById } from "@/lib/batteries/queries";
+import { getBatteryCurrentMap } from "@/lib/batteries/current-map-read";
 import { batteryVisibilityForTenantId } from "@/lib/batteries/visibility";
+import type { LithiumCurrentMapInput } from "@/lib/calculations/shared/ieee485-lithium-result";
 import {
   resolveConstructionClass,
   type ClassResolution,
@@ -28,6 +30,11 @@ import { resolveEndOfDischargeVoltage } from "@/lib/calculations/shared/voltage-
 import { resolveDesignMargin } from "@/lib/calculations/shared/lithium-defaults";
 import { lfpStandardLabel } from "@/lib/calculations/shared/constants-public";
 import { LithiumSizingInputError, type LithiumSizingQuery } from "@/lib/calculations/shared/lithium-sizing-types";
+import {
+  NicadSizingInputError,
+  type NicadPlateType,
+} from "@/lib/calculations/shared/nicad-method";
+import { resolveNicadPlateType } from "@/lib/calculations/server/nicad/plate-type";
 import { scheduleBackground } from "@/lib/schedule-background";
 import { recordUsageEvent, usageContextFromAuth } from "@/lib/usage/record";
 import { isSyntheticRequest } from "@/lib/usage/synthetic";
@@ -147,13 +154,6 @@ export async function POST(request: NextRequest): Promise<Response> {
     // per-chemistry resolver owns it. `designMarginSource` is "default" only
     // when the request omitted the field.
     const resolvedDesignMargin = resolveDesignMargin(batteryType, designMargin);
-    const lithiumQuery: LithiumSizingQuery | undefined =
-      batteryType === "lithium"
-        ? {
-            ...(lithium ?? {}),
-            designMarginSource: designMargin === undefined ? "default" : "entered",
-          }
-        : undefined;
 
     // EBATT-454 (P23b3). Resolve the construction class HERE, at the layer that
     // has an error channel. `inferConstructionClass` throws by design (DP-37)
@@ -170,6 +170,12 @@ export async function POST(request: NextRequest): Promise<Response> {
     // below can read it; `undefined` is the no-model / refusal value and is
     // byte-identical to every release before this one.
     let datasheetCurve: DatasheetCurve | undefined;
+    // EBATT-964 Sprint 5: the NiCd plate type resolved from the row this block
+    // already loads. `undefined` for every non-NiCd chemistry and every path
+    // without a loaded row, so the engine's `"unknown"` default applies.
+    let nicadPlateType: NicadPlateType | undefined;
+    // EBATT-977: the stored current map, read only for a visible lithium catalogue battery.
+    let currentMap: LithiumCurrentMapInput | undefined;
     if (batteryId !== undefined) {
       // EBATT-BUGFIX-1531: the tenant's catalog_scope decides which rows it can read.
       const visibility = await batteryVisibilityForTenantId(auth.context.tenantId, env);
@@ -189,6 +195,15 @@ export async function POST(request: NextRequest): Promise<Response> {
       // than the engine runs at whenever the caller omits it, and a Kt curve is
       // keyed to ONE minimum cell voltage (ADR-016 (g)).
       if (found) {
+        // EBATT-964 Sprint 5: exact-string plate-type map from the row the
+        // visibility-scoped read already returned — no extra D1 read, and no
+        // guess from the model name. `unknown` sizes on the most cautious curve.
+        if (batteryType === "nicad") {
+          nicadPlateType = resolveNicadPlateType(
+            found.battery.manufacturer,
+            found.battery.product_range,
+          );
+        }
         const derived = deriveDatasheetCurve(
           batteryType,
           found.discharge_rates,
@@ -202,8 +217,20 @@ export async function POST(request: NextRequest): Promise<Response> {
         // carries no false claim. Never 4xx a calculation on catalogue data
         // coverage (SPEC Journey C).
         if (derived.ok) datasheetCurve = derived.curve;
+        if (batteryType === "lithium") {
+          const cells = await getBatteryCurrentMap(env.DB, batteryId);
+          if (cells.length > 0) currentMap = { cells, moduleAh: found.battery.nominal_capacity_ah };
+        }
       }
     }
+    const lithiumQuery: (LithiumSizingQuery & { currentMap?: LithiumCurrentMapInput }) | undefined =
+      batteryType === "lithium"
+        ? {
+            ...(lithium ?? {}),
+            designMarginSource: designMargin === undefined ? "default" : "entered",
+            ...(currentMap === undefined ? {} : { currentMap }),
+          }
+        : undefined;
     // Run calculation
     const result = calculateIEEE485BatterySize(
       loads,
@@ -244,6 +271,10 @@ export async function POST(request: NextRequest): Promise<Response> {
       // (engine-ieee485.ts:764). `undefined` for every non-lithium chemistry,
       // exactly as before this sprint.
       lithiumQuery,
+      // EBATT-964 Sprint 5: the 12th positional parameter. `undefined` for every
+      // non-NiCd chemistry, a tenant miss and no `batteryId` — the engine's
+      // `"unknown"` default then sizes on the most cautious pocket curve.
+      nicadPlateType,
     );
 
     if (!result) {
@@ -276,6 +307,11 @@ export async function POST(request: NextRequest): Promise<Response> {
   } catch (error) {
     // ADR-077 amendment rule 5: an engine input refusal is a 400, not a 500.
     if (error instanceof LithiumSizingInputError) {
+      return apiError("validation_error", error.message, { requestId });
+    }
+    // EBATT-964 Sprint 5: a NiCd refusal (below -20 °C, sintered below 20 °C,
+    // or a non-finite section sum) is the same class of client input refusal.
+    if (error instanceof NicadSizingInputError) {
       return apiError("validation_error", error.message, { requestId });
     }
     console.error(JSON.stringify({

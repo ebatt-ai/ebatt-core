@@ -8,6 +8,8 @@ import React from "react";
 // generateMetadata, so the module is mocked (the page itself is still a synchronous,
 // hookless server component: no "use client", no async). It renders directly under RTL;
 // next/link renders an <a> and JsonLd renders a <script>, so no other mock is required.
+// EBATT-995 Sprint 5: generateMetadata also reaches @/lib/seo/metadata, which imports "server-only".
+vi.mock("server-only", () => ({}));
 vi.mock("@/lib/tenant/brand", () => ({
   getRequestTenantBrand: async () => ({
     tenantId: "ebatt",
@@ -63,5 +65,16 @@ describe("Tools index — calculator cards (EBATT-321 Sprint 1)", () => {
     expect(
       container.querySelector('a[href="/tools/hydrogen-venting-calculator"]'),
     ).not.toBeNull();
+  });
+
+  it("names all three sizing methods on the IEEE 485 card (EBATT-993 amendment 6a)", () => {
+    const { container } = render(<ToolsPage />);
+    const card = container.querySelector('a[href="/tools/ieee-485-battery-sizing"]');
+    expect(card).not.toBeNull();
+    const text = (card?.textContent ?? "").replace(/\s+/g, " ").trim();
+    expect(text).toContain("Standby Battery Sizing");
+    expect(text).toContain("Lead-acid (VRLA, VLA) per IEEE Std 485-2020");
+    expect(text).toContain("Nickel-cadmium per IEEE Std 1115-2025");
+    expect(text).toContain("Lithium (LFP) standby sizing");
   });
 });

@@ -146,22 +146,25 @@ describe("RoomLayout3DClient — drawings slot and unsupported rotations (EBATT-
     expect(recorded.drawingsCalls).toHaveLength(0);
   });
 
-  it("case 11: should render DrawingsPanel with the scene's room by reference and no alert for an unturned unit", () => {
+  it("case 11: should render DrawingsPanel with the scene's room by reference and no alert for an unturned unit", async () => {
     render(<RoomLayout3DClient />);
     commitScene(plainScene);
 
-    expect(screen.getByTestId("drawings-panel")).toBeInTheDocument();
+    // EBATT-989 Sprint 2: DrawingsPanel is lazy, so its mount is awaited.
+    expect(await screen.findByTestId("drawings-panel")).toBeInTheDocument();
     expect(recorded.drawingsCalls[recorded.drawingsCalls.length - 1].room).toBe(plainScene);
     expect(screen.queryByTestId("drawings-rotation-error")).toBeNull();
   });
 
-  it("should replace the alert with DrawingsPanel once the turned scene is replaced", () => {
+  it("should replace the alert with DrawingsPanel once the turned scene is replaced", async () => {
     render(<RoomLayout3DClient />);
     commitScene(turnedScene);
     expect(screen.getByTestId("drawings-rotation-error")).toBeInTheDocument();
 
     commitScene(plainScene);
     expect(screen.queryByTestId("drawings-rotation-error")).toBeNull();
+    // EBATT-989 Sprint 2: the lazy panel mounts after the chunk resolves.
+    await screen.findByTestId("drawings-panel");
     expect(recorded.drawingsCalls[recorded.drawingsCalls.length - 1].room).toBe(plainScene);
   });
 });

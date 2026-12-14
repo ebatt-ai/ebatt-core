@@ -29,6 +29,7 @@ import {
   formatChemistry,
 } from "../components/ai/cards/project-cards";
 import { TOOL_DISPLAY_NAMES } from "../components/ai/ToolResultCard";
+import { failureSentence } from "../lib/project-documents/extraction-failure";
 
 function createMockEnv(): AIEnv {
   return {
@@ -411,17 +412,31 @@ describe("analyzeProjectSpec error handling", () => {
     // This matches the proven pattern from risk-tools.ts and all other tools.
   });
 
-  it("error message extraction covers Error instances", () => {
-    // Test the error message extraction logic inline
-    const testError = new Error("API rate limit exceeded");
-    const message = testError instanceof Error ? testError.message : "Project spec analysis failed";
-    expect(message).toBe("API rate limit exceeded");
-  });
+  // EBATT-983: the tool returns eBatt's sentence for the provider code, never the provider text.
+  it("returns the provider_auth sentence and logs the code when the model rejects the key", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const unauthorized = Object.assign(new Error("invalid x-api-key"), { statusCode: 401 });
+      vi.mocked(generateObject).mockRejectedValueOnce(unauthorized);
+      const tool = createProjectTools(createMockEnv()).analyzeProjectSpec;
+      const result = await tool.execute!(
+        { documentText: "48 V DC telecom site, 4 h backup" },
+        { toolCallId: "ra983c", messages: [] },
+      );
 
-  it("error message extraction returns generic for non-Error", () => {
-    const testError: unknown = "string error";
-    const message = testError instanceof Error ? testError.message : "Project spec analysis failed";
-    expect(message).toBe("Project spec analysis failed");
+      expect(result).toEqual({ error: failureSentence("provider_auth") });
+      expect(JSON.stringify(result)).not.toContain("x-api-key");
+      const lines = spy.mock.calls.map(([line]) => JSON.parse(String(line)) as Record<string, unknown>);
+      expect(lines).toContainEqual({
+        event: "ai_tool_error",
+        tool: "analyzeProjectSpec",
+        kind: "model",
+        code: "provider_auth",
+        detail: "invalid x-api-key",
+      });
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
 

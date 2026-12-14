@@ -18,6 +18,12 @@
  * unranked-e2e.ts inserts four active NiCd fixtures under another manufacturer into the preview
  * D1; the unscoped count is printed as information only (EBATT-932 plan C10 / R13).
  *
+ * EBATT-992 (migration 0137) withdraws the 160 NiCd rows from the list. So leg RA-932e — the one
+ * list-backed leg — runs on a forced input: the probe saves their `deactivated_at`, clears it for
+ * that leg, and restores the exact prior values in `finally`; a mismatch records a `932-restore`
+ * FAIL. On a preview without 0137 the save/update/restore are no-ops (all 160 are already active).
+ * Every other leg reads D1 or the by-id route, which do not filter, and needs no forcing.
+ *
  * The probe seeds only its own `ra932-` session fixture (one user, personal organisation, owner
  * membership and session row), deletes it in a `finally` (usage_events first), and writes nothing
  * else. It never verifies a seeded catalogue row into existence: RA-932a fails when migrations
@@ -164,6 +170,65 @@ function ebl10Id(mfrId: number): number {
     `SELECT id AS n FROM batteries
      WHERE manufacturer_id = ${sqlInt(mfrId)} AND model_name = ${sqlLit(MODEL)}`,
   );
+}
+
+/** One EverExceed NiCd row's saved withdrawal state (EBATT-992 Sprint 1). */
+interface DeactivationRow {
+  id: number;
+  deactivated_at: number | null;
+}
+
+/** The EverExceed + NiCd scope every forced-reactivation statement uses. */
+function everExceedNicdScope(): string {
+  return `manufacturer_id = (SELECT id FROM manufacturers WHERE name = ${sqlLit(MANUFACTURER)})
+     AND chemistry = 'NiCd'`;
+}
+
+/** Reads the current `deactivated_at` of every EverExceed NiCd row. */
+function saveEverExceedNicdDeactivation(): DeactivationRow[] {
+  return rowsOf(
+    `SELECT id, deactivated_at FROM batteries WHERE ${everExceedNicdScope()} ORDER BY id`,
+  ).map((row) => ({
+    id: Number(row.id),
+    deactivated_at: row.deactivated_at === null ? null : Number(row.deactivated_at),
+  }));
+}
+
+/**
+ * EBATT-992 A2: saves the rows, then clears `deactivated_at` so leg RA-932e's list read sees the
+ * 160 rows both before migration 0137 and after it. Returns the saved values for the exact restore.
+ */
+function forceEverExceedNicdActive(): DeactivationRow[] {
+  const saved = saveEverExceedNicdDeactivation();
+  runSqlite(
+    `UPDATE batteries SET deactivated_at = NULL WHERE ${everExceedNicdScope()}
+       AND deactivated_at IS NOT NULL;`,
+  );
+  return saved;
+}
+
+/** Restores each saved value exactly: NULL when it was NULL, else its timestamp. */
+function restoreEverExceedNicdDeactivation(saved: DeactivationRow[]): void {
+  const statements = saved
+    .map((row) => {
+      const value = row.deactivated_at === null ? "NULL" : sqlInt(row.deactivated_at);
+      return `UPDATE batteries SET deactivated_at = ${value} WHERE id = ${sqlInt(row.id)};`;
+    })
+    .join("\n");
+  if (statements !== "") runSqlite(statements);
+}
+
+/** True when every saved row re-reads its exact saved value. */
+function restoreVerified(saved: DeactivationRow[]): boolean {
+  if (saved.length === 0) return true;
+  const ids = saved.map((row) => sqlInt(row.id)).join(", ");
+  const current = new Map(
+    rowsOf(`SELECT id, deactivated_at FROM batteries WHERE id IN (${ids})`).map((row) => [
+      Number(row.id),
+      row.deactivated_at === null ? null : Number(row.deactivated_at),
+    ]),
+  );
+  return saved.every((row) => current.get(row.id) === row.deactivated_at);
 }
 
 /** RA-932a: the 160 NiCd batteries, NULL basis, and the five printed range counts. */
@@ -435,10 +500,25 @@ async function main(): Promise<void> {
       timeoutMs: TIMEOUT_MS,
       label: "EBATT-932 preview liveness",
     });
+    // EBATT-992 A2: RA-932e is the only list-backed leg, so force the 160 rows active for it and
+    // restore their exact prior deactivated_at values in `finally`, even when the leg throws.
+    const savedDeactivation = forceEverExceedNicdActive();
     try {
       await legE();
     } catch (error) {
       probe.fail("932e", `transport error: ${errorText(error)}`);
+    } finally {
+      try {
+        restoreEverExceedNicdDeactivation(savedDeactivation);
+        if (!restoreVerified(savedDeactivation)) {
+          probe.fail(
+            "932-restore",
+            `deactivated_at was not restored to its saved value for all ${savedDeactivation.length} EverExceed NiCd rows`,
+          );
+        }
+      } catch (error) {
+        probe.fail("932-restore", `restore threw: ${errorText(error)}`);
+      }
     }
     try {
       await legF(mfrId);

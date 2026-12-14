@@ -17,8 +17,14 @@ export const CATALOGUE_RATE_EXCEEDS_RATED_CAPACITY =
 /** Rows the manufacturer published at this duration or shorter are judged. */
 export const CATALOGUE_RATE_MAX_JUDGED_DURATION_MINUTES = 600;
 
-/** Strict `>`: a row implying exactly 1.1x the rated capacity is not flagged. */
-export const CATALOGUE_RATE_MAX_IMPLIED_RATIO = 1.1;
+/**
+ * Strict `>`. Calibrated 2026-12-13 (EBATT-994) from the committed EverExceed data:
+ * the replaced watts rows imply 1.25x-2.42x the rated capacity (the ruled ~2x defect),
+ * while the corrected datasheets reach 1.14x at their lowest printed end voltage.
+ * 1.2 separates the defect from the true datasheet spread; 1.1 flagged eight corrected
+ * batteries. A row implying exactly 1.2x is not flagged.
+ */
+export const CATALOGUE_RATE_MAX_IMPLIED_RATIO = 1.2;
 
 export interface CatalogueRateQuality {
   code: typeof CATALOGUE_RATE_EXCEEDS_RATED_CAPACITY;

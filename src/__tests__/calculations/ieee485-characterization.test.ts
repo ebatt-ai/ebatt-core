@@ -520,8 +520,11 @@ describe("IEEE 485 engine — EBATT-424 Kt provenance and clause cites", () => {
       "nicad",
       [
         "Generic estimate, not IEEE 485 and not manufacturer data",
-        "NiCd sizing belongs to IEEE Std 1115, which eBatt does not implement yet.",
+        "NiCd sizing uses the IEEE Std 1115-2025 section method (6.5.3) at a 20 °C rating basis, with no credit above 20 °C (6.3.2); the capacity rating factor is the shipped generic NiCd table, whose source is not recorded.",
         "Design margin of 15% applied.",
+        "Ageing factor 1.20 applied: an eBatt default, equal to replacement at about 83 % of rated capacity. IEEE Std 1115-2025 6.3.3.4 sets no default.",
+        "The battery is assumed fully charged when the discharge starts (IEEE Std 1115-2025 6.3.3.3).",
+        "No correction for prolonged float charging applied (IEEE Std 1115-2025 6.4): the generic NiCd table does not state its charging basis.",
       ],
     ],
   ];

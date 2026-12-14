@@ -235,7 +235,7 @@ export default function AdminDashboardClient(): React.ReactElement {
         </div>
 
         {/* Tab bar */}
-        <div className="flex gap-1 mb-4 border-b border-slate-700">
+        <div className="flex flex-wrap gap-1 mb-4 border-b border-slate-700">
           {visibleTabs.map((tab) => (
             <button
               key={tab.id}

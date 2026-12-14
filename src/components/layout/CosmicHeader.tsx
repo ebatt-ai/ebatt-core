@@ -9,7 +9,7 @@ import OfflineIndicator from "@/components/shared/OfflineIndicator";
 import ProjectNavChip from "@/components/layout/ProjectNavChip";
 import AccountMenu from "@/components/layout/AccountMenu";
 import VendorHeaderIdentity, { useVendorHeaderSession } from "@/components/layout/VendorHeaderIdentity";
-import { EbattMark } from "@/components/ui";
+import { EbattMark } from "@/components/ui/EbattMark";
 import { useTenantBrand } from "@/components/layout/TenantBrandProvider";
 import { siteSettingsOf } from "@/lib/tenant/site-settings";
 import { contrastRatio, WCAG_AA_TEXT_CONTRAST } from "@/lib/api/tenant";

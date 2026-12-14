@@ -673,7 +673,8 @@ describe("seed-runtime-acceptance-e2e: project-scoped quote_requests cleanup (EB
           /REFERENCES quote_requests\(id\)/g,
         ) ?? [],
       );
-    expect(hits.length).toBe(6);
+    // 0135 re-declares three of these children when it restores production's keys; no new child (#2456).
+    expect(hits.length).toBe(9);
   });
 });
 
@@ -808,7 +809,8 @@ describe("seed-runtime-acceptance-e2e: RFI cleanup (EBATT-514)", () => {
     expect(count(/REFERENCES rfis\(id\)/g), "buildCleanupSql EBATT-514 block: new rfis FK child").toBe(4);
     // 0106 re-declares transmittals.cover_message_id; no new child (EBATT-781 Sprint 4).
     // 0110 re-declares rfis and messages children behind a zero-row rebuild; no new child table (EBATT-795).
-    expect(count(/REFERENCES messages\(id\)/g), "buildCleanupSql EBATT-514 block: new messages FK child").toBe(5);
+    // 0135 re-declares message_attachments.message_id; no new child (#2456).
+    expect(count(/REFERENCES messages\(id\)/g), "buildCleanupSql EBATT-514 block: new messages FK child").toBe(6);
   });
 });
 

@@ -401,6 +401,22 @@ describe('EBATT-540 hydrateIEEE485FromProject savedResult', () => {
     return r;
   };
 
+  it('should restore a post-EBATT-986 result carrying datasheetKtApplied and an envelope-only flag', () => {
+    const stored = {
+      ...withKey('subHourFloorApplied', false),
+      datasheetKtApplied: true,
+    };
+    const result = hydrateIEEE485FromProject(makeProject({ ieee485Result: stored }), DEFAULTS);
+    expect(result.savedResult).toEqual(stored);
+  });
+
+  it('should restore a pre-EBATT-986 result with the old flag and no datasheetKtApplied key', () => {
+    const stored = withKey('subHourFloorApplied', true);
+    expect('datasheetKtApplied' in stored).toBe(false);
+    const result = hydrateIEEE485FromProject(makeProject({ ieee485Result: stored }), DEFAULTS);
+    expect(result.savedResult).toEqual(stored);
+  });
+
   it.each<[string, unknown]>([
     ['null', null],
     ['a string', 'x'],

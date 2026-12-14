@@ -24,7 +24,7 @@ import type { DatasheetCurve } from "@/lib/calculations/server/tables/kt-datashe
 
 /**
  * Mimics the reported NiCd geometry: a printed span from a 5-second key
- * (0.083333 min) to the 480-minute normalisation anchor, hand-built so the suite
+ * (0.083333 min) to a 300-minute anchor (the vector's 300-min step), hand-built so the suite
  * imports no fixture (the NiCd check vector is owned by EBATT-946 S4).
  */
 const CURVE: DatasheetCurve = {

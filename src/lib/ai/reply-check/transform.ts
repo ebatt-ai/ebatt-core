@@ -287,7 +287,9 @@ export function lastUserText(messages: ReadonlyArray<ModelMessage>): string {
 
 /**
  * The last user turn's text plus the earlier turns' tool results, for one transform
- * call (EBATT-957 Sprint 2). A turn pruned out of the model history contributes nothing.
+ * call (EBATT-957 Sprint 2, EBATT-3361). Reads the unpruned conversational history kept
+ * for the check — not the pruned prompt the provider receives — so a turn the context
+ * pruner removed still sources a figure.
  */
 export function replyCheckHistory(messages: ReadonlyArray<ModelMessage>): {
   userText: string;

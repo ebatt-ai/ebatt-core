@@ -77,9 +77,27 @@ function unitFromKey(key: string): string | null {
 const asRecord = (v: unknown): Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {};
 const finite = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+const hasOwn = (record: Record<string, unknown>, key: string): boolean =>
+  Object.prototype.hasOwnProperty.call(record, key);
 function walk(value: unknown, key: string | null, out: ReplyCheckQuantity[]): void {
   if (Array.isArray(value)) { for (const item of value) walk(item, key, out); return; }
-  if (typeof value === "object" && value !== null) { for (const [childKey, child] of Object.entries(value)) walk(child, childKey, out); return; }
+  if (typeof value === "object" && value !== null) {
+    const record = value as Record<string, unknown>;
+    // EBATT-3361: the override triple carries both figures under named properties;
+    // the unit is the VALUE of `key` (`{ key: "autonomyMinutes", project: 480, proposed: 360 }`).
+    if (typeof record.key === "string" && hasOwn(record, "project") && (hasOwn(record, "proposed") || hasOwn(record, "used"))) {
+      walk(record.project, record.key, out);
+      walk(record.proposed, record.key, out);
+      walk(record.used, record.key, out);
+      for (const [childKey, child] of Object.entries(record)) {
+        if (childKey === "project" || childKey === "proposed" || childKey === "used") continue;
+        walk(child, childKey, out);
+      }
+      return;
+    }
+    for (const [childKey, child] of Object.entries(value)) walk(child, childKey, out);
+    return;
+  }
   if (typeof value !== "number" || key == null) return;
   const unit = unitFromKey(key);
   const quantity = unit == null ? null : canonicalQuantity(value, unit);

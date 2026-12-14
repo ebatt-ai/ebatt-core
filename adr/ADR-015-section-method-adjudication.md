@@ -682,6 +682,11 @@ Verbatim at the base commit:
 > cannot find in any period of the result they are shown. **P11 must not repurpose either flag to
 > per-section.**
 
+> **Amendment, 2026-12-13 (owner; ebatt#3251, EBATT-986).** `subHourFloorApplied` is now true only
+> when the envelope tier capped a period's `Kt`. A period governed by a datasheet `Kt` sets
+> `datasheetKtApplied` instead. The two together still equal `periods.some((p) => p.ktFloorApplied)`,
+> and both are still read from the governing section `S*` only, never from a `(P, S)` pair.
+
 > **Anchor and terminology correction, recorded so it cannot propagate.** An earlier revision of
 > this program's guidance called **`subHourFloorApplied`** the per-period flag and placed
 > `ktFloorApplied` at `types.ts:33`. Both are wrong: `ktFloorApplied` is the per-period flag and sits

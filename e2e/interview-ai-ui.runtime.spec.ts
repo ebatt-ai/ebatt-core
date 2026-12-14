@@ -6,7 +6,9 @@
  * the stored turn on workerd (RA-732a-g) but cannot click, type or read a banner. This spec seeds a
  * localhost session with a `sent` A4 invitation on an AI-enabled cohort, opens `/interview`, ticks
  * the AI mode at consent, picks `solar_hybrid`, chooses the AI interviewer, sends one message, sees
- * the `ai_unavailable` banner (the preview binds no Anthropic key by design) and the first form
+ * the `ai_unavailable` banner (EBATT-988 A5: the preview binds a DUMMY Anthropic key, the provider
+ * refuses the call, the reader gives up inside its 8 s budget and the route still answers 503
+ * `ai_unavailable`) and the first form
  * screen.
  *
  * A1: `INTERVIEW_AI_MODE_RELEASED` was released for owner testing on 2026-12-01 (EBATT-AI-RELEASE),

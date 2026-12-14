@@ -1,11 +1,17 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MarketingPage } from "@/components/marketing/MarketingPage";
 import { MarketingProse } from "@/components/marketing/MarketingProse";
 import ReviewedDesignForm from "@/components/design-review/ReviewedDesignForm";
 import { getDesignReviewOffer } from "@/lib/design-review/offer";
 import { DESIGN_REVIEW_TERMS } from "@/lib/design-review/terms";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({ path: "/reviewed-design" });
+}
 
 /** Cents as US dollars, the whole-dollar rule /pricing uses. */
 function usd(cents: number): string {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MarketingPage } from "@/components/marketing/MarketingPage";
 import { MarketingTable } from "@/components/marketing/MarketingProse";
 import { ADR_IEEE485_METHOD_SLUGS, ADR_RECORDS, type AdrIndexRow } from "@/lib/marketing/generated-adr-content";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 /**
  * /methodology/adr (SITE-04, EBATT-578). Plan appendix §6 as corrected by
@@ -13,14 +14,17 @@ import { ADR_IEEE485_METHOD_SLUGS, ADR_RECORDS, type AdrIndexRow } from "@/lib/m
  */
 const TITLE = "Adjudication records";
 const DESCRIPTION = "Every contested reading of a standard in eBatt, with its reasoning, published in full.";
-const CANONICAL = "https://ebatt.ai/methodology/adr";
+const PAGE_URL = "https://ebatt.ai/methodology/adr";
 
-export const metadata: Metadata = {
+const PAGE_METADATA: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: CANONICAL },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: CANONICAL, siteName: "eBatt.ai", type: "website" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: PAGE_URL, siteName: "eBatt.ai", type: "website" },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...PAGE_METADATA, ...(await pageMetadata({ path: "/methodology/adr" })) };
+}
 
 const COLUMNS = ["Number", "Title", "Status", "Date"];
 const METHOD = new Set(ADR_IEEE485_METHOD_SLUGS);

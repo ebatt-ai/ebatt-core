@@ -145,7 +145,7 @@ const RA_BODY: CalcBody = {
   lithium: { cellsInSeries: 15 },
 };
 
-/** The route's wire percentage: the engine block rendered by the shipped summary. */
+/** Strips markup and decodes entities so legs assert on the text a reader sees. */
 function renderedText(markup: string): string {
   return markup
     .replace(/<!--[\s\S]*?-->/g, "")

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { createQuoteTools } from "@/lib/ai/tools/quote-tools";
 import type { AIEnv } from "@/lib/ai/provider";
 import { testActor } from "@/__tests__/ai/tools/support/test-actor";
+import { TOOL_DATA_FAILURE_SENTENCE } from "@/lib/ai/tool-failure";
 import type {
   QuoteRequestDbRow,
   QuoteResponseDbRow,
@@ -378,7 +379,10 @@ describe("createQuoteTools", () => {
 
       expect(result).toHaveProperty("error");
       if ("error" in result) {
-        expect(result.error).toContain("D1 connection failed");
+        // EBATT-983: a data-layer failure carries eBatt's sentence, never the raw
+        // D1/provider text (#1125).
+        expect(result.error).toBe(TOOL_DATA_FAILURE_SENTENCE);
+        expect(result.error).not.toContain("D1 connection failed");
       }
     });
 

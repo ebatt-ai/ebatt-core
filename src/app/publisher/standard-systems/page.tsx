@@ -5,18 +5,23 @@
  * /api/v1/publisher/standard-systems routes. The seeding copy is computed here
  * (server-only module) so neither config nor the window module reaches the client.
  */
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import PublisherConsoleClient from "@/components/publisher/PublisherConsoleClient";
 import { PUBLISHER_CONSOLE_PATH } from "@/lib/dc-systems/publisher-console-client";
 import { buildSeedingCopy } from "@/lib/credits/seeding-copy";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Standard systems | eBatt.ai",
-  description: "Maintain your organisation's DC standard-system range.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    title: "Standard systems | eBatt.ai",
+    description: "Maintain your organisation's DC standard-system range.",
+    index: false,
+  });
+}
 
 export default async function PublisherStandardSystemsPage(): Promise<React.ReactElement> {
   const cookieStore = await cookies();

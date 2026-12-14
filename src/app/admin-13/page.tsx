@@ -9,6 +9,7 @@
  * so a session of another tenant gets the login redirect a missing one gets.
  * force-dynamic ensures no CDN caching (critical for auth-gated content).
  */
+import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import type { D1Database, KVNamespace } from "@/lib/cloudflare-types";
@@ -17,14 +18,18 @@ import { getSession } from "@/lib/auth/session";
 import { SESSION_CONFIG } from "@/lib/auth/types";
 import { requireRole } from "@/lib/api/authorization";
 import { resolveTenantFromHost } from "@/lib/api/tenant";
+import { pageMetadata } from "@/lib/seo/metadata";
 import AdminDashboardClient from "./AdminDashboardClient";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Admin Dashboard | eBatt.ai",
-  description: "User management and administration.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    title: "Admin Dashboard | eBatt.ai",
+    description: "User management and administration.",
+    index: false,
+  });
+}
 
 const LOGIN_REDIRECT = "/auth/login?returnTo=%2Fadmin-13";
 

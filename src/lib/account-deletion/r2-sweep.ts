@@ -16,9 +16,11 @@ const ERROR_MAX = 200;
 /** A5: the operator repeats the sweep route until it reports 0. */
 export const MAX_ROWS_PER_SWEEP = 50;
 
+// EBATT-985 (#2974): attempts first, so a block of rows that keep failing rotates behind every
+// untried row instead of holding the 50-row page. id keeps the order deterministic within a count.
 const PENDING_SQL = `SELECT id, bucket, r2_key, kind FROM account_deletion_r2_pending
  WHERE deletion_id = ?1 AND (kind <> 'held' OR created_at <= ?3)
- ORDER BY id LIMIT ?2`;
+ ORDER BY attempts, id LIMIT ?2`;
 const COUNT_SQL =
   "SELECT COUNT(*) AS n FROM account_deletion_r2_pending WHERE deletion_id = ?1";
 const REMOVE_SQL = "DELETE FROM account_deletion_r2_pending WHERE id = ?1";

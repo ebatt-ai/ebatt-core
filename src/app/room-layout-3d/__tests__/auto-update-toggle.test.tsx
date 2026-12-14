@@ -185,10 +185,12 @@ describe("RoomLayout3DClient — Auto-update toggle (EBATT-294 Sprint 3)", () =>
     expect(lastBomProps().sceneData).toBe(sceneB); // synced to live scene
   });
 
-  it("T15: drawings stay live — after an auto commit DrawingsPanel receives the live scene, not the frozen one", () => {
+  it("T15: drawings stay live — after an auto commit DrawingsPanel receives the live scene, not the frozen one", async () => {
     render(<RoomLayout3DClient />);
     commitScene(sceneA, "manual");
     commitScene(sceneB, "auto");
+    // EBATT-989 Sprint 2: DrawingsPanel is lazy, so its mount is awaited.
+    await screen.findByTestId("drawings-panel");
     // sceneToRoomPlan is identity-mocked, so room IS the live scene object.
     expect(lastDrawingsProps().room).toBe(sceneB);
     expect(lastDrawingsProps().systemData).toBe(sceneB.cabinets[0].data);

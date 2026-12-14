@@ -6,8 +6,9 @@ import { resolve } from "node:path";
 
 // jsdom: the page imports `@/lib/credits/seeding-window`, which is `server-only`.
 vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "ebatt.ai" }) }));
 
-import PricingPage, { metadata } from "@/app/pricing/page";
+import PricingPage, { generateMetadata } from "@/app/pricing/page";
 import { CREDIT_COSTS, CREDIT_PACKS } from "@/lib/credits/types";
 import { PRICING_PROMISES } from "@/lib/marketing/pricing-promises";
 
@@ -107,7 +108,8 @@ describe("/pricing (EBATT-576)", () => {
     expect(section!.compareDocumentPosition(firstLine!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("carries correction 7's title and description, and the canonical URL", () => {
+  it("carries correction 7's title and description, and the canonical URL", async () => {
+    const metadata = await generateMetadata();
     expect(metadata.title).toBe("Pricing");
     expect(metadata.description).toBe(
       "What eBatt costs — reports, credits, expert requests, hosted white-label and the self-host commercial licence.",
@@ -152,6 +154,7 @@ describe("/pricing (EBATT-576)", () => {
       "@/lib/credits/types",
       "@/lib/marketing/pricing-promises",
       "@/lib/marketing/vendor-offer",
+      "@/lib/seo/metadata",
       "next",
       "next/link",
       "react",

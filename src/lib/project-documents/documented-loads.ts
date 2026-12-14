@@ -235,7 +235,7 @@ export function documentedLoadReview(
   return { gaps, excluded };
 }
 
-/** The gaps alone (the pre-EBATT-980 contract): document loads that start inside the saved profile. */
+/** The gaps alone (the pre-EBATT-980 contract): no backup time, so nothing is excluded and every uncarried load is a gap. */
 export function documentedLoadGaps(
   steps: readonly SavedStep[] | undefined,
   documented: DocumentedDutyCycle | null | undefined,

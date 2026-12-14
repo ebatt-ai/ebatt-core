@@ -5,6 +5,7 @@
 #
 #   scripts/gitleaks.sh staged          scan the staged changes (pre-commit)
 #   scripts/gitleaks.sh range <a>..<b>  scan the commits in a range (CI)
+#   scripts/gitleaks.sh bin             print the path to the pinned binary
 #
 # The binary is pinned by version and SHA-256 and cached per user, so worker
 # containers and runners need nothing preinstalled. Exit 1 means a secret was
@@ -28,7 +29,8 @@ if [ ! -x "$BIN" ]; then
 fi
 
 case "${1:-}" in
+  bin) echo "$BIN" ;;
   staged) exec "$BIN" git --pre-commit --staged --redact --no-banner . ;;
   range) exec "$BIN" git --redact --no-banner --log-opts="${2:?range a..b}" . ;;
-  *) echo "usage: $0 staged | range <a>..<b>" >&2; exit 2 ;;
+  *) echo "usage: $0 staged | range <a>..<b> | bin" >&2; exit 2 ;;
 esac

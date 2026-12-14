@@ -70,7 +70,7 @@ describe('formatVatRate (EBATT-812)', () => {
   it('should append the indicative label exactly when the rate is uncited', () => {
     expect(formatVatRate(15, 'NZ')).toBe('15%');
     expect(formatVatRate(0, 'US')).toBe('0% (indicative)');
-    expect(formatVatRate(21, 'BR')).toBe('21% (indicative)');
+    expect(formatVatRate(21, 'BR')).toBe('not available');
     expect(formatVatRate(21, undefined)).toBe('21% (indicative)');
   });
 });
@@ -113,7 +113,7 @@ describe('landed-cost line labels by country (EBATT-812)', () => {
     const result = calculateLandedCost(makeInput('BR'));
     for (const component of ['Import Duty', 'VAT/GST']) {
       const description = describedAs(result, component);
-      expect(description).toContain('not available');
+      expect(description).toContain('Not available');
       expect(description).not.toContain(INDICATIVE_LABEL);
     }
     expect(describedAs(result, 'Customs Clearance')).toContain(INDICATIVE_LABEL);

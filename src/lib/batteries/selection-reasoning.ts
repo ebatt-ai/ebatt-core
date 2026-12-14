@@ -3,7 +3,7 @@
  * verbatim from `discharge-adequacy.ts` and `selection-engine.ts` by EBATT-956
  * Sprint 1; no behaviour change. Sprint 2 adds the two-check formatter here.
  */
-import type { BatteryRow } from "./schemas";
+import type { BatteryRow, RatingBasis } from "./schemas";
 import type { Configuration } from "./selection-schemas";
 import type { DischargeChecks, DischargeVerdict } from "./discharge-adequacy";
 import type { CatalogueRateQuality } from "./catalogue-rate-quality";
@@ -25,6 +25,32 @@ export const CATALOGUE_RATE_DATA_QUALITY_REASONING =
  */
 export const refTempOf = (b: BatteryRow): number | null | undefined =>
   b.rating_basis?.capacity_ref_temp_c;
+
+/** The 10-hour rate the IEEE 485 selection comparison assumes (EBATT-990). */
+export const REFERENCE_RATE_HOURS = 10;
+
+export interface OffReferenceRatingInput {
+  nominal_capacity_ah: number;
+  rating_basis?: RatingBasis | null;
+}
+
+/**
+ * The one disclosure sentence for a rating whose duration is not the 10-hour
+ * reference, or null for a 10-hour basis and for a row with no stored basis.
+ * Values are printed as stored (1.75, never rounded to 1.8).
+ *
+ * EBATT-990: pure and client-importable — the search card, the calculator
+ * results and the assistant card all render this same sentence.
+ */
+export function offReferenceRatingNote(battery: OffReferenceRatingInput): string | null {
+  const basis = battery.rating_basis;
+  if (basis == null || basis.capacity_rate_hours === REFERENCE_RATE_HOURS) return null;
+  return (
+    `Rated ${battery.nominal_capacity_ah} Ah at ${basis.capacity_rate_hours} h to ` +
+    `${basis.end_cell_voltage} V/cell at ${basis.capacity_ref_temp_c} °C; ` +
+    `compared on the printed rating, not a 10-hour rating.`
+  );
+}
 
 /** Render amps at one decimal, dropping a trailing `.0`. */
 function formatAmps(value: number): string {
@@ -207,11 +233,17 @@ export function generateReasoning(
     );
   }
 
+  // EBATT-990: disclose a non-10-hour printed rating straight after the margin
+  // line — but only when no 25 °C conversion applies (the EBATT-804 line below
+  // already speaks then; the two must never stack).
+  const refTempC = refTempOf(battery);
+  const factor = referenceBasisFactor(refTempC, battery.chemistry);
+  const ratingNote = factor === 1 ? offReferenceRatingNote(battery) : null;
+  if (ratingNote !== null) reasons.push(ratingNote);
+
   // EBATT-804 (amendment 6, Claim ↔ Effect): `providedCapacityAh` and the
   // margin above sit on the 25 °C basis while the served row keeps its printed
   // rating. Say so, and show the arithmetic, exactly when a conversion applied.
-  const refTempC = refTempOf(battery);
-  const factor = referenceBasisFactor(refTempC, battery.chemistry);
   if (factor !== 1) {
     const converted = capacityAtReferenceBasis(
       battery.nominal_capacity_ah,

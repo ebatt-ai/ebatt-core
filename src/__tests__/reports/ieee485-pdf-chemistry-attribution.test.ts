@@ -27,9 +27,15 @@ import {
   GENERIC_ESTIMATE_LABEL,
   GENERIC_ESTIMATE_REPORT_TITLE,
   GENERIC_TEMPERATURE_BASIS,
-  NICAD_IEEE1115_NOTE,
   outOfScopeChemistryNotes,
 } from '@/lib/calculations/shared/ieee485-chemistry-scope';
+import {
+  NICAD_COMPLIANCE_HEADING,
+  NICAD_METHOD_HEADING,
+  NICAD_PROVENANCE_COPY,
+  NICAD_REPORT_TITLE,
+} from '@/lib/calculations/shared/nicad-surfaces';
+import { NICAD_METHOD_NOTE_TABLE } from '@/lib/calculations/shared/nicad-method';
 import { renderText, RENDER_TIMEOUT_MS } from './pdf-render-harness';
 import { makeIEEE485Props } from './ieee485-pdf-report-fixture';
 
@@ -46,7 +52,7 @@ const CLAUSE = /§\s*\d/;
 /** The disclaimers that may name IEEE 485 or a clause (spec §5 Sprint 2 case 1). */
 const ALLOWLIST: readonly string[] = [
   GENERIC_ESTIMATE_LABEL,
-  NICAD_IEEE1115_NOTE,
+  NICAD_PROVENANCE_COPY,
   GENERIC_TEMPERATURE_BASIS,
   IEEE485_ACCURACY_NOTICE.heading,
   IEEE485_ACCURACY_NOTICE.body,
@@ -82,13 +88,15 @@ function around(text: string, pattern: RegExp): string {
 }
 
 /**
- * The engine's Sprint 1 notes for an out-of-scope chemistry at 30 °C: the
- * label (plus the IEEE 1115 note for NiCd), then the uncited margin and
- * temperature notes (`engine-ieee485.ts`, clauseCite(false, …)).
+ * The engine's notes for an out-of-scope chemistry at 30 °C. EBATT-993: NiCd
+ * carries the EBATT-964 method note so the 1115 surface actually renders; the
+ * uncited margin and temperature notes follow (`engine-ieee485.ts`,
+ * clauseCite(false, …)).
  */
 function sprint1Notes(chemistry: OutOfScope): string[] {
   return [
     ...outOfScopeChemistryNotes(chemistry),
+    ...(chemistry === 'nicad' ? [NICAD_METHOD_NOTE_TABLE] : []),
     'Design margin of 10% applied.',
     'Temperature correction factor 1.000 applied.',
   ];
@@ -128,17 +136,32 @@ describe('EBATT-763 paid PDF — out-of-scope chemistries carry no IEEE 485 attr
     async (chemistry) => {
       const text = await render(outOfScopeProps(chemistry, 30));
 
-      // NON-VACUITY FIRST.
-      for (const needle of [
-        GENERIC_ESTIMATE_REPORT_TITLE,
-        'Engineering Notes',
-        'Duty Cycle Worksheet',
-        'Calculation Notes',
-      ]) {
-        expect(text, `the ${chemistry} PDF did not render "${needle}"`).toContain(needle);
+      if (chemistry === 'nicad') {
+        // EBATT-993: the NiCd PDF states the 1115 method and no generic label
+        // in its Engineering Notes. Non-vacuity first.
+        for (const needle of [
+          'Engineering Notes',
+          'Duty Cycle Worksheet',
+        ]) {
+          expect(text, `the NiCd PDF did not render "${needle}"`).toContain(needle);
+        }
+        expect(tolerant(NICAD_REPORT_TITLE).test(text)).toBe(true);
+        expect(tolerant(NICAD_METHOD_HEADING).test(text)).toBe(true);
+        expect(tolerant(NICAD_COMPLIANCE_HEADING).test(text)).toBe(true);
+        expect(tolerant(NICAD_PROVENANCE_COPY).test(text)).toBe(true);
+        expect(text).not.toContain(GENERIC_ESTIMATE_REPORT_TITLE);
+        expect(text).not.toContain('Calculation Notes');
+      } else {
+        for (const needle of [
+          GENERIC_ESTIMATE_REPORT_TITLE,
+          'Engineering Notes',
+          'Duty Cycle Worksheet',
+          'Calculation Notes',
+        ]) {
+          expect(text, `the ${chemistry} PDF did not render "${needle}"`).toContain(needle);
+        }
+        expect(tolerant(GENERIC_ESTIMATE_LABEL).test(text)).toBe(true);
       }
-      expect(tolerant(GENERIC_ESTIMATE_LABEL).test(text)).toBe(true);
-      expect(tolerant(NICAD_IEEE1115_NOTE).test(text)).toBe(chemistry === 'nicad');
 
       const rest = stripDisclaimers(text);
       expect(ATTRIBUTION.test(rest), around(rest, ATTRIBUTION)).toBe(false);
@@ -185,6 +208,16 @@ describe('EBATT-763 paid PDF — document metadata title (site 1)', () => {
   it('should title the draft lithium document as a generic estimate draft', () => {
     expect(titleOf({ ...outOfScopeProps('lithium', 30), tier: 'draft' })).toBe(
       `${GENERIC_ESTIMATE_REPORT_TITLE} - Draft Evaluation`,
+    );
+  });
+
+  it('should title the NiCd document with the IEEE 1115 method', () => {
+    expect(titleOf(outOfScopeProps('nicad', 30))).toBe(NICAD_REPORT_TITLE);
+  });
+
+  it('should title the draft NiCd document with the draft suffix', () => {
+    expect(titleOf({ ...outOfScopeProps('nicad', 30), tier: 'draft' })).toBe(
+      `${NICAD_REPORT_TITLE} - Draft Evaluation`,
     );
   });
 

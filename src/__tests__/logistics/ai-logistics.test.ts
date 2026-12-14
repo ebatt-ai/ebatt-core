@@ -19,6 +19,7 @@ vi.mock('@/lib/logistics/logistics-calculator', () => ({
 
 import { createLogisticsTools } from '../../lib/ai/tools/logistics-tools';
 import { BATTERY_ASSISTANT_PROMPT } from '../../lib/ai/system-prompts';
+import { SUPPORTED_COUNTRIES } from '../../lib/logistics/hs-codes';
 import type { AIEnv } from '../../lib/ai/provider';
 import type { ZodObject } from 'zod';
 
@@ -255,7 +256,15 @@ describe('System prompt logistics section', () => {
     expect(BATTERY_ASSISTANT_PROMPT).toContain('only computed when ALL four cost parameters');
   });
 
-  it('should mention supported countries limitation', () => {
-    expect(BATTERY_ASSISTANT_PROMPT).toContain('10 supported countries');
+  it('should build the supported-country list from SUPPORTED_COUNTRIES (EBATT-BUGFIX-3441)', () => {
+    expect(BATTERY_ASSISTANT_PROMPT).toContain(SUPPORTED_COUNTRIES.join(', '));
+    expect(BATTERY_ASSISTANT_PROMPT).not.toContain('CA, UK');
+    expect(BATTERY_ASSISTANT_PROMPT).not.toContain('DE, FR');
+  });
+
+  it('should state the EU, GB and unknown-country rules (EBATT-BUGFIX-3441)', () => {
+    expect(BATTERY_ASSISTANT_PROMPT).toContain('Use EU for an EU destination');
+    expect(BATTERY_ASSISTANT_PROMPT).toContain('GB and UK both mean the United Kingdom');
+    expect(BATTERY_ASSISTANT_PROMPT).toContain('not available');
   });
 });

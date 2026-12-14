@@ -30,17 +30,21 @@ interface DataOptions {
   dutyRatePercent: number;
   destinationCountry?: string;
   withInputSummary?: boolean;
+  totalLandedCostUsd?: number | null;
+  lineAmount?: number | null;
 }
 
 /**
  * A complete `LogisticsOutput`. The duty and tax chips carry "indicative" for an
  * uncited or absent destination (EBATT-812), so only a sourced country such as
- * NZ renders none.
+ * NZ renders none. A null amount renders as an em dash (EBATT-BUGFIX-3441).
  */
 function makeData({
   dutyRatePercent,
   destinationCountry,
   withInputSummary = true,
+  totalLandedCostUsd = 0,
+  lineAmount = 0,
 }: DataOptions): LogisticsOutput {
   return {
     hazmat: {
@@ -66,9 +70,9 @@ function makeData({
     },
     landedCost: {
       lineItems: [
-        { component: 'Import Duty', amount: 0, description: 'Cost component 1' },
+        { component: 'Import Duty', amount: lineAmount, description: 'Cost component 1' },
       ],
-      totalLandedCostUsd: 0,
+      totalLandedCostUsd,
       currency: 'USD',
       hsCode: '8507.20',
       dutyRatePercent,
@@ -127,5 +131,41 @@ describe('LogisticsCard duty chip (EBATT-649)', () => {
       />,
     );
     expect(screen.getByText('Duty 3.4% (indicative)')).toBeInTheDocument();
+  });
+});
+
+describe('LogisticsCard unavailable amount rendering (EBATT-BUGFIX-3441)', () => {
+  it('should show DE duty but "Tax not available" and render a null total without throwing', () => {
+    render(
+      <LogisticsCard
+        data={makeData({
+          dutyRatePercent: 3.7,
+          destinationCountry: 'DE',
+          totalLandedCostUsd: null,
+          lineAmount: 462.5,
+        })}
+      />,
+    );
+    expect(screen.getByText('Duty 3.7% (indicative)')).toBeInTheDocument();
+    expect(screen.getByText('Tax not available')).toBeInTheDocument();
+    // null line amount and null total both render as the em dash, never "$0.00".
+    expect(screen.queryByText('$0.00')).toBeNull();
+    expect(screen.getAllByText('—').length).toBeGreaterThan(0);
+  });
+
+  it('should show "Duty not available" and "Tax not available" for CA with null amounts', () => {
+    render(
+      <LogisticsCard
+        data={makeData({
+          dutyRatePercent: 0,
+          destinationCountry: 'CA',
+          totalLandedCostUsd: null,
+          lineAmount: null,
+        })}
+      />,
+    );
+    expect(screen.getByText('Duty not available')).toBeInTheDocument();
+    expect(screen.getByText('Tax not available')).toBeInTheDocument();
+    expect(screen.queryByText('$0.00')).toBeNull();
   });
 });

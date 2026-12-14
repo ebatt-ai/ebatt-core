@@ -11,6 +11,7 @@ import { readUiFlag } from "@/lib/flags/ui-flag";
 import { SESSION_CONFIG } from "@/lib/auth/types";
 import { assistantHeading } from "@/lib/ai/persona";
 import { getRequestTenantBrand } from "@/lib/tenant/brand";
+import { pageMetadata } from "@/lib/seo/metadata";
 import AiAssistantClient from "./AiAssistantClient";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +39,11 @@ async function readSeededAuthState(): Promise<"unauthenticated" | undefined> {
 
 export async function generateMetadata(): Promise<Metadata> {
   const brand = await getRequestTenantBrand();
-  return { title: `${assistantHeading(brand)} | ${brand.displayName}`, description: DESCRIPTION };
+  return {
+    ...(await pageMetadata({ path: "/ai-assistant" })),
+    title: `${assistantHeading(brand)} | ${brand.displayName}`,
+    description: DESCRIPTION,
+  };
 }
 
 export default async function AiAssistantPage(): Promise<React.ReactElement> {

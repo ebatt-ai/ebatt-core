@@ -3,6 +3,14 @@ import JsonLd from "@/components/seo/JsonLd";
 import DcSystemConfigurator from "@/components/tools/CosmicDcSystemConfigurator";
 import { DCSC_PAGE_VINTAGE_NOTICE } from "@/lib/dc-systems/vintage-disclaimer";
 import { brandPageMetadata, getRequestTenantBrand } from "@/lib/tenant/brand";
+import { pageMetadata } from "@/lib/seo/metadata";
+import {
+  breadcrumbJsonLd,
+  organizationJsonLd,
+  softwareApplicationJsonLd,
+  structuredDataGraph,
+  websiteJsonLd,
+} from "@/lib/seo/schema";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +26,6 @@ const PAGE_METADATA: Metadata = {
     "stationary battery",
     "battery system recommendation",
   ],
-  alternates: {
-    canonical: "https://ebatt.ai/tools/dc-system-configurator",
-  },
   openGraph: {
     title: "DC System Configurator | eBatt.ai",
     description:
@@ -39,19 +44,17 @@ const PAGE_METADATA: Metadata = {
 
 // BS_S2 (EBATT-895): "<short title> | <site name>" on a site with brandedHome; unchanged elsewhere.
 export async function generateMetadata(): Promise<Metadata> {
-  return brandPageMetadata(PAGE_METADATA, await getRequestTenantBrand(), "DC System Configurator");
+  const brand = await getRequestTenantBrand();
+  const page = { ...PAGE_METADATA, ...(await pageMetadata({ path: "/tools/dc-system-configurator" })) };
+  return brandPageMetadata(page, brand, "DC System Configurator");
 }
 
 // No offers block (plan D7a): unlike the IEEE-485 donor, this tool has no
 // credit gating or paid tier — results simply require sign-in. Claiming a
 // price/offer here would fail claim↔effect parity.
-const jsonLdData = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
+const jsonLdData = softwareApplicationJsonLd({
+  path: "/tools/dc-system-configurator",
   name: "DC System Configurator",
-  applicationCategory: "EngineeringApplication",
-  operatingSystem: "Web",
-  url: "https://ebatt.ai/tools/dc-system-configurator",
   description:
     "Size a DC power system from your load profile and environment. Battery and charger system recommendations with indicative landed costs from a vendor catalog.",
   featureList: [
@@ -60,17 +63,23 @@ const jsonLdData = {
     "Battery and charger system recommendation from a vendor catalog",
     "Indicative landed-cost comparison",
   ],
-  creator: {
-    "@type": "Organization",
-    name: "eBatt.ai",
-    url: "https://ebatt.ai",
-  },
-};
+});
+
+const JSON_LD = structuredDataGraph([
+  organizationJsonLd(),
+  websiteJsonLd(),
+  breadcrumbJsonLd([
+    { name: "Home", path: "/" },
+    { name: "Tools", path: "/tools" },
+    { name: "DC System Configurator", path: "/tools/dc-system-configurator" },
+  ]),
+  jsonLdData,
+]);
 
 export default function DcSystemConfiguratorPage() {
   return (
     <>
-      <JsonLd data={jsonLdData} />
+      <JsonLd data={JSON_LD} />
       <div className="min-h-screen bg-slate-950 text-slate-100">
         <header className="border-b border-slate-800 bg-slate-900/50">
           <div className="container mx-auto px-6 py-6">

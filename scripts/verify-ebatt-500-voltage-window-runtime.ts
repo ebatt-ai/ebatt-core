@@ -68,12 +68,11 @@
  * non-vacuity guard against the catalogue being absent, and the explicit
  * override is the guard against testing the wrong voltage.
  *
- * RA-1b/RA-1c assume the fixture-only catalogue CI has. On a developer machine
- * that has run `scripts/import-batteries.ts`, the real catalogue competes for
- * the ranked slot and those two legs can legitimately fail on truncation. That
- * is a local-environment artefact, not a regression — the gate that matters runs
- * in CI against the empty-catalogue baseline. The EBATT-443 probe documents the
- * identical caveat at `:61-65`.
+ * EBATT-990 note: migration 0136 now seeds real 12 V VRLA catalogue rows, so the
+ * 125 V ranked slot is no longer fixture-only. RA-1b therefore pins the winning
+ * row's VOLTAGE (12 V, the window's fit at 10 in series) rather than the fixture
+ * model name; a High Rate row such as HR-1280 is a correct 12 V monobloc result.
+ * RA-1c still proves the 10-in-series window count reached Configuration.
  *
  * NO `Origin` HEADER ON ANY LEG. `auth-middleware.ts:91-104` runs the CORS check
  * only when `Origin` is present and returns 403 for a disallowed one; with no
@@ -295,10 +294,8 @@ async function main(): Promise<void> {
   // relax to that rather than deleting the leg.
   const rec125 = recommendationOf(at125);
   check(
-    `RA-1b recommendation !== null at ${DEFAULT_SYSTEM_VOLTAGE} V and is ${FIXTURE.control.modelName}, a ${FIXTURE_VOLTAGE} V monobloc — the default system voltage stops returning nothing (ADR-0008 §Consequences). It wins deterministically: the differential is excluded by the EBATT-443 discharge gate, so it is the only adequate VRLA row`,
-    rec125 !== null &&
-      rec125.battery?.model_name === FIXTURE.control.modelName &&
-      near(rec125.battery?.nominal_voltage, FIXTURE_VOLTAGE),
+    `RA-1b recommendation !== null at ${DEFAULT_SYSTEM_VOLTAGE} V and is a ${FIXTURE_VOLTAGE} V monobloc (the EBATT-443 control or, since EBATT-990 seeded the catalogue, a High Rate row such as HR-1280) — the default system voltage stops returning nothing (ADR-0008 §Consequences)`,
+    rec125 !== null && near(rec125.battery?.nominal_voltage, FIXTURE_VOLTAGE),
     `recommendation = ${JSON.stringify(rec125)}. If it is null, ${NOT_SEEDED}`,
   );
 

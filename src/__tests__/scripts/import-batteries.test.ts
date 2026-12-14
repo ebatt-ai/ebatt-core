@@ -165,3 +165,65 @@ describe("import-batteries DR-SYN-001 (EBATT-764, #833)", () => {
     expect(rejected[0]).toContain("DR-SYN-001");
   });
 });
+
+describe("import-batteries catalogue rate quality (EBATT-994)", () => {
+  const RECORD: BatteryRecord = {
+    model: "",
+    range: "EE Modular",
+    ah: 100,
+    volts: 2,
+    kg: 8.5,
+    lengthMm: 171,
+    widthMm: 111,
+    heightMm: 330,
+    designLife: 20,
+    chemistry: "VRLA",
+    cellCount: 1,
+  };
+
+  function entries(model: string, points: Array<[number, number]>): DischargeEntry[] {
+    return points.map(([durationMinutes, amps]) => ({ model, endVoltageVpc: 1.8, durationMinutes, amps }));
+  }
+
+  it("should leave out a watts model's discharge rows, keep its battery row and report the cause", () => {
+    const batteries = new Map<string, BatteryRecord>([["WATTS-2V100", { ...RECORD, model: "WATTS-2V100" }]]);
+    const rejected: string[] = [];
+
+    // 180 A at 60 min delivers 180 Ah from a 100 Ah battery (1.8x): the EBATT-408 defect.
+    const statements = generateSql(batteries, entries("WATTS-2V100", [[60, 180]]), rejected);
+
+    expect(statements.some((s) => s.startsWith("INSERT INTO batteries") && s.includes("'WATTS-2V100'"))).toBe(true);
+    const rateRows = statements.filter((s) => s.startsWith("INSERT INTO discharge_rates"));
+    expect(rateRows).toHaveLength(0);
+    expect(rejected).toHaveLength(1);
+    expect(rejected[0]).toContain("WATTS-2V100");
+    expect(rejected[0]).toContain("180.0 Ah");
+    expect(rejected[0]).toContain("100 Ah");
+    expect(rejected[0]).toContain("watts per cell");
+  });
+
+  it("should accept a datasheet-shaped 1.15x series", () => {
+    const batteries = new Map<string, BatteryRecord>([["WATTS-2V100", { ...RECORD, model: "WATTS-2V100" }]]);
+    const rejected: string[] = [];
+
+    const statements = generateSql(batteries, entries("WATTS-2V100", [[600, 11.5]]), rejected);
+
+    const rateRows = statements.filter((s) => s.startsWith("INSERT INTO discharge_rates"));
+    expect(rateRows).toHaveLength(1);
+    expect(rateRows[0]).toContain("VALUES (1, 1.8, 600, 11.5)");
+    expect(rejected).toHaveLength(0);
+  });
+
+  it("should accept a NiCd series the predicate does not judge", () => {
+    const batteries = new Map<string, BatteryRecord>([
+      ["NICD-2V100", { ...RECORD, model: "NICD-2V100", chemistry: "NiCd" }],
+    ]);
+    const rejected: string[] = [];
+
+    const statements = generateSql(batteries, entries("NICD-2V100", [[600, 20]]), rejected);
+
+    const rateRows = statements.filter((s) => s.startsWith("INSERT INTO discharge_rates"));
+    expect(rateRows).toHaveLength(1);
+    expect(rejected).toHaveLength(0);
+  });
+});

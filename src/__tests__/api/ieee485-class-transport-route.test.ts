@@ -25,6 +25,9 @@ vi.mock("@/lib/quota/anon-calc-quota", () => ({
   ANON_CALC_FREE_USES: 3, // interpolated into the 429 message
 }));
 vi.mock("@/lib/batteries/queries", () => ({ getBatteryById: vi.fn() }));
+// EBATT-977: the route reads the stored current map for a visible lithium
+// battery. No case here stores one, so resolve an empty map without D1.
+vi.mock("@/lib/batteries/current-map-read", () => ({ getBatteryCurrentMap: vi.fn(async () => []) }));
 
 import { authenticateRequestAllowAnon } from "@/lib/api/auth-middleware";
 import { getBatteryById } from "@/lib/batteries/queries";

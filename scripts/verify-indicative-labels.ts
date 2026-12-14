@@ -7,14 +7,15 @@
  *            with no " (indicative)"; Import Duty exactly "0% on CIF value (HS 8507.20, NZ)
  *            (basis indicative)" with no " (indicative)"; Customs Clearance exactly
  *            "Flat fee per shipment (indicative)" with the label.
- *   RA-812b  The same body to US → 200; Import Duty "3.4% (indicative) on FOB value (HS
+ *   RA-812b  The same body to US → 200; Import Duty "3.5% (indicative) on FOB value (HS
  *            8507.20, US)", VAT/GST "0% (indicative) on CIF + duty (US)", Customs Clearance
  *            "Flat fee per shipment (indicative)", all three labelled; Terminal Handling and
  *            Hazmat Surcharge carry no label (the K2.4 scope boundary).
- *   RA-812c  The same body to BR (unsupported) → 200; Import Duty and VAT/GST say "not
- *            available" and carry no label; Customs Clearance carries it.
+ *   RA-812c  The same body to BR (unsupported) → 200; Import Duty and VAT/GST are exactly
+ *            "Not available for BR. Consult a customs broker." and carry no label; Customs
+ *            Clearance carries it.
  *   RA-812d  The arithmetic from RA-812a/b: NZ VAT/GST 7500 and Import Duty 0; US Import Duty
- *            1576.75 and VAT/GST 0. Reads a's and b's responses; makes no request.
+ *            1623.13 and VAT/GST 0. Reads a's and b's responses; makes no request.
  *   RA-812e  RA-812b's body with no cookie → 401, so the 200s above are the authenticated answer.
  *
  * Needs the FIXTURE session from shared leg 0300 (scripts/seed-design-studio-e2e.ts); seeds
@@ -37,12 +38,13 @@ const BODY_SLICE = 200;
 const INDICATIVE = " (indicative)";
 const NZ_VAT = "15% on CIF + duty (NZ)";
 const NZ_DUTY = "0% on CIF value (HS 8507.20, NZ) (basis indicative)";
-const US_DUTY = "3.4% (indicative) on FOB value (HS 8507.20, US)";
+const US_DUTY = "3.5% (indicative) on FOB value (HS 8507.20, US)";
 const US_VAT = "0% (indicative) on CIF + duty (US)";
 const CLEARANCE = "Flat fee per shipment (indicative)";
+const BR_NOT_AVAILABLE = "Not available for BR. Consult a customs broker.";
 const NZ_VAT_USD = 7500;
 const NZ_DUTY_USD = 0;
-const US_DUTY_USD = 1576.75;
+const US_DUTY_USD = 1623.13;
 const US_VAT_USD = 0;
 
 interface LineItem {
@@ -166,8 +168,8 @@ function unsupported(c: Calculated | string): LegVerdict {
   for (const name of ["Import Duty", "VAT/GST"]) {
     const item = itemOf(c, name);
     if (typeof item === "string") return item;
-    if (!item.description.includes("not available")) {
-      return `${name} description ${JSON.stringify(item.description)} does not say "not available"`;
+    if (item.description !== BR_NOT_AVAILABLE) {
+      return `${name} description ${JSON.stringify(item.description)} (want ${JSON.stringify(BR_NOT_AVAILABLE)})`;
     }
     if (item.description.includes(INDICATIVE)) {
       return `${name} description ${JSON.stringify(item.description)} gained a rate label`;

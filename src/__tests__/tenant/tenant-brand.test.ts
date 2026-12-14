@@ -42,7 +42,7 @@ function branded(title: string, name: string, url: string | undefined, manifest:
   const description = brandedDescription(title, name);
   return {
     title, description, authors: [{ name }], creator: name, publisher: name,
-    alternates: url ? { canonical: url } : null, manifest,
+    manifest,
     appleWebApp: { capable: true, statusBarStyle: "black-translucent", title },
     openGraph: { type: "website", locale: "en_US", url, title, description, siteName: name },
     twitter: { card: "summary", title, description },
@@ -232,7 +232,7 @@ const EBATT_BASE: Metadata = {
   keywords: ["battery sizing", "hydrogen venting", "IEEE 485", "industrial batteries", "battery calculations",
     "engineering tools", "electrical engineering"],
   authors: [{ name: "eBatt.ai Team" }], creator: "eBatt.ai", publisher: "eBatt.ai",
-  alternates: { canonical: "https://ebatt.ai" }, manifest: "/manifest.json",
+  manifest: "/manifest.json",
   appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "eBatt.ai" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
   openGraph: {
@@ -263,10 +263,11 @@ describe("white-label metadata (EBATT-615)", () => {
     expect(description).toBe("Kereru Power Standby DC Power System Configurator.");
     expect(result).toMatchObject({
       title: KERERU_PRODUCT, description, authors: [{ name: "Kereru Power" }], creator: "Kereru Power",
-      publisher: "Kereru Power", alternates: { canonical: KERERU_ORIGIN },
+      publisher: "Kereru Power",
       manifest: "/tenants/kereru/manifest.json", appleWebApp: { title: KERERU_PRODUCT },
       icons: { icon: { url: "/tenants/kereru/icon.svg", type: "image/svg+xml" } },
     });
+    expect(result).not.toHaveProperty("alternates");
     expect(result.openGraph).toEqual({
       type: "website", locale: "en_US", url: KERERU_ORIGIN, title: KERERU_PRODUCT, description, siteName: "Kereru Power",
     });
@@ -290,7 +291,7 @@ describe("white-label metadata (EBATT-615)", () => {
 
   it("should omit the canonical and og:url when the tenant domain is malformed", () => {
     const result = brandMetadata(EBATT_BASE, { ...FIXTURE_BRAND, displayName: "Acme", origin: null });
-    expect(result.alternates).toBeNull();
+    expect(result).not.toHaveProperty("alternates");
     expect(result.openGraph).toHaveProperty("url", undefined);
     expect(JSON.stringify(result)).not.toMatch(/ebatt/i);
   });

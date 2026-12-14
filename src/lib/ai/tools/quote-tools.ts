@@ -8,6 +8,7 @@
  * No caching: each invocation creates a new draft quote. Caching would return stale IDs.
  */
 import { tool } from "ai";
+import { noteDataToolFailure } from "@/lib/ai/tool-failure";
 import { z } from "zod";
 import type { AIEnv } from "../provider";
 import type { AuthedToolActor } from "./tool-actor";
@@ -332,9 +333,7 @@ export function createQuoteTools(
             ...(projectRecord ? { projectRecord } : {}),
           };
         } catch (err) {
-          return {
-            error: `Failed to create quote request: ${err instanceof Error ? err.message : String(err)}`,
-          };
+          return { error: noteDataToolFailure("generateQuoteRequest", err) };
         }
       },
     }),
@@ -369,9 +368,7 @@ export function createQuoteTools(
 
           return await matchManufacturersForQuote(env.DB, criteria);
         } catch (err) {
-          return {
-            error: `Failed to match manufacturers: ${err instanceof Error ? err.message : String(err)}`,
-          };
+          return { error: noteDataToolFailure("matchManufacturers", err) };
         }
       },
     }),

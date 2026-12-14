@@ -3,11 +3,31 @@
  * Tests prompt construction, R2 key generation, and extraction interface.
  * Actual Claude API calls are NOT tested here (integration test scope).
  */
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import {
   buildExtractionPrompt,
   generateR2Key,
+  extractBatterySpecs,
 } from "@/lib/ai/tools/datasheet-tools";
+import { failureSentence } from "@/lib/project-documents/extraction-failure";
+
+// EBATT-983: the failure case must not call Anthropic. The spread keeps the real
+// `generateObject` type surface for the module under test.
+vi.mock("ai", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("ai")>()),
+  generateObject: vi.fn(),
+}));
+
+import { generateObject } from "ai";
+
+/** The AI SDK's 401 shape; `extractionFailureCode` reads `statusCode` by shape. */
+function providerAuthError(): Error {
+  return Object.assign(new Error("invalid x-api-key"), { statusCode: 401 });
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("buildExtractionPrompt", () => {
   it("should include manufacturer name", () => {
@@ -98,5 +118,34 @@ describe("generateR2Key", () => {
     const now = new Date();
     const expectedPrefix = `datasheets/${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
     expect(key.startsWith(expectedPrefix)).toBe(true);
+  });
+});
+
+describe("extractBatterySpecs failure (EBATT-983)", () => {
+  it("returns the coded neutral result and logs provider_auth on a 401", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(generateObject).mockReset().mockRejectedValueOnce(providerAuthError());
+
+    const result = await extractBatterySpecs("key", new ArrayBuffer(4), {
+      manufacturer_name: "Test",
+    });
+
+    expect(result).toEqual({
+      success: false,
+      code: "provider_auth",
+      error: failureSentence("provider_auth"),
+    });
+    expect(JSON.stringify(result)).not.toContain("x-api-key");
+    const lines = spy.mock.calls.map(
+      ([line]) => JSON.parse(String(line)) as Record<string, unknown>,
+    );
+    expect(lines).toContainEqual(
+      expect.objectContaining({
+        event: "ai_tool_error",
+        tool: "extractBatterySpecs",
+        kind: "model",
+        code: "provider_auth",
+      }),
+    );
   });
 });

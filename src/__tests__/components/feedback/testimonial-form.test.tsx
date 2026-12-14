@@ -243,7 +243,8 @@ describe("EBATT-970 Sprint 2 — TestimonialForm", () => {
     const found = marks();
     expect(found).toHaveLength(1);
     expect(found[0]).toHaveTextContent("passed inspection");
-    expect(found[0]).toHaveClass("bg-red-500/40", "text-transparent");
+    expect(found[0]).toHaveClass("bg-red-500/40", "text-white");
+    expect(found[0]).not.toHaveClass("text-transparent");
   });
 
   it("case 16: safety, savings and superlatives mark; a company name does not", () => {
@@ -276,10 +277,28 @@ describe("EBATT-970 Sprint 2 — TestimonialForm", () => {
     fireEvent.change(wordsBox(), { target: { value: body } });
     const found = marks();
     expect(found).toHaveLength(1);
-    expect(found[0]).toHaveClass("bg-pink-500/40", "text-transparent");
+    expect(found[0]).toHaveClass("bg-pink-500/40", "text-white");
     expect(found[0]).toHaveTextContent("Acme");
+    for (const mark of found) expect(mark).not.toHaveClass("text-transparent");
 
     fireEvent.change(wordsBox(), { target: { value: "Acme cells worked badly" } });
+    expect(marks()).toHaveLength(0);
+  });
+
+  it("case 17b: a leading space clears the server's names span instead of shifting it", () => {
+    const body = "Acme cells worked well";
+    renderForm({
+      serverRefusal: {
+        body,
+        matches: [{ class: "names", start: 0, end: 4, text: "Acme" }],
+      },
+    });
+    fireEvent.change(wordsBox(), { target: { value: body } });
+    expect(marks()).toHaveLength(1);
+    expect(marks()[0]).toHaveTextContent("Acme");
+    expect(marks()[0]).toHaveClass("bg-pink-500/40", "text-white");
+
+    fireEvent.change(wordsBox(), { target: { value: " Acme cells worked well" } });
     expect(marks()).toHaveLength(0);
   });
 
@@ -382,13 +401,14 @@ describe("EBATT-970 Sprint 2 — TestimonialForm", () => {
     expect(live).toHaveLength(4);
     expect(live.map((mark) => mark.className)).toEqual(
       expect.arrayContaining([
-        "bg-red-500/40 text-transparent",
-        "bg-orange-500/40 text-transparent",
-        "bg-yellow-500/40 text-transparent",
-        "bg-purple-500/40 text-transparent",
+        "bg-red-500/40 text-white",
+        "bg-orange-500/40 text-white",
+        "bg-yellow-500/40 text-white",
+        "bg-purple-500/40 text-white",
       ]),
     );
     for (const mark of live) expect(body).toContain(mark.textContent ?? "");
+    for (const mark of live) expect(mark).not.toHaveClass("text-transparent");
     cleanup();
 
     const start = body.indexOf("Northvolt");
@@ -405,7 +425,8 @@ describe("EBATT-970 Sprint 2 — TestimonialForm", () => {
 
     const server = marks();
     expect(server).toHaveLength(5);
-    expect(server.map((mark) => mark.className)).toContain("bg-pink-500/40 text-transparent");
+    expect(server.map((mark) => mark.className)).toContain("bg-pink-500/40 text-white");
     for (const mark of server) expect(body).toContain(mark.textContent ?? "");
+    for (const mark of server) expect(mark).not.toHaveClass("text-transparent");
   });
 });

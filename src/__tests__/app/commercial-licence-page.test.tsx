@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import CommercialLicencePage, { metadata } from "@/app/commercial-licence/page";
+vi.mock("server-only", () => ({}));
+vi.mock("next/headers", () => ({ headers: async () => new Headers({ host: "ebatt.ai" }) }));
+
+import CommercialLicencePage, { generateMetadata } from "@/app/commercial-licence/page";
 
 // EBATT-579. Spec §4.4, spelled out here on purpose: importing the strings from the page would
 // pin nothing. A copy change is a plan change and edits the page, this test and the probe
@@ -136,7 +139,8 @@ describe("/commercial-licence (EBATT-579)", () => {
     ]);
   });
 
-  it("should carry the title, description, canonical URL and matching openGraph fields", () => {
+  it("should carry the title, description, canonical URL and matching openGraph fields", async () => {
+    const metadata = await generateMetadata();
     expect(metadata.title).toBe(TITLE);
     expect(metadata.description).toBe(DESCRIPTION);
     expect(metadata.alternates?.canonical).toBe(CANONICAL);

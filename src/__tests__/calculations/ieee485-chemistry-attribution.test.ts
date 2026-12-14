@@ -21,6 +21,7 @@ import {
   isIeee485Scoped,
   outOfScopeChemistryNotes,
 } from "@/lib/calculations/shared/ieee485-chemistry-scope";
+import * as scopeModule from "@/lib/calculations/shared/ieee485-chemistry-scope";
 import type {
   IEEE485BatteryType,
   IEEE485Result,
@@ -97,21 +98,28 @@ describe("EBATT-763 out-of-scope chemistries carry no IEEE 485 attribution", () 
   );
 
   it.each(ENGINE_OUT_OF_SCOPE)(
-    "should emit an uncited temperature note for %s at 30 °C and none at 25 °C",
+    "should emit no derating temperature note at 25 or 30 °C and an uncited one at -10 °C for %s",
     (chemistry) => {
-      const warm = size(chemistry, 480, 30);
-      const tempNote = warm.find((n) =>
+      // EBATT-964 Sprint 5: a NiCd result has no temperature note at or above the
+      // 20 °C rating basis — no derating factor is applied there. The old
+      // lead-acid-table note at 30 °C is gone.
+      for (const temperature of [25, 30]) {
+        expect(
+          size(chemistry, 480, temperature).some((n) =>
+            n.startsWith("Temperature correction factor"),
+          ),
+          `${chemistry} @ ${temperature} °C must carry no derating note`,
+        ).toBe(false);
+      }
+
+      const cold = size(chemistry, 480, -10);
+      const tempNote = cold.find((n) =>
         n.startsWith("Temperature correction factor"),
       );
-      expect(tempNote, `no temperature note for ${chemistry} @ 30 °C`).toBeDefined();
-      expect(tempNote).toMatch(
-        /^Temperature correction factor \d\.\d{3} applied\.$/,
+      expect(tempNote, `no temperature note for ${chemistry} @ -10 °C`).toBe(
+        "Temperature correction factor 1.250 applied.",
       );
-
-      const reference = size(chemistry, 480, 25);
-      expect(
-        reference.some((n) => n.startsWith("Temperature correction factor")),
-      ).toBe(false);
+      expect(tempNote).not.toMatch(ATTRIBUTION);
     },
   );
 
@@ -184,13 +192,23 @@ describe("EBATT-763 scope module", () => {
     expect(GENERIC_ESTIMATE_LABEL.endsWith(".")).toBe(false);
   });
 
-  it("should add the IEEE 1115 note for nicad only", () => {
+  it("should return one label for every out-of-scope chemistry", () => {
+    // EBATT-993: NiCd carries its own IEEE 1115 block (EBATT-964), so the
+    // fallback no longer emits a second, "not implemented" note for it.
     expect(outOfScopeChemistryNotes("nicad")).toEqual([
       "Generic estimate, not IEEE 485 and not manufacturer data",
-      "NiCd sizing belongs to IEEE Std 1115, which eBatt does not implement yet.",
     ]);
     expect(outOfScopeChemistryNotes("lithium")).toEqual([
       "Generic estimate, not IEEE 485 and not manufacturer data",
     ]);
+  });
+
+  it("should carry no does-not-implement string anywhere in the module", () => {
+    const strings = Object.values(scopeModule).filter(
+      (value): value is string => typeof value === "string",
+    );
+    expect(strings.length, "the module exported no strings — scan is vacuous")
+      .toBeGreaterThan(0);
+    expect(strings.join(" ")).not.toContain("does not implement");
   });
 });

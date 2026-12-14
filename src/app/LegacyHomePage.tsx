@@ -4,11 +4,22 @@ import EnergyEffects from "@/components/landing/EnergyEffects";
 import JsonLd from "@/components/seo/JsonLd";
 import WhatEngineersSay from "@/components/testimonials/WhatEngineersSay";
 import { homepageJsonLd } from "@/lib/seo/calculator-offer";
+import {
+  organizationJsonLd,
+  structuredDataGraph,
+  websiteJsonLd,
+} from "@/lib/seo/schema";
+
+const HOME_JSON_LD = structuredDataGraph([
+  organizationJsonLd(),
+  websiteJsonLd(),
+  homepageJsonLd,
+]);
 
 export default function LegacyHomePage() {
   return (
     <>
-      <JsonLd data={homepageJsonLd} />
+      <JsonLd data={HOME_JSON_LD} />
       {/* Fixed viewport backdrop — globe + effects
           On iOS Safari / touch devices, position:fixed inside scrollable
           containers causes rendering glitches. Use absolute positioning
@@ -125,7 +136,7 @@ export default function LegacyHomePage() {
                   </div>
                   <div>
                     <h3 className="text-xl font-semibold text-slate-100 mb-3">
-                      IEEE 485 Battery Sizing
+                      Standby Battery Sizing
                     </h3>
                     <p className="text-slate-400 mb-4">
                       Procurement-agnostic battery sizing that works with any
@@ -134,7 +145,8 @@ export default function LegacyHomePage() {
                       submittal.
                     </p>
                     <ul className="text-sm text-slate-500 space-y-1">
-                      <li>• IEEE 485-2020 compliant calculations</li>
+                      <li>• Lead-acid per IEEE 485-2020, NiCd per IEEE 1115-2025</li>
+                      <li>• Lithium (LFP) standby sizing</li>
                       <li>• Any manufacturer &mdash; no vendor lock-in</li>
                       <li>• Temperature correction &amp; load profiles</li>
                       <li>• Professional PDF sizing reports</li>

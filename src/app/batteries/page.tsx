@@ -1,24 +1,26 @@
 import type { Metadata } from "next";
 import BatteryTableClient from "@/components/batteries/BatteryTableClient";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Battery Database — VRLA, LiFePO4, NiCd Specifications | eBatt.ai",
+const PAGE_METADATA: Metadata = {
+  title: "Battery Database — VRLA, VLA and LiFePO4 Specifications | eBatt.ai",
   description:
-    "Browse industrial battery specifications. VRLA, LiFePO4, and NiCd batteries with discharge rate data, voltage ranges, and capacity details.",
-  alternates: {
-    canonical: "https://ebatt.ai/batteries",
-  },
+    "Browse industrial battery specifications. VRLA, VLA, and LiFePO4 batteries with discharge rate data, voltage ranges, and capacity details.",
   openGraph: {
     title: "Battery Database | eBatt.ai",
     description:
-      "Browse industrial battery specifications. VRLA, LiFePO4, and NiCd batteries with discharge rate data.",
+      "Browse industrial battery specifications. VRLA, VLA, and LiFePO4 batteries with discharge rate data.",
     url: "https://ebatt.ai/batteries",
     siteName: "eBatt.ai",
     type: "website",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...PAGE_METADATA, ...(await pageMetadata({ path: "/batteries" })) };
+}
 
 export default function BatteriesPage() {
   return <BatteryTableClient />;

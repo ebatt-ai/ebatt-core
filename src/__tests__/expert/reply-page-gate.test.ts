@@ -54,11 +54,14 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
+vi.mock("server-only", () => ({}));
+
 vi.mock("next/headers", () => ({
   cookies: async () => ({
     get: (_name: string) =>
       mocks.cookieValue === undefined ? undefined : { value: mocks.cookieValue },
   }),
+  headers: vi.fn(),
 }));
 
 vi.mock("@/lib/auth/session", () => ({
@@ -75,7 +78,7 @@ vi.mock("@/app/expert-queue/[id]/ExpertReplyClient", () => ({
   },
 }));
 
-import ExpertReplyPage from "@/app/expert-queue/[id]/page";
+import ExpertReplyPage, { generateMetadata } from "@/app/expert-queue/[id]/page";
 
 /** Minimal `getSession()` return shape — only `.user.role` and the name fields
  *  are read by the page (`page.tsx:52-59`). */
@@ -173,5 +176,14 @@ describe("expert reply detail page — EBATT-287 role allowlist", () => {
 
     await expectRedirectTo(LOGIN_REDIRECT);
     expect(mocks.getSession).toHaveBeenCalledOnce();
+  });
+
+  it("case 6: declares noindex/nofollow, no canonical, and the unchanged title (EBATT-995)", async () => {
+    const metadata = await generateMetadata();
+
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(metadata.alternates).toBeUndefined();
+    expect(metadata.title).toBe("Expert Reply | eBatt.ai");
+    expect(metadata.description).toBe("Compose and submit an expert reply.");
   });
 });

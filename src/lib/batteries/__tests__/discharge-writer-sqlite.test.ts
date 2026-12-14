@@ -21,6 +21,8 @@ import type { D1Database } from "@/lib/cloudflare-types";
 import { importDischargeRates } from "@/lib/import-export/import-engine";
 import { upsertBattery } from "../catalogue-writer";
 import {
+  CatalogueRateQualityError,
+  CATALOGUE_RATE_WATTS_CAUSE,
   DISCHARGE_LAPSE_NOTE,
   SyntheticDischargeSeriesError,
   replaceDischargeRates,
@@ -328,5 +330,105 @@ describe("EBATT-764 DR-SYN-001 in replaceDischargeRates (real SQLite)", () => {
     await replaceDischargeRates(d1, id, twoPoint);
 
     expect(storedRates(id)).toEqual(sorted(twoPoint));
+  });
+});
+
+/** A battery with `rates` stored and no review record; chemistry and capacity are explicit. */
+async function seedBattery(
+  modelName: string,
+  chemistry: string,
+  capacityAh: number,
+  rates: readonly DischargeRateWrite[],
+): Promise<number> {
+  const { id } = await upsertBattery(d1, {
+    ...BASE,
+    model_name: modelName,
+    chemistry,
+    nominal_capacity_ah: capacityAh,
+  });
+  await d1.batch(
+    rates.map((r) =>
+      d1
+        .prepare(
+          "INSERT INTO discharge_rates (battery_id, end_voltage_vpc, duration_minutes, amps) VALUES (?, ?, ?, ?)",
+        )
+        .bind(id, r.end_voltage_vpc, r.duration_minutes, r.amps),
+    ),
+  );
+  return id;
+}
+
+describe("EBATT-994 catalogue-rate refusal in replaceDischargeRates (real SQLite)", () => {
+  const STORED_LOW: DischargeRateWrite[] = [{ end_voltage_vpc: 1.8, duration_minutes: 600, amps: 9.5 }];
+
+  it("test 3: should refuse a VRLA 1.9x series and leave the stored table byte-identical", async () => {
+    const id = await seedBattery("EB994-WATTS", "VRLA", 100, STORED_LOW);
+    const before = storedRates(id);
+
+    const error: unknown = await replaceDischargeRates(d1, id, [
+      { end_voltage_vpc: 1.8, duration_minutes: 600, amps: 19 },
+    ]).catch((e: unknown) => e);
+
+    expect(error).toBeInstanceOf(CatalogueRateQualityError);
+    expect((error as CatalogueRateQualityError).code).toBe(
+      "catalogue_rate_exceeds_rated_capacity",
+    );
+    const message = (error as Error).message;
+    expect(message).toContain("EB994-WATTS");
+    expect(message).toContain("190.0 Ah");
+    expect(message).toContain("100 Ah");
+    expect(message).toContain("600 min");
+    expect(message).toContain("watts per cell");
+    expect(message).toContain(CATALOGUE_RATE_WATTS_CAUSE);
+    expect(storedRates(id)).toEqual(before);
+  });
+
+  it("test 4: should write a 1.15x series", async () => {
+    const id = await seedBattery("EB994-CLEAN", "VRLA", 100, STORED_LOW);
+    const accepted: DischargeRateWrite[] = [{ end_voltage_vpc: 1.8, duration_minutes: 600, amps: 11.5 }];
+
+    await replaceDischargeRates(d1, id, accepted);
+
+    expect(storedRates(id)).toEqual(sorted(accepted));
+  });
+
+  it("test 5: should never refuse a NiCd series, whatever the implied Ah", async () => {
+    const id = await seedBattery("EB994-NICD", "NiCd", 100, STORED_LOW);
+    const nickel: DischargeRateWrite[] = [{ end_voltage_vpc: 1.8, duration_minutes: 600, amps: 20 }];
+
+    await replaceDischargeRates(d1, id, nickel);
+
+    expect(storedRates(id)).toEqual(sorted(nickel));
+  });
+
+  it("test 6: should judge VLA like VRLA", async () => {
+    const id = await seedBattery("EB994-VLA", "VLA", 100, STORED_LOW);
+    const before = storedRates(id);
+
+    await expect(
+      replaceDischargeRates(d1, id, [{ end_voltage_vpc: 1.8, duration_minutes: 600, amps: 20 }]),
+    ).rejects.toBeInstanceOf(CatalogueRateQualityError);
+
+    expect(storedRates(id)).toEqual(before);
+  });
+
+  it("test 14: should report the refusal through importDischargeRates and write no rows", async () => {
+    const id = await seedBattery("EB994-IMPORT", "VRLA", 100, STORED_LOW);
+    const before = storedRates(id);
+    const csv = [
+      "model_name,end_voltage_vpc,duration_minutes,amps",
+      "EB994-IMPORT,1.8,600,19",
+      "",
+    ].join("\n");
+
+    const result = await importDischargeRates(d1, csv, "ebatt");
+
+    expect(result.imported).toBe(0);
+    expect(result.skipped).toBe(1);
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0].row).toBe(2);
+    expect(result.errors[0].message).toContain("190.0 Ah");
+    expect(result.errors[0].message).toContain("watts per cell");
+    expect(storedRates(id)).toEqual(before);
   });
 });

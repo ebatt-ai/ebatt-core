@@ -188,6 +188,12 @@ export default function BatteryDetailClient() {
                 : "—"
             }
           />
+          <SpecItem
+            label="Rating basis"
+            value={battery.rating_basis
+              ? `${battery.rating_basis.capacity_rate_hours} h to ${battery.rating_basis.end_cell_voltage} V/cell at ${battery.rating_basis.capacity_ref_temp_c} °C`
+              : "—"}
+          />
         </div>
       </div>
 

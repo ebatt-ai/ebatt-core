@@ -6,26 +6,30 @@ import {
   TYPICAL_ORDER_OF_DOCUMENTS,
   orderOfDocumentsLines,
 } from "@/lib/legal/order-of-documents";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 const TITLE = TYPICAL_ORDER_OF_DOCUMENTS.title;
 const DESCRIPTION =
   "A typical order of documents for an equipment purchase: which document applies when two disagree, and the rules that go with the order.";
 const LEDE =
   "A typical order. It shows which document usually applies when two of them disagree.";
-const CANONICAL = "https://ebatt.ai/guides/typical-order-of-documents";
+const PAGE_URL = "https://ebatt.ai/guides/typical-order-of-documents";
 
-export const metadata: Metadata = {
+const PAGE_METADATA: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: CANONICAL },
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
-    url: CANONICAL,
+    url: PAGE_URL,
     siteName: "eBatt.ai",
     type: "website",
   },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...PAGE_METADATA, ...(await pageMetadata({ path: "/guides/typical-order-of-documents" })) };
+}
 
 export default function TypicalOrderOfDocumentsPage(): ReactElement {
   const lines = orderOfDocumentsLines();

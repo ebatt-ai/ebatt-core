@@ -90,6 +90,7 @@ export function useFileUpload(
   onSuccess: (result: UploadResult, filename: string) => void,
 ): UseFileUploadReturn {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const uploadingRef = useRef(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   // Null-safe like useActiveProject(): the Assistant also renders in tests with no provider.
@@ -172,6 +173,9 @@ export function useFileUpload(
       // Reset input so re-selecting the same file triggers onChange
       if (fileInputRef.current) fileInputRef.current.value = "";
       if (!file) return;
+      // EBATT-981 (#3344): one pick uploads once. The ref, not `uploading`, is checked because
+      // two change events in one render can both read the stale state value.
+      if (uploadingRef.current) return;
 
       // Client-side MIME validation. Browsers report a blank or
       // "application/vnd.ms-excel" type for .csv, so accept on the name suffix
@@ -193,6 +197,7 @@ export function useFileUpload(
       }
 
       setUploadError(null);
+      uploadingRef.current = true;
       setUploading(true);
 
       try {
@@ -236,6 +241,7 @@ export function useFileUpload(
           err instanceof Error ? err.message : "Upload failed. Please try again.",
         );
       } finally {
+        uploadingRef.current = false;
         setUploading(false);
       }
     },

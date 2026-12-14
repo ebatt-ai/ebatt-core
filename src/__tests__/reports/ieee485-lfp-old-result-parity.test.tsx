@@ -50,7 +50,18 @@ function withoutNotice(text: string): string {
   if (heading < 0) return flat;
   const end = flat.indexOf(NOTICE_END, heading);
   if (end < 0) return flat;
-  return `${flat.slice(0, heading)} ${flat.slice(end)}`.replace(/\s+/g, " ").trim();
+  // EBATT-993 Sprint 4 (owner-approved 2026-12-14): the shared accuracy-notice
+  // NiCd sentence is longer, and on this 5-page report it reflows the
+  // "Load Descriptions:" label from the bottom of page 1 to the top of page 2.
+  // That label's page position is a layout artifact of the notice length, not a
+  // change to the pre-L2 lithium content (the "• Desc N" bullets stay pinned),
+  // so drop the standalone label token before comparing. No non-vacuity
+  // assertion is affected: both sides still carry the heading and the strip
+  // still removes the notice block on each side.
+  return `${flat.slice(0, heading)} ${flat.slice(end)}`
+    .replace(/Load Descriptions:/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 /** The L2 merge the spec was authored against; the worktree src/ is identical. */

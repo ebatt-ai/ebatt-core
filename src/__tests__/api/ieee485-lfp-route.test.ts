@@ -4,9 +4,10 @@
  * The real engine runs through the route: auth, quota and the D1 binding are
  * mocked, and the engine module is an `importOriginal` spy that delegates to the
  * real function (the `equipment-racks-optimize.route.test.ts:33` idiom), so the
- * cases exercise the arithmetic AND the route's 11th positional argument
- * (engine-ieee485.ts:764). The route resolves the per-chemistry margin, so a
- * lithium body that sends none must come back at 1.10 with a "default" source.
+ * cases exercise the arithmetic AND the route's 11th and 12th positional
+ * arguments (engine-ieee485.ts:824, :832). The route resolves the per-chemistry
+ * margin, so a lithium body that sends none must come back at 1.10 with a
+ * "default" source.
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { NextRequest } from "next/server";
@@ -232,11 +233,11 @@ describe("POST ieee485 — the four refusals are 400 validation_error", () => {
   });
 });
 
-describe("POST ieee485 — the 11th positional argument", () => {
-  it("is the lithium query with source default, and the first ten args are unchanged", async () => {
+describe("POST ieee485 — the 11th and 12th positional arguments", () => {
+  it("is the lithium query with source default, the first ten args are unchanged, and the plate type is undefined", async () => {
     await post(lithiumBody(ROW6, 115.2, { cellsInSeries: 36 }));
     const args = mockEngine.mock.calls.at(-1)!;
-    expect(args).toHaveLength(11);
+    expect(args).toHaveLength(12);
     expect(args[0]).toEqual(ROW6);
     expect(args[1]).toBe("lithium");
     expect(args[2]).toBe(25);
@@ -254,6 +255,7 @@ describe("POST ieee485 — the 11th positional argument", () => {
     expect(args[8]).toBe("no-model");
     expect(args[9]).toBeUndefined();
     expect(args[10]).toEqual({ cellsInSeries: 36, designMarginSource: "default" });
+    expect(args[11]).toBeUndefined();
   });
 
   it("marks an entered margin as source entered", async () => {

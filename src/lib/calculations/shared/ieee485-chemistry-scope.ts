@@ -21,10 +21,6 @@ import { IEEE485_ENGINE_VERSION } from "./constants-public";
 export const GENERIC_ESTIMATE_LABEL =
   "Generic estimate, not IEEE 485 and not manufacturer data";
 
-/** Ruling E: NiCd sizing belongs to IEEE 1115, which eBatt does not implement. */
-export const NICAD_IEEE1115_NOTE =
-  "NiCd sizing belongs to IEEE Std 1115, which eBatt does not implement yet.";
-
 /** ADR-016 (j.ii): true only for the chemistries IEEE 485 covers. */
 export function isIeee485Scoped(chemistry: IEEE485BatteryType): boolean {
   // One source for the scope set: EBATT-456 tests chemistry FIRST and
@@ -34,13 +30,15 @@ export function isIeee485Scoped(chemistry: IEEE485BatteryType): boolean {
   );
 }
 
-/** The notes that stand in place of the method note and the Kt note. */
+/**
+ * The notes that stand in place of the method note and the Kt note. EBATT-993:
+ * NiCd now carries its own IEEE Std 1115-2025 block (EBATT-964), so this
+ * fallback covers only a caller that supplies no NiCd note block.
+ */
 export function outOfScopeChemistryNotes(
-  chemistry: IEEE485BatteryType,
+  _chemistry: IEEE485BatteryType,
 ): string[] {
-  return chemistry === "nicad"
-    ? [GENERIC_ESTIMATE_LABEL, NICAD_IEEE1115_NOTE]
-    : [GENERIC_ESTIMATE_LABEL];
+  return [GENERIC_ESTIMATE_LABEL];
 }
 
 /** " per <clause>" for an in-scope chemistry, "" otherwise. */

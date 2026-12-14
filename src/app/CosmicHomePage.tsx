@@ -10,11 +10,22 @@ import { TrustStrip } from "@/components/landing/TrustStrip";
 import HowItWorksStrip from "@/components/landing/HowItWorksStrip";
 import WhatEngineersSay from "@/components/testimonials/WhatEngineersSay";
 import { homepageJsonLd } from "@/lib/seo/calculator-offer";
+import {
+  organizationJsonLd,
+  structuredDataGraph,
+  websiteJsonLd,
+} from "@/lib/seo/schema";
+
+const HOME_JSON_LD = structuredDataGraph([
+  organizationJsonLd(),
+  websiteJsonLd(),
+  homepageJsonLd,
+]);
 
 export default function CosmicHomePage() {
   return (
     <>
-      <JsonLd data={homepageJsonLd} />
+      <JsonLd data={HOME_JSON_LD} />
       {/* Fixed viewport backdrop — globe + effects
           On iOS Safari / touch devices, position:fixed inside scrollable
           containers causes rendering glitches. Use absolute positioning
@@ -124,7 +135,7 @@ export default function CosmicHomePage() {
                   </div>
                   <div>
                     <h3 className="font-display text-xl text-ink-bright mb-3">
-                      IEEE 485 Battery Sizing
+                      Standby Battery Sizing
                     </h3>
                     <p className="text-ink-2 mb-4">
                       Procurement-agnostic battery sizing that works with any
@@ -133,7 +144,8 @@ export default function CosmicHomePage() {
                       submittal.
                     </p>
                     <ul className="text-ink-3 font-mono text-xs space-y-1">
-                      <li>• IEEE 485-2020 compliant calculations</li>
+                      <li>• Lead-acid per IEEE 485-2020, NiCd per IEEE 1115-2025</li>
+                      <li>• Lithium (LFP) standby sizing</li>
                       <li>• Any manufacturer &mdash; no vendor lock-in</li>
                       <li>• Temperature correction &amp; load profiles</li>
                       <li>• Professional PDF sizing reports</li>

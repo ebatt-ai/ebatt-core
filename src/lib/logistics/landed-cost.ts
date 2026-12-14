@@ -26,7 +26,7 @@ import {
   getImportDutyRate,
   getVatGstRate,
   INDICATIVE_LABEL,
-  isSupportedCountry,
+  resolveDestination,
 } from './hs-codes';
 import {
   getValuationBasis,
@@ -74,6 +74,11 @@ const NOT_ESTIMATED_NO_FREIGHT = ' — not estimated (no freight figure)';
 /** Base Freight's description when the caller supplied no freight figure (never "$0.00"). */
 const FREIGHT_NOT_ESTIMATED_DESCRIPTION =
   'Freight not estimated — supply a freight quote to complete the landed cost';
+
+/** The line text for a destination whose rate we do not have (binding behaviour 3). */
+function notAvailableDescription(country: string): string {
+  return `Not available for ${country}. Consult a customs broker.`;
+}
 
 interface ValuationAnchor {
   goodsAmount: number;
@@ -213,20 +218,30 @@ export function calculateLandedCost(input: LandedCostInput): LandedCostBreakdown
 
   // 4. Import duty — the destination's valuation basis decides the base (K2.2).
   const hsCode = getHsCode(chemistry);
-  const dutyRate = getImportDutyRate(hsCode, destinationCountry);
-  const valuation = getValuationBasis(destinationCountry);
+  const destination = resolveDestination(destinationCountry);
+  const dutyRate = getImportDutyRate(hsCode, destinationCountry); // number | null
+  // The valuation basis is a property of the destination's tariff, so GB uses UK's
+  // and a member state uses EU's — not the raw code, which has no basis row.
+  const valuation = getValuationBasis(destination.duty ?? undefined);
   const dutyBasis: ValuationBasis = valuation?.basis ?? 'CIF';
-  // A 0% rate is provably 0 for any base, so it is an amount, not an "unknown".
+  // A genuine 0% rate is provably 0 for any base; a missing rate is null, never 0.
   const dutyBaseAmount = dutyBasis === 'FOB' ? goodsAmount : cifAmount;
   const dutyAmount =
-    dutyRate === 0 ? 0 : dutyBaseAmount != null ? roundUsd(dutyBaseAmount * (dutyRate / 100)) : null;
+    dutyRate === null
+      ? null
+      : dutyRate === 0
+        ? 0
+        : dutyBaseAmount != null
+          ? roundUsd(dutyBaseAmount * (dutyRate / 100))
+          : null;
   const basisLabel =
     valuation !== null && !valuation.sourced ? VALUATION_BASIS_INDICATIVE_LABEL : '';
-  const dutyDescription = isSupportedCountry(destinationCountry)
-    ? `${formatDutyRate(dutyRate, destinationCountry)} on ${dutyBasis} value (HS ${hsCode}, ${destinationCountry})${basisLabel}${
-        dutyAmount == null ? NOT_ESTIMATED_NO_FREIGHT : ''
-      }`
-    : `0% — duty rate not available for ${destinationCountry}. Consult customs broker.`;
+  const dutyDescription =
+    dutyRate === null
+      ? notAvailableDescription(destinationCountry)
+      : `${formatDutyRate(dutyRate, destinationCountry)} on ${dutyBasis} value (HS ${hsCode}, ${destinationCountry})${basisLabel}${
+          dutyAmount == null ? NOT_ESTIMATED_NO_FREIGHT : ''
+        }`;
   lineItems.push({
     component: 'Import Duty',
     amount: dutyAmount,
@@ -234,14 +249,25 @@ export function calculateLandedCost(input: LandedCostInput): LandedCostBreakdown
   });
 
   // 5. VAT/GST — charged on CIF + duty; the rate carries the indicative label unless cited (K2.4).
-  const taxRate = getVatGstRate(destinationCountry);
+  const taxRate = getVatGstRate(destinationCountry); // number | null
   const taxAmount =
-    taxRate === 0 ? 0 : cifAmount != null && dutyAmount != null ? roundUsd((cifAmount + dutyAmount) * (taxRate / 100)) : null;
-  const taxDescription = isSupportedCountry(destinationCountry)
-    ? `${formatVatRate(taxRate, destinationCountry)} on CIF + duty (${destinationCountry})${
-        taxAmount == null ? NOT_ESTIMATED_NO_FREIGHT : ''
-      }`
-    : `0% — tax rate not available for ${destinationCountry}. Consult customs broker.`;
+    taxRate === null || dutyAmount === null
+      ? null
+      : taxRate === 0
+        ? 0
+        : cifAmount != null
+          ? roundUsd((cifAmount + dutyAmount) * (taxRate / 100))
+          : null;
+  const taxDescription =
+    taxRate === null
+      ? notAvailableDescription(destinationCountry)
+      : `${formatVatRate(taxRate, destinationCountry)} on CIF + duty (${destinationCountry})${
+          taxAmount == null
+            ? dutyRate === null
+              ? ' — duty not available'
+              : NOT_ESTIMATED_NO_FREIGHT
+            : ''
+        }`;
   lineItems.push({
     component: 'VAT/GST',
     amount: taxAmount,
@@ -289,8 +315,11 @@ export function calculateLandedCost(input: LandedCostInput): LandedCostBreakdown
     notEstimated,
     currency: 'USD',
     hsCode,
-    dutyRatePercent: dutyRate,
-    taxRatePercent: taxRate,
+    // Requirement 3 allows these to stay numeric: an unavailable rate records 0 here and
+    // every display surface decides "not available" from the resolved country
+    // (hs-codes.formatDutyRate / formatVatRate), never from this number.
+    dutyRatePercent: dutyRate ?? 0,
+    taxRatePercent: taxRate ?? 0,
     disclaimer: DISCLAIMER,
   };
 }

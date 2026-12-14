@@ -58,6 +58,18 @@ describe("IEEE 485 accuracy notice", () => {
     // Still true of the new body — the procurement caveat is the one sentence
     // that survives the rewrite unchanged.
     expect(body).toMatch(/independently verified/i);
+    // EBATT-993 Sprint 4 (owner-approved 2026-12-14): the NiCd clause now states
+    // the printed-rows preference and the IEEE Std 1115-2025 method.
+    expect(body).toContain(
+      "the selected product's own printed discharge table where eBatt holds it",
+    );
+    expect(body).toContain(
+      "NiCd is sized by the IEEE Std 1115-2025 method, outside the scope of IEEE 485.",
+    );
+    // The retired generic-table-only sentence must be gone.
+    expect(body).not.toContain(
+      "For NiCd the factor is a generic table not validated against manufacturer data",
+    );
   });
 
   it("no longer asserts the two defects that were closed on 2026-09-12", () => {

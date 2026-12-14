@@ -141,6 +141,29 @@ describe("searchBatteries tool", () => {
     expect(b).not.toHaveProperty("dimensions");
     expect(b).not.toHaveProperty("weight_kg");
     expect(b).not.toHaveProperty("design_life_years");
+    // EBATT-990: a basis-less summary carries no rating_note field at all.
+    expect(b).not.toHaveProperty("rating_note");
+  });
+
+  it("should carry the exact rating_note for a 20-hour printed rating (EBATT-990)", async () => {
+    const battery20h = {
+      ...SAMPLE_BATTERY,
+      model_name: "12-100G",
+      rating_basis: { capacity_rate_hours: 20, end_cell_voltage: 1.75, capacity_ref_temp_c: 20 },
+    };
+    mockSearchBatteries.mockResolvedValue({
+      batteries: [battery20h],
+      pagination: { page: 1, limit: 10, total: 1, total_pages: 1 },
+    });
+
+    const result = await tools.searchBatteries.execute!(
+      { chemistry: "VRLA", limit: 10 },
+      { toolCallId: "test", messages: [], abortSignal: undefined as any },
+    );
+
+    expect((result as any).batteries[0].rating_note).toBe(
+      "Rated 100 Ah at 20 h to 1.75 V/cell at 20 °C; compared on the printed rating, not a 10-hour rating.",
+    );
   });
 
   it("should pass query params to searchBatteries", async () => {

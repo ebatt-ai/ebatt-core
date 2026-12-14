@@ -81,6 +81,7 @@ import {
   IEEE485_KT_PROVENANCE_PREFIX,
 } from "../src/lib/calculations/shared/constants-public";
 import { GENERIC_ESTIMATE_LABEL } from "../src/lib/calculations/shared/ieee485-chemistry-scope";
+import { NICAD_METHOD_NOTE_TABLE } from "../src/lib/calculations/shared/nicad-method";
 
 // Force module scope (no shared global with sibling scripts/ files).
 export {};
@@ -103,9 +104,6 @@ const IEEE485_ATTRIBUTION = /IEEE Std 485|§\s*\d/;
 /** R8 — the temperature note, emitted only when `temperature !== 25`. */
 const TEMPERATURE_NOTE =
   /^Temperature correction factor \d\.\d{3} applied per §6\.3\.2\.$/;
-/** R8b (EBATT-763) — the out-of-scope temperature note, with no clause cite. */
-const UNCITED_TEMPERATURE_NOTE =
-  /^Temperature correction factor \d\.\d{3} applied\.$/;
 /**
  * EBATT-782 (#714) — the exact Kt note per scoped leg. The prefix is imported (it is
  * the shipped method clause); each tier phrase is RETYPED, so a drift in the
@@ -303,9 +301,10 @@ async function main(): Promise<void> {
     );
 
     // L2/L3 emit 4 (method, Kt, margin, temperature @ 30 °C); L5 emits 4 too
-    // (method, Kt, margin, floor disclosure @ 25 °C); L1 (nicad) emits 4 (label,
-    // IEEE 1115 note, margin, temperature). EBATT-912 Sprint 3: L4 (lithium)
-    // emits NO compliance notes at all and carries the LFP-1 block instead.
+    // (method, Kt, margin, floor disclosure @ 25 °C); L1 (nicad) emits 6 (label,
+    // IEEE 1115 method, margin, ageing, state of charge, constant potential —
+    // EBATT-964 Sprint 5; it carried 4 before that sprint). EBATT-912 Sprint 3:
+    // L4 (lithium) emits NO compliance notes at all and carries the LFP-1 block.
     if (leg.id.startsWith("L4")) {
       check(
         `R3 ${leg.id} result.complianceNotes is empty and lithiumSizing is present`,
@@ -418,16 +417,19 @@ async function main(): Promise<void> {
     `got ${JSON.stringify(tempNote)}; notes=${JSON.stringify(l2?.notes).slice(0, 400)}`,
   );
 
-  // R8b (L1, EBATT-763) — the out-of-scope temperature note still EXISTS at 30 °C
-  // (non-vacuity) and carries no clause cite.
+  // R8b (L1, EBATT-964 Sprint 5) — at 30 °C (at or above the 20 °C NiCd rating
+  // basis) no derating factor is applied, so no temperature note exists. Assert
+  // the Sprint-5 method note instead, so the absence check is not vacuous.
   const l1 = observed.get("L1 nicad@30°C");
   const l1TempNote = l1?.notes.find((n) =>
     n.startsWith("Temperature correction factor"),
   );
   check(
-    `R8b L1 emits a temperature note with no clause cite`,
-    l1TempNote !== undefined && UNCITED_TEMPERATURE_NOTE.test(l1TempNote),
-    `got ${JSON.stringify(l1TempNote)}; notes=${JSON.stringify(l1?.notes).slice(0, 400)}`,
+    `R8b L1 carries the IEEE 1115 method note and no temperature note at 30 °C`,
+    l1 !== undefined &&
+      l1.notes.includes(NICAD_METHOD_NOTE_TABLE) &&
+      l1TempNote === undefined,
+    `tempNote=${JSON.stringify(l1TempNote)}; notes=${JSON.stringify(l1?.notes).slice(0, 400)}`,
   );
 
   // R9 (L5) = RA-2 — the floored branch survives the reword as a BRANCH. Both the

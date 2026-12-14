@@ -12,6 +12,7 @@ import type { BatteryRow, DischargeRateMap } from "@/lib/batteries/schemas";
 import type { SelectionResult, RankedBattery, Score } from "@/lib/batteries/selection-schemas";
 import { scoreColor, scoreBgColor, ScoreBar } from "@/components/shared/ScoreBar";
 import NoMatchesNotice, { ExclusionExplanations } from "@/components/batteries/NoMatchesNotice";
+import { offReferenceRatingNote } from "@/lib/batteries/selection-reasoning";
 
 interface BatterySelectionResultsProps {
   result: SelectionResult | null;
@@ -109,6 +110,9 @@ function RecommendationCard({
 }): React.ReactElement {
   const [showReasoning, setShowReasoning] = useState(false);
   const { battery, score, configuration, reasoning } = ranked;
+  // EBATT-990: the reasoning list is collapsed by default, so the rating-basis
+  // disclosure must also sit in the always-visible grid.
+  const ratingNote = offReferenceRatingNote(battery);
 
   return (
     <div className={`rounded-xl border p-4 ${scoreBgColor(score.composite)}`}>
@@ -131,6 +135,12 @@ function RecommendationCard({
         </div>
         <div className="text-slate-400">Capacity margin</div>
         <div className="text-slate-200">+{configuration.capacityMarginPercent.toFixed(1)}%</div>
+        {ratingNote !== null && (
+          <>
+            <div className="text-slate-400">Rating basis</div>
+            <div className="text-slate-200">{ratingNote}</div>
+          </>
+        )}
         {configuration.totalWeightKg !== null && (
           <>
             <div className="text-slate-400">Total weight</div>
@@ -176,6 +186,8 @@ function AlternativeCard({
 }): React.ReactElement {
   const [expanded, setExpanded] = useState(false);
   const { battery, score, configuration } = ranked;
+  // EBATT-990: same disclosure in the expanded alternative body.
+  const ratingNote = offReferenceRatingNote(battery);
 
   return (
     <div className="rounded-lg border border-slate-700 bg-slate-800/50 p-3">
@@ -207,6 +219,12 @@ function AlternativeCard({
             <div className="text-slate-200">{configuration.cellsInSeries}S &times; {configuration.stringsInParallel}P = {configuration.totalUnits} units</div>
             <div className="text-slate-400">Capacity margin</div>
             <div className="text-slate-200">+{configuration.capacityMarginPercent.toFixed(1)}%</div>
+            {ratingNote !== null && (
+              <>
+                <div className="text-slate-400">Rating basis</div>
+                <div className="text-slate-200">{ratingNote}</div>
+              </>
+            )}
             {configuration.totalWeightKg !== null && (
               <>
                 <div className="text-slate-400">Total weight</div>

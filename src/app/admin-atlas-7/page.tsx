@@ -15,6 +15,7 @@
  * so a session of another tenant gets the login redirect a missing one gets.
  * force-dynamic ensures no CDN caching (critical for auth-gated content).
  */
+import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import type { D1Database, KVNamespace } from "@/lib/cloudflare-types";
@@ -24,14 +25,18 @@ import { SESSION_CONFIG } from "@/lib/auth/types";
 import { requirePlatformRole } from "@/lib/api/authorization";
 import { loadActorContext } from "@/lib/orgs/actor-context";
 import { resolveTenantFromHost } from "@/lib/api/tenant";
+import { pageMetadata } from "@/lib/seo/metadata";
 import AtlasReviewClient from "./AtlasReviewClient";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "Atlas Review | eBatt.ai",
-  description: "Super-admin review queue for Atlas manufacturers under review.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata({
+    title: "Atlas Review | eBatt.ai",
+    description: "Super-admin review queue for Atlas manufacturers under review.",
+    index: false,
+  });
+}
 
 const LOGIN_REDIRECT = "/auth/login?returnTo=%2Fadmin-atlas-7";
 

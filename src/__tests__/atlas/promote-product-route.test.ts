@@ -335,3 +335,35 @@ describe("POST /api/v1/admin/atlas/promote-product", () => {
     expect(writeInput.promotion.prior_values_json).not.toBeNull();
   });
 });
+
+describe("POST /api/v1/admin/atlas/promote-product — EBATT-994 catalogue-rate pre-check", () => {
+  const VRLA_CURATION = fullCuration({ chemistry_mapped: "VRLA", corrected_capacity_ah: 100 });
+
+  it("test 11: should refuse a 1.9x VRLA curation with 409 before the manufacturer upsert and the batch", async () => {
+    happy("ra994");
+    mockGetCuration.mockResolvedValue(VRLA_CURATION);
+    mockGetRates.mockResolvedValue([{ end_voltage_vpc: 1.8, duration_minutes: 600, amps: 19 }]);
+
+    const res = await callPromote(req());
+
+    expect(res.status).toBe(409);
+    const data = await res.json();
+    expect(data.error.details.code).toBe("catalogue_rate_exceeds_rated_capacity");
+    expect(data.error.message).toContain("190.0 Ah");
+    expect(data.error.message).toContain("watts per cell");
+    expect(mockUpsertManufacturer).not.toHaveBeenCalled();
+    expect(mockExecuteBatch).not.toHaveBeenCalled();
+    expect(mockMirror).not.toHaveBeenCalled();
+  });
+
+  it("test 11: should let a 1.15x VRLA curation reach the batch", async () => {
+    happy("ra994-clean");
+    mockGetCuration.mockResolvedValue(VRLA_CURATION);
+    mockGetRates.mockResolvedValue([{ end_voltage_vpc: 1.8, duration_minutes: 600, amps: 11.5 }]);
+
+    const res = await callPromote(req());
+
+    expect(res.status).toBe(200);
+    expect(mockExecuteBatch).toHaveBeenCalledTimes(1);
+  });
+});

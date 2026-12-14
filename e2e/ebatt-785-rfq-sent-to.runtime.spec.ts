@@ -4,11 +4,14 @@
  * and never the unranked match list's RANK_HINT or an "NN% match". The browser-free half (API
  * shape, stored rows, no re-match) is the probe scripts/verify-ebatt-785-rfq-sent-to.ts (leg 3330).
  *
- * Test 2 (amendment 5) is an observation of the filing path: a draft with a project files its
- * request document before `onSubmitted`, and the card still shows the draft preview meanwhile. That
- * is the stated residual, not a defect this spec fixes, so the test attaches screenshots and asserts
- * only that "Sent to" is eventually shown. The QUOTE_RFQ document it files stays in the fixture
- * project's register (titled with the RFQ id); afterAll deletes the quote rows only.
+ * Test 2 (amendment 5) was an observation of the filing path: a draft with a project filed its
+ * request document before `onSubmitted`, and the card still showed the draft preview meanwhile.
+ * EBATT-984 closed that residual — the page now learns of the submit at `onSent`, before the first
+ * filing step — and Test 3 pins it: it holds `POST /api/v1/doc-register/save`, asserts "Sent to"
+ * with both vendors while the filing is held, then fails the save and asserts the filing sentence
+ * and Retry with the card still on "Sent to". Test 2 is kept as the shape it had. The QUOTE_RFQ
+ * document a filing-path test files stays in the fixture project's register (titled with the RFQ
+ * id); afterAll deletes the quote rows only.
  *
  * Self-skips unless the Workers-runtime config ran it (E2E_RUNTIME_CONFIG, set by
  * playwright.preview.config.ts) or an external preview URL is provided (E2E_PREVIEW_BASE_URL),
@@ -40,6 +43,10 @@ const VENDORS = [
 const PREVIEW_HEADING = "Manufacturer Match Preview";
 const SEND_BUTTON = "Send to Manufacturers";
 const CONTINUE_BUTTON = "Continue without filing";
+const FILING_STATUS = "Request sent. Filing the project documents…";
+const FAILED_SENTENCE =
+  "Your request was sent. The request document was not filed: Upload failed (500)";
+const SAVE_URL = "**/api/v1/doc-register/save";
 const NOT_AVAILABLE = "Match data not available.";
 const CARD_TIMEOUT_MS = 30_000;
 const FILING_TIMEOUT_MS = 60_000;
@@ -172,5 +179,56 @@ DELETE FROM quote_requests WHERE id IN (${ids});`);
       await attach(page, testInfo, "3-after-continue-without-filing");
     }
     await expect(sentTo).toBeVisible({ timeout: CARD_TIMEOUT_MS });
+  });
+
+  test("EBATT-984: the card shows 'Sent to' while the filing request is held, and after it fails", async ({
+    page,
+  }) => {
+    const quoteId = await createDraft(page, { title: "B-984 held-filing RFQ", projectId: FIXTURE.projectId });
+    await openDraftPreview(page, quoteId);
+
+    let saveIntercepted = false;
+    let releaseSave: () => void = () => undefined;
+    const saveHeld = new Promise<void>((resolve) => {
+      releaseSave = resolve;
+    });
+    await page.route(SAVE_URL, async (route) => {
+      saveIntercepted = true;
+      await saveHeld;
+      await route.fulfill({
+        status: 500,
+        contentType: "application/json",
+        body: JSON.stringify({ success: false, error: { message: "Upload failed (500)" } }),
+      });
+    });
+
+    try {
+      await page.getByRole("button", { name: SEND_BUTTON }).click();
+
+      // The positive anchors: "Sent to" with the stored rows and the filing status, while held.
+      await expectSentToBothVendors(page);
+      await expect(page.getByText(FILING_STATUS)).toBeVisible({ timeout: CARD_TIMEOUT_MS });
+      await expect(page.getByRole("heading", { name: PREVIEW_HEADING })).toHaveCount(0);
+      await expect(page.getByText(RANK_HINT)).toHaveCount(0);
+      await expect(page.getByText(/\d+% match/)).toHaveCount(0);
+      // The claim is only proven once the filing request really reached the intercepted route.
+      await expect.poll(() => saveIntercepted, { timeout: FILING_TIMEOUT_MS }).toBe(true);
+
+      releaseSave();
+
+      await expect(page.getByText(FAILED_SENTENCE)).toBeVisible({ timeout: FILING_TIMEOUT_MS });
+      await expect(page.getByRole("button", { name: "Retry filing" })).toBeVisible();
+      await expectSentToBothVendors(page);
+      await expect(page.getByRole("heading", { name: PREVIEW_HEADING })).toHaveCount(0);
+      await expect(page.getByText(RANK_HINT)).toHaveCount(0);
+
+      await page.getByRole("button", { name: CONTINUE_BUTTON }).click();
+      await expect(page.getByRole("button", { name: CONTINUE_BUTTON })).toHaveCount(0);
+      await expectSentToBothVendors(page);
+      await expect(page.getByRole("heading", { name: PREVIEW_HEADING })).toHaveCount(0);
+    } finally {
+      releaseSave();
+      await page.unroute(SAVE_URL);
+    }
   });
 });

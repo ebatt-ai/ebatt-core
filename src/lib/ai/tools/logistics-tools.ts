@@ -78,7 +78,9 @@ export function createLogisticsTools(_env: AIEnv) {
           .string()
           .length(2)
           .optional()
-          .describe('ISO 3166-1 alpha-2 destination country code (e.g. US)'),
+          .describe(
+            'ISO 3166-1 alpha-2 destination code (e.g. US). Use EU for an EU destination (a member-state code gets the EU duty but no VAT); GB and UK both mean the United Kingdom; any other country has no rates, so report them as not available.',
+          ),
         baseFreightUsd: z
           .number()
           

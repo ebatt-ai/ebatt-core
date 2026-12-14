@@ -30,6 +30,14 @@ import {
   engineVersionLabel,
   reportCarriesIeee485Attribution,
 } from '@/lib/calculations/shared/ieee485-chemistry-scope';
+import {
+  NICAD_METHOD_ITEMS,
+  nicadEngineVersionLabel,
+  nicadKtBasisShort,
+  nicadRatingBasisValue,
+  nicadRecordTitle,
+  nicadResultCarriesMethod,
+} from '@/lib/calculations/shared/nicad-surfaces';
 import { IEEE485RatingBasisPdf } from './IEEE485RatingBasisPdf';
 import { IEEE485ChargeCompensationPdf } from './IEEE485ChargeCompensationPdf';
 import { IEEE485LithiumReportSection, lithiumRecordTitle } from './IEEE485LithiumReportSection';
@@ -119,6 +127,11 @@ export function buildSystemParamsRows(
 ): ReportTableRow[] {
   // EBATT-763 Sprint 2 (#924): lithium and NiCd rows cite no IEEE 485 clause.
   const scoped = reportCarriesIeee485Attribution(specs.type, result.sizingProvenance);
+  // EBATT-993 Sprint 2: a live NiCd result gates on its own 1115 method note, so
+  // a stored pre-964 result keeps the generic record. The efficiency value is not
+  // read by the NiCd method, so it carries the reference-only tag there too.
+  const isNicad =
+    specs.type.trim().toLowerCase() === 'nicad' && nicadResultCarriesMethod(result);
   return [
     { parameter: 'System Voltage', value: `${specs.voltage} V` },
     { parameter: 'Battery Type', value: specs.typeName },
@@ -140,7 +153,7 @@ export function buildSystemParamsRows(
       value: calcs.temperatureFactors.Kt.toFixed(4),
     },
     {
-      parameter: scoped ? `Effective Efficiency (${REFERENCE_ONLY_TAG})` : 'Effective Efficiency',
+      parameter: scoped || isNicad ? `Effective Efficiency (${REFERENCE_ONLY_TAG})` : 'Effective Efficiency',
       value: `${(result.effectiveEfficiency * 100).toFixed(1)}%`,
     },
   ];
@@ -229,6 +242,26 @@ export function buildAssumptionsRows(
   // EBATT-763 Sprint 2 (#924): same six rows, in the same order; lithium and
   // NiCd rows name no IEEE 485 clause and no in-repo Kt data source.
   const scoped = reportCarriesIeee485Attribution(specs.type, result.sizingProvenance);
+  // EBATT-993 Sprint 2: a NiCd result with the EBATT-964 method note names the
+  // 1115 bases it actually used. Gated on the method note so a stored pre-964
+  // result keeps the generic row below.
+  const isNicad =
+    specs.type.trim().toLowerCase() === 'nicad' && nicadResultCarriesMethod(result);
+  if (isNicad) {
+    return [
+      { parameter: 'Calculation Engine Version', value: nicadEngineVersionLabel() },
+      { parameter: 'Kt Basis', value: nicadKtBasisShort(result) },
+      {
+        parameter: 'Temperature Basis',
+        value:
+          `${specs.temperature} °C design temperature; ${nicadRatingBasisValue(result)} rating basis; ` +
+          `manufacturer derating by plate type and discharge time (IEEE Std 1115-2025 6.3.2)`,
+      },
+      { parameter: 'Design Margin Factor (IEEE Std 1115-2025 6.3.3.2)', value: result.designMargin.toFixed(2) },
+      { parameter: 'Aging Factor (IEEE Std 1115-2025 6.3.3.4)', value: result.agingFactor.toFixed(2) },
+      { parameter: 'Temperature Correction Factor (effective Tt ratio)', value: calcs.temperatureFactors.Kt.toFixed(4) },
+    ];
+  }
   if (!scoped) {
     return [
       { parameter: 'Calculation Engine Version', value: engineVersionLabel(false) },
@@ -353,9 +386,13 @@ export const METHOD_ITEMS = [
   'Capacity rating factor (Kt) applied per §6.4.3',
 ];
 
-/** EBATT-763 Sprint 2: the Method items for the record's chemistry scope. */
-export function methodItemsFor(scoped: boolean): readonly string[] {
-  return scoped ? METHOD_ITEMS : GENERIC_METHOD_ITEMS;
+/**
+ * EBATT-763 Sprint 2: the Method items for the record's chemistry scope.
+ * EBATT-993 Sprint 2: a NiCd result gets the IEEE Std 1115-2025 method items; the
+ * default keeps every existing caller and test unchanged.
+ */
+export function methodItemsFor(scoped: boolean, isNicad = false): readonly string[] {
+  return scoped ? METHOD_ITEMS : isNicad ? NICAD_METHOD_ITEMS : GENERIC_METHOD_ITEMS;
 }
 
 /**
@@ -391,6 +428,11 @@ const IEEE485ComplianceCert: React.FC<IEEE485ComplianceCertProps> = ({
   // EBATT-763 Sprint 2 (#924): lithium and NiCd records carry no IEEE 485 title,
   // badge, Method clause or margin clause.
   const scoped = reportCarriesIeee485Attribution(batterySpecs.type, ieee485Result.sizingProvenance);
+  // EBATT-993 Sprint 2: the NiCd title and method apply only to a live result
+  // that carries the EBATT-964 method note, never on the chemistry string alone.
+  const isNicad =
+    batterySpecs.type.trim().toLowerCase() === 'nicad' &&
+    nicadResultCarriesMethod(ieee485Result);
   // EBATT-913 Sprint 2 (operator amendment B3): the switch is the block's
   // presence, never the chemistry string. A stored pre-L2 lithium result has no
   // block and keeps the generic record, exactly as it rendered before this spec.
@@ -406,9 +448,11 @@ const IEEE485ComplianceCert: React.FC<IEEE485ComplianceCertProps> = ({
           metadata={
             lfp
               ? { ...metadata, title: lithiumRecordTitle(lfp.provisional) }
-              : scoped
-                ? metadata
-                : { ...metadata, title: GENERIC_ESTIMATE_RECORD_TITLE }
+              : isNicad
+                ? { ...metadata, title: nicadRecordTitle() }
+                : scoped
+                  ? metadata
+                  : { ...metadata, title: GENERIC_ESTIMATE_RECORD_TITLE }
           }
           badgeLabel={scoped && !lfp ? undefined : 'Calculation Record'}
         />
@@ -432,7 +476,7 @@ const IEEE485ComplianceCert: React.FC<IEEE485ComplianceCertProps> = ({
             this document reports what was computed (EBATT-424 §3.1, §3.2). */}
         <View style={reportStyles.section}>
           <Text style={certStyles.recordTitle}>
-            {scoped ? CALCULATION_RECORD_TITLE : GENERIC_ESTIMATE_RECORD_TITLE}
+            {isNicad ? nicadRecordTitle() : scoped ? CALCULATION_RECORD_TITLE : GENERIC_ESTIMATE_RECORD_TITLE}
           </Text>
           <Text style={certStyles.recordState}>Calculation state: {calculationState}</Text>
         </View>
@@ -516,7 +560,7 @@ const IEEE485ComplianceCert: React.FC<IEEE485ComplianceCertProps> = ({
             is byte-identical to pre-EBATT-429 behaviour and is the safe side of
             the trade. */}
         <ReportSection title="Method" wrap={true}>
-          {methodItemsFor(scoped).map((item, idx) => (
+          {methodItemsFor(scoped, isNicad).map((item, idx) => (
             <View key={idx} style={certStyles.methodItem}>
               <Text style={certStyles.methodBullet}>•</Text>
               <Text style={certStyles.methodText}>{item}</Text>

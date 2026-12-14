@@ -11,6 +11,10 @@ import type {
   UserBatteryInput,
   UserDischargeRateInput,
 } from "./schemas";
+import {
+  catalogueRateQualityFinding,
+  CATALOGUE_RATE_WATTS_CAUSE,
+} from "@/lib/batteries/discharge-writer";
 
 /** Maximum batteries a single user can store. */
 export const MAX_USER_BATTERIES = 50;
@@ -118,6 +122,8 @@ export async function saveUserBatteries(
   batteries: UserBatteryInput[],
   dischargeRates: UserDischargeRateInput[],
   r2Key: string | null,
+  /** Out-parameter: one line per saved battery whose own series implies >1.2x its rating. */
+  warnings: string[] = [],
 ): Promise<string[]> {
   const batteryIds: string[] = [];
   const personalOrgId = await resolvePersonalOrgId(db, userId);
@@ -165,6 +171,17 @@ export async function saveUserBatteries(
 
     // Insert discharge rates for this battery
     const rates = ratesByModel.get(bat.model_name) ?? [];
+    const finding = catalogueRateQualityFinding(
+      {
+        model_name: bat.model_name,
+        chemistry: bat.chemistry,
+        nominal_capacity_ah: bat.nominal_capacity_ah,
+      },
+      rates,
+    );
+    if (finding) {
+      warnings.push(`${finding} ${CATALOGUE_RATE_WATTS_CAUSE}; the battery was saved anyway.`);
+    }
     for (const rate of rates) {
       await db
         .prepare(

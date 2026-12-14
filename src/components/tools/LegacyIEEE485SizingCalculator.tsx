@@ -50,7 +50,16 @@ import {
 import { LeadCaptureForm } from "./LeadCaptureForm";
 import { IEEE485CellCountSummary } from "./IEEE485CellCountSummary";
 import { IEEE485RatingBasisLine } from "./IEEE485RatingBasisLine";
+import { IEEE485NicdMethodLine } from "./IEEE485NicdMethodLine";
 import { IEEE485ChargeCompensationLine } from "./IEEE485ChargeCompensationLine";
+import {
+  NICAD_COMPLIANCE_HEADING,
+  NICAD_PROVENANCE_COPY,
+  NICAD_WORKSHEET_HEADING,
+  NICAD_WORKSHEET_NOTE,
+  nicadResultCarriesMethod,
+} from "@/lib/calculations/shared/nicad-surfaces";
+import { GENERIC_ESTIMATE_LABEL } from "@/lib/calculations/shared/ieee485-chemistry-scope";
 import {
   TEMPERATURE_INPUT_HINT,
   TEMPERATURE_INPUT_LABEL,
@@ -330,6 +339,12 @@ export function LegacyIEEE485SizingCalculator() {
     // without the note it reads as an adjudicated constant. Read, never restated.
     .map((c) => `${c.construction} ${c.equalizeVpc ?? "none required"}${c.note ? ` (${c.note})` : ""}`)
     .join("; ");
+
+  // EBATT-993: gate the NiCd surfaces on the engine's method note, never on the
+  // chemistry string alone. Legacy has no lithium result path.
+  const isNicadResult =
+    batteryType.trim().toLowerCase() === "nicad" &&
+    nicadResultCarriesMethod(ieee485Result);
 
   // ── UI-only state (stays in consumer per EBATT-COSMIC-006 Sprint 0.5) ────
   // EBATT-225 Sprint 4 follow-up (#159) — Ask an expert flow on calculator CTA
@@ -734,11 +749,11 @@ export function LegacyIEEE485SizingCalculator() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-white print:text-black">
-              IEEE 485 Battery Sizing Calculator
+              Standby Battery Sizing Calculator
             </h1>
             <p className="text-sm text-slate-400 print:text-gray-600">
-              Calculate battery capacity per IEEE 485 standard with Peukert
-              effect compensation
+              Size a standby battery: lead-acid per IEEE Std 485-2020, NiCd per
+              IEEE Std 1115-2025, lithium (LFP) by eBatt&apos;s standby method.
             </p>
           </div>
         </div>
@@ -1461,11 +1476,19 @@ export function LegacyIEEE485SizingCalculator() {
             />
 
             {ieee485Result && (
-              <IEEE485CellCountSummary result={ieee485Result} variant="legacy" />
+              <IEEE485CellCountSummary
+                result={ieee485Result}
+                variant="legacy"
+                attributeIeee485={!isNicadResult}
+              />
             )}
 
             {ieee485Result && (
               <IEEE485RatingBasisLine result={ieee485Result} variant="legacy" />
+            )}
+
+            {ieee485Result && isNicadResult && (
+              <IEEE485NicdMethodLine result={ieee485Result} variant="legacy" />
             )}
 
             {ieee485Result && (
@@ -1648,7 +1671,7 @@ export function LegacyIEEE485SizingCalculator() {
                   <div className="p-4 bg-slate-800/50 rounded-xl border border-slate-700/50">
                     <h4 className="text-sm font-medium text-white mb-3 flex items-center gap-2">
                       <BarChart3 size={16} className="text-cyan-400" />
-                      IEEE 485-2020 Duty Cycle Worksheet
+                      {isNicadResult ? NICAD_WORKSHEET_HEADING : "IEEE 485-2020 Duty Cycle Worksheet"}
                     </h4>
                     <div className="overflow-x-auto">
                       <table className="w-full text-xs">
@@ -1766,10 +1789,12 @@ export function LegacyIEEE485SizingCalculator() {
                     <div className="mt-3 text-xs text-slate-400">
                       <span className="text-amber-400">★</span> Last period of
                       the governing section S ={" "}
-                      {ieee485Result.worstCasePeriod} (IEEE 485-2020 §6.4.2: the
-                      battery is sized on the largest section total, not on the
-                      whole cycle). Periods after it fall outside that section
-                      and show {IEEE485_OUT_OF_SECTION_CELL}.
+                      {ieee485Result.worstCasePeriod}{" "}
+                      {isNicadResult
+                        ? NICAD_WORKSHEET_NOTE
+                        : "(IEEE 485-2020 §6.4.2: the battery is sized on the largest section total, not on the whole cycle)."}{" "}
+                      Periods after it fall outside that section and show{" "}
+                      {IEEE485_OUT_OF_SECTION_CELL}.
                     </div>
                   </div>
                 )}
@@ -1778,12 +1803,15 @@ export function LegacyIEEE485SizingCalculator() {
                 {ieee485Result && ieee485Result.complianceNotes.length > 0 && (
                   <div className="p-4 bg-green-500/10 rounded-xl border border-green-500/30">
                     <h4 className="text-sm font-medium text-green-300 mb-2">
-                      IEEE 485-2020 Compliance
+                      {isNicadResult ? NICAD_COMPLIANCE_HEADING : "IEEE 485-2020 Compliance"}
                     </h4>
                     <ul className="text-sm text-green-200 space-y-1">
-                      {ieee485Result.complianceNotes.map((note, i) => (
-                        <li key={i}>• {note}</li>
-                      ))}
+                      {ieee485Result.complianceNotes.map((note, i) => {
+                        // EBATT-993 amendment 5b: display-only filter — the table
+                        // note below repeats the same basis. Never change the note.
+                        if (isNicadResult && i === 0 && note === GENERIC_ESTIMATE_LABEL) return null;
+                        return <li key={i}>• {note}</li>;
+                      })}
                     </ul>
                   </div>
                 )}
@@ -1796,7 +1824,9 @@ export function LegacyIEEE485SizingCalculator() {
                       {SIZING_PROVENANCE_HEADING}
                     </h4>
                     <p className="text-sm text-green-200">
-                      {SIZING_PROVENANCE_COPY[ieee485Result.sizingProvenance]}
+                      {isNicadResult
+                        ? NICAD_PROVENANCE_COPY
+                        : SIZING_PROVENANCE_COPY[ieee485Result.sizingProvenance]}
                     </p>
                   </div>
                 )}

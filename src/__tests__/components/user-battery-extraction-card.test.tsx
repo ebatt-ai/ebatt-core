@@ -184,3 +184,52 @@ describe("UserBatteryExtractionCard — pre-validation gate", () => {
     expect(screen.getByRole("button", { name: /Confirm & Save/i })).toBeEnabled();
   });
 });
+
+describe("UserBatteryExtractionCard — saved-battery warnings (EBATT-994)", () => {
+  it("renders each save warning under the saved line", async () => {
+    const warning =
+      "Battery 'FT-12-100': Published discharge data implies up to 190.0 Ah from a 100 Ah battery (1.90× rated) at 600 min. The likely cause is the datasheet's watts per cell stored in the amps column; the battery was saved anyway.";
+    const fetchMock = vi.spyOn(global, "fetch").mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        success: true,
+        result: { savedCount: 1, batteryIds: ["b1"], extractionId: "ext-1", warnings: [warning] },
+      }),
+    } as unknown as Response);
+
+    render(<UserBatteryExtractionCard data={makeExtraction()} />);
+    fireEvent.click(screen.getByRole("button", { name: /Confirm & Save/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText("1 battery model(s) saved to your collection")).toBeInTheDocument();
+    });
+    const warningLi = screen.getByText(/watts per cell/);
+    expect(warningLi.tagName).toBe("LI");
+    expect(warningLi).toHaveTextContent("battery was saved anyway");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/v1/user-batteries/confirm",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
+  it("renders exactly the current saved message when the response has no warnings", async () => {
+    vi.spyOn(global, "fetch").mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        success: true,
+        result: { savedCount: 1, batteryIds: ["b1"], extractionId: "ext-1" },
+      }),
+    } as unknown as Response);
+
+    render(<UserBatteryExtractionCard data={makeExtraction()} />);
+    fireEvent.click(screen.getByRole("button", { name: /Confirm & Save/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText("1 battery model(s) saved to your collection")).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/watts per cell/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("listitem")).not.toBeInTheDocument();
+  });
+});

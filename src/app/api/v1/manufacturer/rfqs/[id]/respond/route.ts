@@ -162,6 +162,15 @@ export async function POST(
       data.offeredModelName,
     );
 
+    // Refuse a response naming a withdrawn catalogue battery (EBATT-992)
+    if (batteryMatch?.deactivated_at != null) {
+      return apiError(
+        "validation_error",
+        "This battery is no longer offered in the catalogue. Choose an active model.",
+        { status: 409, requestId },
+      );
+    }
+
     // Build immutable battery snapshot
     const snapshot = await getBatterySnapshot(
       env.DB,

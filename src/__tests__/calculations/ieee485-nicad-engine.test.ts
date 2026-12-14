@@ -26,10 +26,14 @@ import {
   CELL_SPECIFIC_FACTOR_NOTE_PREFIX,
   disclosesCellSpecificFactor,
 } from "@/lib/calculations/shared/capacity-rating-basis";
+import { GENERIC_ESTIMATE_LABEL } from "@/lib/calculations/shared/ieee485-chemistry-scope";
 import {
-  GENERIC_ESTIMATE_LABEL,
-  NICAD_IEEE1115_NOTE,
-} from "@/lib/calculations/shared/ieee485-chemistry-scope";
+  NICAD_CONSTANT_POTENTIAL_NOTE,
+  NICAD_METHOD_NOTE_DATASHEET,
+  NICAD_METHOD_NOTE_TABLE,
+  NICAD_STATE_OF_CHARGE_NOTE,
+  nicadAgeingNote,
+} from "@/lib/calculations/shared/nicad-method";
 import type { IEEE485Result, LoadStep } from "@/lib/calculations/shared/types";
 
 function makeLoad(
@@ -88,6 +92,7 @@ const NON_BITING_300_MIN: DatasheetCurve = {
 };
 
 const MARGIN_NOTE = "Design margin of 15% applied.";
+const AGEING_NOTE = nicadAgeingNote(1.2, false);
 
 function expectNoIeee485(note: string): void {
   expect(note).not.toContain("IEEE Std 485");
@@ -99,19 +104,21 @@ describe("EBATT-946 S3 — a datasheet-governed NiCd states its IEEE 1115 basis"
     const r = size([makeLoad(60)], BITING_60_MIN);
     expect(r.complianceNotes).toEqual([
       NICAD_IEEE1115_KT_BASIS,
+      NICAD_METHOD_NOTE_DATASHEET,
       MARGIN_NOTE,
+      AGEING_NOTE,
+      NICAD_STATE_OF_CHARGE_NOTE,
       NICAD_IEEE1115_DATASHEET_NOTE,
     ]);
     expect(r.capacityRatingBasis).toEqual({
       rateHours: 5,
-      refTempC: 25,
+      refTempC: 20,
       endCellVoltage: 1,
       endVoltageAppliedToCapacity: true,
     });
     expect(r.sizingProvenance).toBe("out-of-scope-chemistry");
     const notes = r.complianceNotes.join("\n");
     expect(notes).not.toContain(GENERIC_ESTIMATE_LABEL);
-    expect(notes).not.toContain(NICAD_IEEE1115_NOTE);
     expect(notes).not.toContain(DATASHEET_KT_NOTE);
     expect(notes).not.toContain("IEEE Std 485");
   });
@@ -120,12 +127,15 @@ describe("EBATT-946 S3 — a datasheet-governed NiCd states its IEEE 1115 basis"
     const r = size([makeLoad(60)]);
     expect(r.complianceNotes).toEqual([
       GENERIC_ESTIMATE_LABEL,
-      NICAD_IEEE1115_NOTE,
+      NICAD_METHOD_NOTE_TABLE,
       MARGIN_NOTE,
+      AGEING_NOTE,
+      NICAD_STATE_OF_CHARGE_NOTE,
+      NICAD_CONSTANT_POTENTIAL_NOTE,
     ]);
     expect(r.capacityRatingBasis).toEqual({
       rateHours: 8,
-      refTempC: 25,
+      refTempC: 20,
       endCellVoltage: null,
       endVoltageAppliedToCapacity: false,
     });
@@ -135,12 +145,15 @@ describe("EBATT-946 S3 — a datasheet-governed NiCd states its IEEE 1115 basis"
     const r = size([makeLoad(300)], NON_BITING_300_MIN);
     expect(r.complianceNotes).toEqual([
       GENERIC_ESTIMATE_LABEL,
-      NICAD_IEEE1115_NOTE,
+      NICAD_METHOD_NOTE_TABLE,
       MARGIN_NOTE,
+      AGEING_NOTE,
+      NICAD_STATE_OF_CHARGE_NOTE,
+      NICAD_CONSTANT_POTENTIAL_NOTE,
     ]);
     expect(r.capacityRatingBasis).toEqual({
       rateHours: 8,
-      refTempC: 25,
+      refTempC: 20,
       endCellVoltage: 1,
       endVoltageAppliedToCapacity: false,
     });
@@ -154,12 +167,15 @@ describe("EBATT-946 S3 — a datasheet-governed NiCd states its IEEE 1115 basis"
     const r = size([makeLoad(60, 0.2, 0, 1), makeLoad(240, 0.5, 60, 2)], NON_BITING_300_MIN);
     expect(r.complianceNotes).toEqual([
       NICAD_IEEE1115_KT_BASIS,
+      NICAD_METHOD_NOTE_DATASHEET,
       MARGIN_NOTE,
+      AGEING_NOTE,
+      NICAD_STATE_OF_CHARGE_NOTE,
       NICAD_IEEE1115_DATASHEET_NOTE,
     ]);
     expect(r.capacityRatingBasis).toEqual({
       rateHours: 8,
-      refTempC: 25,
+      refTempC: 20,
       endCellVoltage: 1,
       endVoltageAppliedToCapacity: false,
     });

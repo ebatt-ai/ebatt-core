@@ -6,6 +6,7 @@ import { MarketingProse, MarketingTable } from "@/components/marketing/Marketing
 import { CREDIT_COSTS, CREDIT_PACKS } from "@/lib/credits/types";
 import { PRICING_PROMISES } from "@/lib/marketing/pricing-promises";
 import { VENDOR_TIER_PRICE_LABEL, vendorCostSentence } from "@/lib/marketing/vendor-offer";
+import { pageMetadata } from "@/lib/seo/metadata";
 
 /**
  * /pricing (SITE-05, EBATT-576). Every visible string is section 7 of the programme's
@@ -25,14 +26,17 @@ import { VENDOR_TIER_PRICE_LABEL, vendorCostSentence } from "@/lib/marketing/ven
 const TITLE = "Pricing";
 const DESCRIPTION =
   "What eBatt costs — reports, credits, expert requests, hosted white-label and the self-host commercial licence.";
-const CANONICAL = "https://ebatt.ai/pricing";
+const PAGE_URL = "https://ebatt.ai/pricing";
 
-export const metadata: Metadata = {
+const PAGE_METADATA: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  alternates: { canonical: CANONICAL },
-  openGraph: { title: TITLE, description: DESCRIPTION, url: CANONICAL, siteName: "eBatt.ai", type: "website" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: PAGE_URL, siteName: "eBatt.ai", type: "website" },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  return { ...PAGE_METADATA, ...(await pageMetadata({ path: "/pricing" })) };
+}
 
 /** A credit count as the table words it; a cost of nothing reads "Free". */
 function credits(count: number): string {
